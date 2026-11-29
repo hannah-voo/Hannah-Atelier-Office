@@ -1903,9 +1903,25 @@ $('chatIn').addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){const b=mBox.children[mIdx];if(b){e.preventDefault();e.stopImmediatePropagation();b.click();}}
   else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hideMention();}
 });
+// Model thật đang chạy của agent (worker GET /model_ma). Nhớ theo agent trong phiên; lỗi thì giữ mô tả mặc định trong lenh.js.
+const modelMacCache={};
+function layModelMac(agentId){
+  if(agentId in modelMacCache) return;
+  const ma=window.LENH&&window.LENH.MA_THEO_AGENT[agentId];
+  if(!ma){modelMacCache[agentId]=null;return;}
+  modelMacCache[agentId]='dang_tai';
+  fetch(WORKER_URL+'/model_ma?ma='+ma,{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(!d||!d.chinh){modelMacCache[agentId]=null;return;}
+    const mt=(x)=>x.nha_cung_cap+' '+(x.vertex_model?x.vertex_model+' (Vertex)':x.model);
+    modelMacCache[agentId]='Model mặc định: '+mt(d.chinh)+(d.backup?' · dự phòng: '+d.backup.nha_cung_cap+' '+d.backup.model+(d.backup.vertex?' (Vertex)':''):'')+' (mã '+ma+')';
+  }).catch(()=>{modelMacCache[agentId]=null;}).then(()=>{
+    const t=$('chatIn');if(chatA&&chatA.id===agentId&&t.value.startsWith('/'))t.dispatchEvent(new Event('input'));
+  });
+}
 $('chatIn').addEventListener('input',()=>{
-  const ds=(chatA&&window.LENH)?window.LENH.locLenh(chatA.id,$('chatIn').value):[];
+  let ds=(chatA&&window.LENH)?window.LENH.locLenh(chatA.id,$('chatIn').value):[];
   if(!ds.length){hideCmd();return;}
+  if(chatA){layModelMac(chatA.id);const mt=modelMacCache[chatA.id];if(typeof mt==='string'&&mt!=='dang_tai')ds=ds.map(l=>l.ten==='/doi'?{...l,mo_ta:mt}:l);}
   cBox.textContent='';
   ds.forEach(l=>{const b=document.createElement('button');b.type='button';const t1=document.createElement('b');t1.textContent=l.ten;const t2=document.createElement('small');t2.textContent=l.mo_ta;b.append(t1,t2);
     // Giữ con trỏ trong ô nhập khi bấm (không làm bàn phím điện thoại ẩn)
