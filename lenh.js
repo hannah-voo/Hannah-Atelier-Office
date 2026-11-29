@@ -18,10 +18,26 @@
     { ten: '/doi deepseek', mo_ta: 'Đổi tạm thời sang DeepSeek trong 24 giờ' },
     { ten: '/doi VertexAI', mo_ta: 'Đổi tạm thời sang Gemini qua Vertex (credit Google Cloud) trong 24 giờ, đến 18/02/2027' }
   ];
-  // Lệnh riêng của agent, rồi đến các lệnh /doi dùng chung. Không có agent thì không có menu.
+  // Mã model theo agent (bảng org/agent-models.md của repo Hannah-Atelier, giữ bản cũ: B, C dự phòng Anthropic).
+  // Tên model là mặc định trong code; giá trị thật trên Cloudflare có thể khác.
+  const MA_THEO_AGENT = {
+    'cmd-01': 'C', 'cmd-02': 'E', 'cmd-03': 'E', 'cmd-04': 'E', 'cmd-05': 'B', 'cmd-06': 'E', 'cmd-07': 'E',
+    'bq-08': 'E', 'bq-09': 'B', 'bq-10': 'F', 'bq-11': 'E', 'bq-12': 'F', 'bq-13': 'B', 'bq-14': 'B', 'bq-15': 'F', 'bq-32': 'C',
+    'mka-16': 'E', 'mka-17': 'B', 'mka-18': 'F', 'mka-19': 'E', 'mka-20': 'F', 'mka-21': 'B', 'mka-22': 'B', 'mka-23': 'F', 'mka-33': 'C',
+    'el-24': 'E', 'el-25': 'B', 'el-26': 'F', 'el-27': 'E', 'el-28': 'F', 'el-29': 'B', 'el-30': 'B', 'el-31': 'F', 'el-34': 'C'
+  };
+  const MO_TA_MA = {
+    B: 'Gemini gemini-3.6-flash (mã B)',
+    C: 'Gemini gemini-3.6-flash (mã C)',
+    E: 'DeepSeek deepseek-v4-flash (mã E)',
+    F: 'DeepSeek deepseek-v4-flash (mã F)'
+  };
+  // Lệnh riêng của agent, rồi "/doi" kèm model mặc định, rồi các lệnh /doi dùng chung. Không có agent thì không có menu.
   function danhSachCua(agentId) {
     if (!agentId) return [];
-    return [...(LENH_THEO_AGENT[agentId] || []), ...LENH_DOI];
+    const ma = MA_THEO_AGENT[agentId];
+    const macDinh = ma ? [{ ten: '/doi', mo_ta: 'Model mặc định: ' + MO_TA_MA[ma] }] : [];
+    return [...(LENH_THEO_AGENT[agentId] || []), ...macDinh, ...LENH_DOI];
   }
   function khopRoi(ten, q) {
     let i = 0;
@@ -42,7 +58,7 @@
     const roi = ds.filter((l) => !dau.includes(l) && khopRoi(ten(l), qs));
     return [...dau, ...roi];
   }
-  const api = { LENH_THEO_AGENT, LENH_DOI, locLenh };
+  const api = { LENH_THEO_AGENT, LENH_DOI, MA_THEO_AGENT, MO_TA_MA, locLenh };
   root.LENH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
