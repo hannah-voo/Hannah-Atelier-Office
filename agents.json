@@ -116,7 +116,7 @@
       "sub": "Chuyên môn",
       "order": 4,
       "name": "Sirius",
-      "role": "Quản lý và đo lường quảng cáo (Meta, Google)",
+      "role": "Quản lý và đo lường quảng cáo Meta",
       "greet": "Hannah hỏi về quảng cáo của Bách Quang, em đo lường cho Hannah.",
       "status": "ready",
       "title": "Ads"
@@ -217,7 +217,7 @@
       "sub": "Chuyên môn",
       "order": 4,
       "name": "Comet",
-      "role": "Quản lý và đo lường quảng cáo (Meta, Google)",
+      "role": "Quản lý và đo lường quảng cáo Meta",
       "greet": "Hannah hỏi về quảng cáo của Asia New Vision, em đo lường cho Hannah.",
       "status": "ready",
       "title": "Ads"
@@ -318,7 +318,7 @@
       "sub": "Chuyên môn",
       "order": 4,
       "name": "Jade",
-      "role": "Quản lý và đo lường quảng cáo (Meta, Google)",
+      "role": "Quản lý và đo lường quảng cáo Meta",
       "greet": "Hannah hỏi về quảng cáo của Ember Lens, em đo lường cho Hannah.",
       "status": "ready",
       "title": "Ads"
