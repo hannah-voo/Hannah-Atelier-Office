@@ -123,7 +123,35 @@
     return { hang: con, pins };
   }
 
-  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim };
+  // Danh sách ghim để hiển thị: sắp theo thời gian ghim, mới nhất đứng đầu. Trả về bản sao, không sửa ds.
+  function sapXepGhim(ds) {
+    const L = Array.isArray(ds) ? ds.slice() : [];
+    return L.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+
+  // Tách cho thanh ghim: "hien" là ghim mới nhất (hiện trên thanh), "an" là các ghim còn lại (đếm trên nút +N ghim)
+  function tachGhim(ds) {
+    const L = sapXepGhim(ds);
+    return { hien: L.length ? L[0] : null, an: L.slice(1) };
+  }
+
+  // Nhãn nút "+N ghim" (N = số ghim không hiện trên thanh). Chỉ có khi từ 2 ghim trở lên, còn lại trả chuỗi rỗng.
+  function nhanNutNhieu(ds) {
+    const n = Array.isArray(ds) ? ds.length - 1 : 0;
+    return n >= 1 ? '+' + n + ' ghim' : '';
+  }
+
+  // Tiêu đề khung danh sách: "Danh sách ghim (K)" với K là tổng số ghim
+  function nhanDanhSach(ds) {
+    return 'Danh sách ghim (' + (Array.isArray(ds) ? ds.length : 0) + ')';
+  }
+
+  // Biểu tượng của tin trong danh sách: 📎 nếu có file đính kèm, còn lại 💬
+  function bieuTuong(text) {
+    return /^\[đính kèm: /.test(String(text == null ? '' : text)) ? '📎' : '💬';
+  }
+
+  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim, sapXepGhim, tachGhim, nhanNutNhieu, nhanDanhSach, bieuTuong };
   root.GHIM = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
