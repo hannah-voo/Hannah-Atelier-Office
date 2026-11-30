@@ -1220,7 +1220,7 @@ var typingAt=0,typingT=0,planetDraw=()=>{};
   cd.textContent=n;
   var t=setInterval(function(){
     n--;cd.textContent=Math.max(n,0);
-    if(n<=0){clearInterval(t);box.classList.add('out');box.setAttribute('aria-hidden','true');}
+    if(n<=0){clearInterval(t);box.classList.add('out');box.setAttribute('aria-hidden','true');setTimeout(function(){box.style.display='none';},700);}
   },1000);
 })();
 </script>
@@ -1758,7 +1758,7 @@ function renderCols(){
   const k2=ce('div','kchip');k2.append(ce('b',null,String(offN)),ce('i',null,'Nghỉ / tắt'));
   L.append(k1,k2);
   const tc=ce('div','dcard');tc.appendChild(ce('div','ct','Tiến độ công việc'));
-  if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào trong agents.json.'));}
+  if(!tTot){tc.appendChild(ce('div','mut','Chưa có dữ liệu việc.'));}
   else{tc.appendChild(ringBox([{v:done,col:C_OK},{v:doing,col:C_DO},{v:late,col:C_LATE}],130,14,donePct+'%'));const lg=ce('div');lg.style.marginTop='10px';lg.append(legendRow('Hoàn thành',done,C_OK),legendRow('Đang xử lý',doing,C_DO),legendRow('Trễ hạn',late,C_LATE));tc.appendChild(lg);}
   L.appendChild(tc);
 
@@ -1900,7 +1900,8 @@ function tick(){$('clock').textContent=new Date().toLocaleTimeString('vi-VN',{ti
   const u=new URL(location.href);u.searchParams.set('_r',Date.now().toString(36));setTimeout(()=>location.replace(u.toString()),350);};}
 tick();setInterval(tick,1000);
 fetch('agents.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  state.agents=d.agents||[];state.activity=d.activity||[];state.tasks=d.tasks||[];
+  state.agents=d.agents||[];state.activity=d.activity||[];if(!viecSig)state.tasks=d.tasks||[]; // việc lấy từ /viec: nếu /viec đã tải thì không ghi đè bằng agents.json
+ 
   placeRobots();renderStats();renderList();setMode3d(g3d.checked);
   renderThreads();if(pass)pollThreads().catch(()=>{});
 }).catch(()=>{
