@@ -1438,7 +1438,7 @@ $('pmSkip').onclick=closePM;
 if(!pass)$('passModal').hidden=false;
 let chatA=null,chatTimer=null,threadTimer=null;
 // Khoảng polling (mili-giây). Trước đây: lịch sử chat 8 giây, luồng 30 giây, việc 15 giây, trạng thái 2 giây, hộp thư 30 giây (cùng nhịp với luồng)
-const POLL={chat:30000,threads:60000,inbox:30000,viec:30000,status:6000,threadSafety:300000};
+const POLL={chat:30000,threads:60000,inbox:30000,viec:30000,status:2000,threadSafety:300000};
 // Số tin trả lời mới nhất theo agent, lấy từ /inbox; luồng chỉ gọi /history khi có tin mới, hoặc sau threadSafety để chắc chắn
 const inboxN={},lastThreadFull={};
 setInterval(()=>{if(pass&&threadTimer)pollRun('inbox',checkInbox);},POLL.inbox);
