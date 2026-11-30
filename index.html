@@ -903,6 +903,8 @@ body.light .side-ag.on{background:linear-gradient(90deg,rgba(255,255,255,.95),rg
 .dbtn{font:600 12px var(--f);letter-spacing:0;text-transform:none;padding:6px 14px}
 .dbtn:hover{box-shadow:0 0 0 1px var(--accent),0 0 18px -4px var(--accent)}
 .ct{font:700 11px var(--label);letter-spacing:.12em}
+.ostrip{align-items:start;align-content:start;align-self:flex-start}
+@media (max-width:899.98px){.dhead .ostrip{flex:0 0 auto;height:auto;width:100%}}
 
 /* Tiêu đề gradient hồng–tím–xanh ngọc, nhãn nhỏ */
 .top h1{font:800 26px/1.1 var(--f-d);letter-spacing:-.02em}
@@ -1595,7 +1597,7 @@ function renderCols(){
   const addSRow=(label,n,col)=>{const r=ce('div','srow');const bar=ce('div','dbar');const fill=ce('i');fill.style.width=(sTasks.length?Math.round(n/sTasks.length*100):0)+'%';fill.style.background=col;bar.appendChild(fill);r.append(ce('span','lb',label),ce('span','nb',String(n)),bar);cS.appendChild(r);};
   keys.forEach(k=>addSRow(RAW_NHAN[k]||k,cnt[k],k==='COMPLETED'?C_OK:(ATTN_RAW.includes(k)?'#8a6fd6':C_DO)));
   addSRow('Trễ hạn',sTasks.filter(t=>t.status==='late').length,C_LATE);
-  dsec.append(cA,cI,cS);c.appendChild(dsec);
+  dsec.append(cA,cI,cS);
   const g=ce('div','dgrid');
   const L=ce('div','dcol');
   const k1=ce('div','kchip');k1.append(ce('b',null,String(rdy)),ce('i',null,'Sẵn sàng'));
@@ -1641,6 +1643,7 @@ function renderCols(){
   GL={cv,pinEls,rot:prev,shift:!!bo,target:bo?-GPOS[bo.id][1]*Math.PI/180:null};
   globeKick();
   g.append(L,M);c.appendChild(g);
+  c.appendChild(dsec);
 
   const strip=ce('div','ostrip'+(org?' one':''));
   (org?[org]:ORGS).forEach(o=>{
