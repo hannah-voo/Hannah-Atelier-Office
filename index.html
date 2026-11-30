@@ -255,6 +255,26 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 #replyBar button:hover{background:rgba(138,111,214,.32)}
 #chat .note .pf{cursor:pointer;padding:2px 0;word-break:break-all}
 #chat .note .pf:hover{text-decoration:line-through}
+/* Ghim tin nhắn: thanh "Tin nhắn ghim" ở đầu chat, menu ··· (dùng chung cho tin và thanh ghim) */
+#pinBar{position:relative;display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:7px 6px 7px 10px;border-radius:14px;background:#fff;border:1px solid #efeaff;box-shadow:0 6px 16px rgba(120,100,200,.16);cursor:pointer;flex:none}
+#pinBar[hidden]{display:none!important}
+#pinBar .pin-ico{font-size:16px;flex:none}
+#pinBar .pin-info{flex:1;min-width:0;display:flex;flex-direction:column}
+#pinBar .pin-info b{font:800 12px var(--f);color:#6b4fd0}
+#pinBar .pin-info span{font-size:13px;color:#2b2f45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pinMore{border:0;background:transparent;color:#5b3fc0;font:800 18px/1 var(--f);width:30px;height:30px;border-radius:999px;cursor:pointer;flex:none;padding:0}
+#pinMore:hover{background:rgba(138,111,214,.14)}
+#pinMenu{top:calc(100% + 4px);right:8px}
+.gmenu{position:absolute;z-index:6;background:#fff;border-radius:12px;box-shadow:0 10px 24px rgba(120,100,200,.25);padding:6px;border:1px solid #efeaff;min-width:120px}
+.gmenu[hidden]{display:none!important}
+.gmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;color:#2b2f45;font:700 13px var(--f);cursor:pointer;border-radius:8px;white-space:nowrap}
+.gmenu button:hover{background:#f3efff}
+.gmenu button.unpin{color:#ff5c7a}
+.gmenu button.unpin:hover{background:#fff0f4}
+#chat .m .gmenu{top:calc(100% + 4px)}
+#chat .m.b .gmenu{left:0}
+#chat .m.u .gmenu{right:0}
+#chat .m.ghim::before{content:'📌';position:absolute;top:-9px;left:-6px;font-size:13px;line-height:1}
 #chat textarea{flex:1;resize:none;max-height:120px;overflow-y:auto;line-height:1.4;padding:9px 14px;font:14px var(--f);box-sizing:border-box;min-width:0}
 #chat form button{background:linear-gradient(90deg,#ffb3d9,#b9c8ff);color:#fff;box-shadow:0 6px 14px rgba(255,160,210,.35)}
 .charts{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
@@ -558,7 +578,7 @@ body:not(.light) .tbl thead th:last-child{box-shadow:40px 0 0 #1a1238}
 .mtb button{border:0;background:transparent;color:#5b3fc0;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;cursor:pointer;padding:0}
 .mtb button:hover{background:rgba(138,111,214,.14)}
 .mtb button.ok{color:#2e9d5b}
-.m.u .mtb{top:50%;right:auto;left:-84px;transform:translateY(-50%)}
+.m.u .mtb{top:50%;right:auto;left:-112px;transform:translateY(-50%)}
 .m.b .mtb{top:-34px;left:0;right:auto;transform:none}
 /* Vùng đệm trong suốt nối nút với bong bóng để rê chuột sang nút không bị ẩn */
 .mtb::after{content:'';position:absolute;background:transparent}
@@ -566,7 +586,7 @@ body:not(.light) .tbl thead th:last-child{box-shadow:40px 0 0 #1a1238}
 .m.b .mtb::after{left:0;right:0;top:100%;height:12px}
 /* Máy tính: nút agent nằm bên phải bong bóng, giữa chiều cao; điện thoại giữ ở trên */
 @media (min-width:700px){
-  .m.b .mtb{top:50%;left:auto;right:-84px;transform:translateY(-50%)}
+  .m.b .mtb{top:50%;left:auto;right:-112px;transform:translateY(-50%)}
   .m.b .mtb::after{top:-8px;bottom:-8px;right:100%;left:auto;width:34px;height:auto}
 }
 /* Dải trong suốt chạy hết chiều cao bong bóng, phía có nút: rê chuột ngang ra khỏi tin ở bất kỳ độ cao nào vẫn giữ nút hiện */
@@ -723,9 +743,10 @@ body:not(.light) .bcol h3{background:#1d2033}
 
 <details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
-<div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatMore" type="button" title="Thêm" style="font-size:18px;line-height:1;padding:0 6px">⋯</button><button id="chatClose" type="button">Đóng</button></header><div id="chatMenu" hidden><button id="chatWipe" type="button" title="Xoá hết lịch sử và file của agent này">🗑 Xoá lịch sử</button></div><div class="log" id="chatLog"></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
+<div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatMore" type="button" title="Thêm" style="font-size:18px;line-height:1;padding:0 6px">⋯</button><button id="chatClose" type="button">Đóng</button></header><div id="chatMenu" hidden><button id="chatWipe" type="button" title="Xoá hết lịch sử và file của agent này">🗑 Xoá lịch sử</button></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="Thêm" aria-label="Thêm">⋯</button><div id="pinMenu" class="gmenu" hidden><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div class="log" id="chatLog"></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
 <script src="lenh.js"></script>
 <script src="loai-file.js"></script>
+<script src="ghim.js"></script>
 <script>
 var typingAt=0,typingT=0,planetDraw=()=>{};
 (function(){
@@ -1606,7 +1627,7 @@ function attachSwipe(d,text,mine){
   d.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0];const dx=sg*(sx-t.clientX);d.style.transition='transform .15s';d.style.transform='';setTimeout(()=>{d.style.transition='';},160);if(dx>=60){replyTo={name:mine?'Hannah':((chatA&&chatA.name)||''),text:String(text).replace(/^\[\[tra_loi\|[^\]]*\]\]\n?/,'').replace(/^\[đính kèm: [^\]]+\]\s*/,'')};showReply();$('chatIn').focus();}});
 }
 // Nút sao chép và trả lời khi rê chuột (máy tính) hoặc chạm tin (điện thoại). Không có nút cảm xúc.
-function addMsgTools(d,text,mine){
+function addMsgTools(d,text,mine,idx){
   const raw=String(text).replace(/^\[\[tra_loi\|[^\]]*\]\]\n?/,'').replace(/^\[đính kèm: [^\]]+\]\s*/,'');
   const bar=document.createElement('div');bar.className='mtb';
   const cp=document.createElement('button');cp.type='button';cp.title='Sao chép';cp.setAttribute('aria-label','Sao chép');
@@ -1615,13 +1636,63 @@ function addMsgTools(d,text,mine){
   const rp=document.createElement('button');rp.type='button';rp.title='Trả lời';rp.setAttribute('aria-label','Trả lời');
   rp.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 5 5v5"/></svg>';
   rp.onclick=e=>{e.stopPropagation();replyTo={name:mine?'Hannah':((chatA&&chatA.name)||''),text:raw};showReply();$('chatIn').focus();};
-  bar.append(cp,rp);d.appendChild(bar);
+  bar.append(cp,rp);
+  // Menu ··· của tin: Ghim / Bỏ ghim. Chỉ tin đã có trong lịch sử (có vị trí idx) mới ghim được; tin đang chờ gửi thì không có menu.
+  if(idx!=null){
+    const more=document.createElement('button');more.type='button';more.title='Thêm';more.setAttribute('aria-label','Thêm');
+    more.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+    const menu=document.createElement('div');menu.className='gmenu';menu.hidden=true;
+    const gh=document.createElement('button');gh.type='button';
+    menu.appendChild(gh);
+    more.onclick=e=>{e.stopPropagation();const mo=menu.hidden;dongGmenu();if(!mo)return;const dang=GHIM.laGhim(ghimHienTai(),idx);gh.textContent=dang?'Bỏ ghim':'Ghim';gh.className=dang?'unpin':'';menu.hidden=false;};
+    gh.onclick=e=>{e.stopPropagation();menu.hidden=true;doiGhim(idx,text);};
+    menu.addEventListener('click',e=>e.stopPropagation());
+    bar.appendChild(more);
+    d.appendChild(menu);
+  }
+  d.appendChild(bar);
   // Rời chuột khỏi tin: giữ nút thêm 1,5 giây để kịp bấm; rê sang tin khác thì ẩn nút của tin cũ ngay
   if(!CHAT_TOUCH){let tbT=null;d.addEventListener('mouseenter',()=>{clearTimeout(tbT);document.querySelectorAll('.m.tb').forEach(x=>{if(x!==d)x.classList.remove('tb');});d.classList.add('tb');});d.addEventListener('mouseleave',()=>{clearTimeout(tbT);tbT=setTimeout(()=>d.classList.remove('tb'),1500);});}
   d.addEventListener('click',e=>{if(e.target.closest('.mtb'))return;if(CHAT_TOUCH){const was=d.classList.contains('tb');document.querySelectorAll('.m.tb').forEach(x=>x.classList.remove('tb'));if(!was)d.classList.add('tb');}});
 }
+// ---------- ghim tin nhắn (lưu trong trình duyệt, theo từng agent; logic ở ghim.js) ----------
+const GHIM_KEY='vpd-ghim';
+let ghimAll={};try{ghimAll=GHIM.docTuBo(localStorage.getItem(GHIM_KEY));}catch(_){ghimAll={};}
+const luuGhimAll=()=>{try{localStorage.setItem(GHIM_KEY,JSON.stringify(ghimAll));}catch(_){}};
+// Ghim của agent đang mở, đã đối chiếu với lịch sử hiện tại (i là vị trí đúng trong lịch sử)
+function ghimHienTai(){if(!chatA)return [];const h=lastHistArr[chatA.id];if(!h)return [];return GHIM.giaiQuyet(ghimAll[chatA.id]||[],h);}
+// Đánh dấu tin đã ghim trong khung chat (class .ghim để hiện 📌)
+function ghimDauTin(ds){document.querySelectorAll('#chatLog .m[data-idx]').forEach(el=>el.classList.toggle('ghim',GHIM.laGhim(ds,Number(el.dataset.idx))));}
+// Vẽ lại thanh "Tin nhắn ghim" và dấu ghim trên tin
+function renderGhim(){
+  const ds=ghimHienTai();const cuoi=GHIM.ghimGanNhat(ds);
+  $('pinMenu').hidden=true;
+  const bar=$('pinBar');
+  if(!cuoi||!chatA){bar.hidden=true;}
+  else{
+    const m=(lastHistArr[chatA.id]||[])[cuoi.i];
+    $('pinText').textContent=GHIM.nhanDe(m?m.content:cuoi.k);
+    $('pinTitle').textContent='Tin nhắn ghim'+(ds.length>1?' · '+ds.length:'');
+    bar.hidden=false;
+  }
+  ghimDauTin(ds);
+}
+// Ghim nếu tin chưa ghim, bỏ ghim nếu đã ghim
+function doiGhim(idx,text){
+  if(!chatA||idx==null||!lastHistArr[chatA.id])return;
+  const id=chatA.id;const ds=ghimHienTai();
+  ghimAll[id]=GHIM.laGhim(ds,idx)?GHIM.boGhim(ds,idx):GHIM.themGhim(ds,idx,text);
+  luuGhimAll();renderGhim();
+}
+// Cuộn tới tin đang ghim và làm nổi bật tạm thời
+function nhayToi(idx){const el=$('chatLog').querySelector('.m[data-idx="'+idx+'"]');if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1500);}
+function dongGmenu(){document.querySelectorAll('.gmenu').forEach(m=>{m.hidden=true;});}
+document.addEventListener('click',dongGmenu);
+$('pinBar').addEventListener('click',e=>{if(e.target.closest('#pinMore,#pinMenu'))return;const c=GHIM.ghimGanNhat(ghimHienTai());if(c)nhayToi(c.i);});
+$('pinMore').onclick=e=>{e.stopPropagation();const mo=$('pinMenu').hidden;dongGmenu();$('pinMenu').hidden=!mo;};
+$('pinUnpin').onclick=e=>{e.stopPropagation();const c=GHIM.ghimGanNhat(ghimHienTai());dongGmenu();if(c)doiGhim(c.i,'');};
 const NHA_TEN={vertex:'Vertex AI',ai_studio:'AI Studio',deepseek:'DeepSeek',anthropic:'Anthropic',gemini:'Gemini'};
-function bubble(text,mine,idx,isRead,model,backup,nha){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else d.innerHTML=fmt(text);addMsgTools(d,text,mine);if(!mine&&model){const ml=document.createElement('div');ml.className='mdl';ml.textContent='🤖 '+(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':'');ml.style.cssText='font-size:11px;opacity:.6;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
+function bubble(text,mine,idx,isRead,model,backup,nha){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else d.innerHTML=fmt(text);if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(!mine&&model){const ml=document.createElement('div');ml.className='mdl';ml.textContent='🤖 '+(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':'');ml.style.cssText='font-size:11px;opacity:.6;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
   attachSwipe(d,text,false);
   if(isRead)addPlanet(d);d.ondblclick=()=>{if(!d.querySelector('.gl')){addPlanet(d);markRead(chatA.id,idx);}};d.title='Nhấp đúp để đánh dấu đã đọc';
     // Tin giao việc: thêm nút Duyệt / Không duyệt. Bấm là gửi lệnh rõ mã việc cho agent.
@@ -1660,6 +1731,8 @@ async function loadHist(){
   const total=(d.total!=null)?d.total:replyCount(d.history);
   known[chatA.id]=total;seen[chatA.id]=total;saveThreads();renderThreads();
   lastHistArr[chatA.id]=d.history;
+  // Ghim theo vị trí tin trong lịch sử: đối chiếu lại theo nội dung, bỏ ghim của tin đã mất. Lịch sử rỗng thì không dọn (tránh mất ghim vì lỗi tạm)
+  if(d.history.length){const cu=ghimAll[chatA.id]||[];const moi=GHIM.giaiQuyet(cu,d.history);if(JSON.stringify(moi)!==JSON.stringify(cu)){ghimAll[chatA.id]=moi;luuGhimAll();}}
   const sig=JSON.stringify(d.history);
   // Dọn tin chờ đã có trong lịch sử ngay cả khi lịch sử không đổi, để thẻ chờ kẹt lại tự mất
   const pendTruoc=(pendOut[chatA.id]||[]).length;pendPrune(chatA.id,d.history);const pendDoi=(pendOut[chatA.id]||[]).length!==pendTruoc;
@@ -1674,6 +1747,7 @@ async function loadHist(){
   const rs=readSet(chatA.id);
   d.history.forEach((m,i)=>bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha));
   pendPrune(chatA.id,d.history);pendRender(chatA.id);
+  renderGhim();
   log.scrollTop=(first||wasBottom)?1e9:prevTop;
 }
 const drafts={};
@@ -1681,7 +1755,7 @@ function openChat(a){
   // Nhớ vị trí trang ngay khi mở chat (trước khi khung chat hiện ra), để lúc đóng trang quay lại đúng chỗ
   if($('chat').hidden)chatScrollY=window.scrollY;
   if(infoAgent){infoAgent=null;renderCols();}
-  chatA=a;hideCmd();touchThread(a.id);renderThreads();{const ct=$('chatTitle');ct.textContent=a.name;if(a.title||a.role){const cr=document.createElement('small');cr.className='ctRole';cr.textContent=a.title||a.role;ct.appendChild(cr);}}$('chat').hidden=false;$('chatLog').textContent='';$('chatNote').textContent='';delete lastSig[a.id];replyTo=null;showReply();$('chatIn').value=drafts[a.id]||'';$('chatIn').style.height='';pendingFiles=[];showPending();
+  chatA=a;hideCmd();touchThread(a.id);renderThreads();{const ct=$('chatTitle');ct.textContent=a.name;if(a.title||a.role){const cr=document.createElement('small');cr.className='ctRole';cr.textContent=a.title||a.role;ct.appendChild(cr);}}$('chat').hidden=false;$('chatLog').textContent='';$('chatNote').textContent='';delete lastSig[a.id];renderGhim();replyTo=null;showReply();$('chatIn').value=drafts[a.id]||'';$('chatIn').style.height='';pendingFiles=[];showPending();
   clearInterval(chatTimer);
   if(!pass){$('passModal').hidden=false;}
   if(!pass){$('chatForm').hidden=true;$('chatNote').textContent='Chưa có mật khẩu. Bấm lại dòng agent để nhập.';return;}
@@ -1833,6 +1907,7 @@ $('chatWipe').onclick=async()=>{
   try{
     await api('/clear',{});
     known[chatA.id]=0;seen[chatA.id]=0;saveThreads();renderThreads();
+    ghimAll[chatA.id]=[];luuGhimAll();lastHistArr[chatA.id]=[];renderGhim();
     $('chatLog').textContent='';$('chatNote').textContent='Đã xoá lịch sử và file.';
   }catch(err){$('chatNote').textContent='😱 Lỗi: '+err.message;}
 };
