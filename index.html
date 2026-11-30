@@ -1075,6 +1075,31 @@ html.lowpower body.list-mode::before{translate:none}
 #toastBox .toast{background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,242,255,.96));color:#1d1747;border:1px solid rgba(255,255,255,.98);border-left:4px solid var(--c,#a78bfa);box-shadow:0 14px 30px -14px rgba(40,20,90,.55),inset 0 1px 0 #fff;backdrop-filter:none;-webkit-backdrop-filter:none}
 #toastBox .toast b{color:#1d1747;font:800 13px var(--f-d)}
 #toastBox .toast span{color:#3f3a66;opacity:1}
+
+/* Chân tin agent (nhãn model): nằm gọn trong bong bóng, không bị đường kẻ hay phần tử khác đè lên. Bong bóng agent đặc hơn để nền phía sau không lộ qua. Không đổi thứ tự, nội dung hay nút. */
+#chat .m.b{background:linear-gradient(150deg,rgba(46,40,96,.97),rgba(30,26,68,.97));backdrop-filter:none;-webkit-backdrop-filter:none}
+#chat .m hr{display:none}
+#chat .m .mdl{position:relative;z-index:1;display:block;margin-top:8px;padding-top:6px;border:0;background:none;clear:both;opacity:.7}
+#chat .m.b{padding-bottom:26px}
+
+/* Khung chat sáng hơn, nền kính đặc (che chữ dashboard phía sau). Ô nhập tự cao, bo vừa để không cắt chữ. Bong bóng agent trắng, chữ tối; tin của Hannah gradient đậm để chữ trắng đủ tương phản. */
+#chat{--bg-2:#f6f4ff;--surface:rgba(255,255,255,.92);--surface-2:#ffffff;--line:rgba(110,90,210,.22);--text:#1d1747;--muted:#4a4670;--accent:#5b3fc0;--glass:linear-gradient(150deg,#ffffff,#f4f0ff);--glass-edge:rgba(120,100,210,.25);--glass-shadow:0 18px 40px -24px rgba(80,60,170,.4);background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(240,236,255,.96));color:#1d1747;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+#chat header{background:rgba(255,255,255,.8);color:#1d1747;border-bottom:1px solid rgba(120,100,210,.22)}
+#chat header button{color:#4a4670}
+#chat .log{background:transparent}
+#chat .m.b{background:#fff;color:#1d1747;border:1px solid rgba(120,100,210,.22);box-shadow:0 6px 16px -10px rgba(80,60,170,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#chat .m.b .mdl{color:#4a4670;opacity:1}
+#chat .m.u{background:linear-gradient(135deg,#6a4cff,#c2338f);color:#fff;border:0;box-shadow:0 8px 18px -12px rgba(194,51,143,.6)}
+#chat .m.u a.ulk{color:#fff}
+#chat .m a{color:#5b3fc0}
+#chat form{background:rgba(255,255,255,.9);border-top:1px solid rgba(120,100,210,.22);align-items:center;padding:10px 12px 12px;gap:8px}
+#chat #chatIn,#chat textarea{background:#fff;color:#1d1747;border:1px solid rgba(120,100,210,.35);border-radius:18px;padding:10px 16px;line-height:1.45;font:14px var(--f);min-height:42px;max-height:142px;box-sizing:border-box;overflow-y:auto}
+#chat form button{background:linear-gradient(135deg,#6a4cff,#c2338f);color:#fff;border-radius:999px;height:42px;padding:0 18px;font:700 14px var(--f);letter-spacing:0;text-transform:none;box-shadow:0 8px 18px -10px rgba(194,51,143,.7)}
+#chat form .attach{height:42px;width:42px;border-radius:999px;background:#fff;color:#4a4670;border:1px solid rgba(120,100,210,.3);box-shadow:none}
+
+/* Điện thoại: các luật cũ dùng !important cho nền khung chat, nên ghi đè lại để khung chat luôn đặc */
+@media (max-width:640px){#chat,#chat.big{background:linear-gradient(160deg,#ffffff,#f0ecff)!important;border-radius:0!important}}
+#chat,#chat.big{background:linear-gradient(160deg,#ffffff,#f0ecff)!important}
 </style>
 </head>
 <body>
@@ -2555,6 +2580,9 @@ function findMention(t){
   }
   return null;
 }
+// Ô nhập tự cao theo nội dung, tối đa 6 dòng (142px), quá thì cuộn trong ô
+const growIn=()=>{const t=$('chatIn');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,142)+'px';};
+$('chatIn').addEventListener('input',growIn);
 $('chatIn').addEventListener('input',()=>{
   const v=$('chatIn').value;const m=v.match(/@([^@]*)$/);
   if(!m||!chatA){hideMention();return;}
