@@ -681,6 +681,183 @@ html,body{height:100%;overflow:hidden}
 #chat form{gap:8px;padding:10px 12px 12px}
 #toastBox{top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (max-width:640px){#toastBox{left:12px;right:12px;max-width:none}}
+
+/* ===== Thiết kế v2: một bộ màu (tối/sáng), một màu nhấn, thẻ và khung chat thống nhất ===== */
+:root{--bg:#020a19;--bg-2:#03112a;--surface:rgba(213,224,255,.035);--surface-2:rgba(213,224,255,.07);--line:rgba(213,224,255,.16);--text:#d5e0ff;--muted:rgba(213,224,255,.62);--accent:#d5e0ff;--accent-2:#e60076;--bubble-me:#052261;--ok:#35d6a0;--warn:#ffd25e;--danger:#ff6b8a;--r-sm:6px;--r-md:8px;--r-lg:10px;--shadow:none;--label:ui-monospace,Menlo,Consolas,monospace}
+body.light{--bg:#eef3ff;--bg-2:#f7f9ff;--surface:#ffffff;--surface-2:#eef2fc;--line:rgba(2,10,25,.12);--text:#020a19;--muted:rgba(2,10,25,.6);--accent:#052261;--accent-2:#e60076;--bubble-me:#052261;--shadow:none}
+body.list-mode,body.list-mode.light{background:var(--bg)!important;color:var(--text)!important}
+body.list-mode::before{display:none!important}
+body{font:14px/1.5 var(--f)}
+h1,h2,h3{letter-spacing:-.01em}
+
+/* Khung trang: thanh bên, thanh trên, khu chính */
+.side{background:var(--bg-2);border-right:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.side-head{padding:18px 16px 8px}
+.side-head b{font:600 11px var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.side-list{padding:4px 10px 24px}
+.side-grp{margin:14px 0 4px;padding:6px 8px;border-radius:var(--r-sm);font:600 11px var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.side-grp:hover{background:var(--surface)}
+.side-sw{width:7px;height:7px}
+.side-gc{font:600 11px var(--f);letter-spacing:0;text-transform:none;color:var(--muted)}
+.side-ag{margin:1px 0;padding:7px 10px 7px 14px;border-radius:var(--r-sm)}
+.side-ag:hover{background:var(--surface)}
+.side-ag.on{background:var(--surface-2)}
+.side-an{font:600 14px/1.3 var(--f);color:var(--text)}
+.side-ar{font-size:12px;color:var(--muted)}
+.side-dot{width:7px;height:7px}
+.side-unr{background:var(--surface-2);color:var(--text);border:1px solid var(--line);min-width:18px;height:18px;padding:0 5px;font:600 10px/16px var(--label)}
+.menu-btn{background:var(--surface);border-color:var(--line);color:var(--text)}
+.main{background:transparent;padding:22px 88px 32px 26px;gap:20px}
+.top{padding-bottom:2px}
+.top-t{flex:1 1 220px}
+.top h1{font:800 22px/1.2 var(--f-d);color:var(--text)}
+.top h1 span,.top h1 .gx{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--text);filter:none}
+.top h1 .gx{color:var(--accent)}
+.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.reloadBtn{background:var(--surface-2);color:var(--muted);width:24px;height:24px}
+.stats{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;box-shadow:none}
+.stat{background:none;border:0;border-radius:0;box-shadow:none;padding:9px 16px;min-width:76px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font:800 18px/1.2 var(--f-d);color:var(--text)}
+.stat i{font:500 10px var(--label);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+@media (max-width:640px){.stats{width:100%}.stat{min-width:0;padding:8px 6px}.stat b{font-size:16px}}
+
+/* Dashboard: thẻ phẳng, một màu nhấn */
+.dash{gap:20px}
+.dhead{gap:16px;align-items:stretch}
+.dhead>div:first-child{align-self:center;min-width:150px}
+.eyebrow{color:var(--muted);font:500 11px var(--label);letter-spacing:.1em;text-transform:uppercase}
+.bigno{font:800 40px/1.1 var(--f-d);color:var(--text)}
+.mut{color:var(--muted);font-size:13px}
+.dhead .ostrip{gap:12px}
+.ocard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer}
+.ocard.on{box-shadow:0 0 0 1px var(--c)}
+.ocard .on2{font:700 15px var(--f-d);color:var(--text)}
+.ocard .om{font-size:13px;color:var(--muted);opacity:1}
+.ocard .ob{background:var(--surface-2);height:6px;margin-top:10px}
+.ocard .ot{font-size:12px;color:var(--muted);margin-top:6px}
+.ocard .ot b.late{color:var(--danger)}
+.dsec{gap:16px;align-items:start}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:none;padding:18px 18px 14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ct{font:600 11px var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.drow{padding:10px 0;gap:12px}
+.drow+.drow{border-top:1px solid var(--line)}
+.dt{font:600 14px/1.35 var(--f);color:var(--text)}
+.dm{color:var(--muted);font-size:12px}
+.dbtn{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font:500 11px var(--label);letter-spacing:.06em;text-transform:uppercase}
+.dbtn:hover{border-color:var(--accent);background:var(--surface-2)}
+.dbadge{background:var(--surface-2);color:var(--text);border:1px solid var(--line);min-width:22px;height:20px;line-height:18px;padding:0 6px;border-radius:6px;font:600 11px/18px var(--label)}
+.srow{padding:8px 0;gap:6px 10px}
+.srow .lb{font:500 13px var(--f);color:var(--text)}
+.srow .nb{font:700 13px var(--f);color:var(--muted)}
+.srow .dbar{height:6px;background:var(--surface-2)}
+.dgrid{gap:16px}
+.dgrid .dcard.sphere{min-height:300px}
+.kchip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
+.kchip b{font:800 26px var(--f-d);color:var(--text)}
+.kchip i{color:var(--muted);font-size:12px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.rn{color:var(--text);font:600 13px var(--f)}
+.rs2{color:var(--muted)}
+.board{gap:14px}
+.bcol{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.bitem{background:var(--surface-2);border-radius:var(--r-md);color:var(--text)}
+body:not(.light) .bitem{background:var(--surface-2)}
+body:not(.light) .bcol h3{background:none}
+
+/* Khung chat: nền đặc, bong bóng phẳng, cùng màu với phần còn lại */
+#chat{background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#chat header{background:var(--surface);color:var(--text);border-bottom:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;font:700 15px var(--f-d);padding:12px 14px;min-height:60px}
+#chat header button{color:var(--muted);font-weight:600}
+#chat header button:hover{color:var(--text)}
+#chat header .ava{background:var(--surface-2);box-shadow:none;border:1px solid var(--line)}
+#chat .ctRole{color:var(--muted)}
+#chatInfo{background:var(--surface-2);color:var(--text);border-bottom:1px solid var(--line)}
+#chatInfo .ir b{color:var(--accent)}
+#chat .log{background:var(--bg-2);padding:16px 14px 12px;gap:10px}
+#chat .log .row{border-bottom:0;padding:0}
+#chat .m{font-size:14px;line-height:1.5;box-shadow:none}
+#chat .m.u{background:var(--bubble-me);color:var(--text);border:1px solid var(--line);border-radius:10px 10px 2px 10px}
+#chat .m.b{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px 10px 10px 2px}
+#chat .m.u a.ulk{color:var(--text)}
+#chat .m a{color:var(--accent)}
+#chat .m .mh{color:var(--text)}
+#chat .m td,#chat .m th{border-color:var(--line);color:var(--text)}
+#chat .m th{background:var(--surface)}
+#chat .m .q{background:rgba(120,110,220,.12);border-left-color:var(--accent)}
+#chat .m .q b{color:var(--accent)}
+#chat .m.u .q{background:rgba(255,255,255,.18)}
+#chat .m.hl{outline-color:var(--accent)}
+#chat .note{color:var(--muted);opacity:1}
+#chat .hello{color:var(--muted)}
+#chat .hello p{color:var(--text)}
+#chat img.rb{background:var(--surface-2);box-shadow:none;border:1px solid var(--line)}
+#chat form{background:var(--surface);border-top:1px solid var(--line);padding:10px 12px 12px;gap:8px;align-items:center}
+#chat input,#chat textarea{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;font:14px var(--f)}
+#chat input::placeholder,#chat textarea::placeholder{color:var(--muted)}
+#chat form button{background:var(--accent-2);color:#fff;box-shadow:none;border-radius:6px;height:40px;font:600 11px var(--label);letter-spacing:.08em;text-transform:uppercase}
+#chat form .attach{background:var(--surface-2);color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+#replyBar{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;margin:0 12px 6px}
+#replyBar b{color:var(--text)}
+#replyBar button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px}
+#pinBar{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;margin:10px 12px 0;border-radius:12px}
+#pinBar .pin-info b{color:var(--accent);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+#pinBar .pin-info span{color:var(--text)}
+#pinMore,#pinNhieu{color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+#pinList{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;margin:6px 12px 0;border-radius:12px}
+#pinList .pl-head b{color:var(--accent)}
+#pinListClose{color:var(--muted)}
+.pl-row:hover{background:var(--surface)}
+.pl-row .pl-who{color:var(--accent)}
+.pl-row .pl-txt{color:var(--text)}
+.pl-row .pl-more{color:var(--muted)}
+.gmenu{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px}
+.gmenu button{color:var(--text)}
+.gmenu button:hover{background:var(--surface-2)}
+.gmenu button.unpin{color:var(--danger)}
+.gmenu button.unpin:hover{background:rgba(255,107,129,.1)}
+#chatMenu{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px}
+#chatMenu button{color:var(--danger)}
+#chatMenu button:hover{background:var(--surface-2)}
+#cmdBox,#mentionBox{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;margin:0 12px}
+#cmdBox button,#mentionBox button{color:var(--text);border-radius:8px;margin:2px 4px;width:calc(100% - 8px)}
+#cmdBox button:hover,#cmdBox button.on,#mentionBox button:hover,#mentionBox button.on{background:var(--surface-2);outline:none}
+#cmdBox b{color:var(--accent);font-size:13px}
+#cmdBox small{color:var(--muted)}
+.jump{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mtb{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mtb button{color:var(--muted)}
+.mtb button:hover{background:var(--surface-2);color:var(--text)}
+.m .gl{color:var(--accent)}
+
+/* Thông báo, avatar agent, cài đặt */
+#toastBox .toast{background:var(--surface);color:var(--text);border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:12px;box-shadow:var(--shadow)}
+#toastBox .toast b{color:var(--text);font:700 13px var(--f)}
+#toastBox .toast span{color:var(--muted)}
+.tav{background:var(--surface);color:var(--text);border:2px solid var(--c);box-shadow:none}
+.tav .tn{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
+.tav .tn small{color:var(--muted)}
+.heads .tav .tn{box-shadow:var(--shadow)}
+details.settings{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;color:var(--muted)}
+details.settings summary{color:var(--text);font:700 13px var(--f-d)}
+.settings label{color:var(--text)}
+.settings label.sw input{background:var(--surface-2)}
+.settings label.sw input:checked{background:var(--accent-2)}
+.tok input{background:var(--bg-2);color:var(--text);border:1px solid var(--line)}
+#passModal .pm{background:var(--surface);border-color:var(--line)}
+.pmb button,#pmSkip{background:var(--accent-2)}
+#pmSkip{background:var(--surface-2)!important;color:var(--text)}
+#chatBack{background:rgba(5,6,14,.6)}
+
+/* Điện thoại: khung chat và thanh bên phủ kín, cùng nền */
+@media (max-width:640px){
+  #chat,#chat.big{background:var(--bg-2)!important;border-radius:0!important}
+  .side{background:var(--bg-2)}
+  .main{padding:12px 16px 28px}
+  .dcard{padding:16px}
+  .ocard{padding:12px 14px}
+}
+@media (min-width:900px){.main{padding-right:88px}}
 </style>
 </head>
 <body>
