@@ -1070,6 +1070,11 @@ html.lowpower body.list-mode::before{translate:none}
 /* Thanh bên: mục đang chọn tô gradient nhẹ */
 .side-ag.on{background:linear-gradient(90deg,rgba(255,138,216,.28),rgba(169,139,255,.26),rgba(110,240,214,.26))}
 
+
+/* Toast (thông báo nổi): nền trắng gần đặc, chữ tối. Tỷ lệ tương phản: tiêu đề ~16:1, nội dung ~10:1 (WCAG AA >= 4.5:1), đọc được trên nền sáng và tối. */
+#toastBox .toast{background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,242,255,.96));color:#1d1747;border:1px solid rgba(255,255,255,.98);border-left:4px solid var(--c,#a78bfa);box-shadow:0 14px 30px -14px rgba(40,20,90,.55),inset 0 1px 0 #fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+#toastBox .toast b{color:#1d1747;font:800 13px var(--f-d)}
+#toastBox .toast span{color:#3f3a66;opacity:1}
 </style>
 </head>
 <body>
