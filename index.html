@@ -1115,10 +1115,79 @@ body.list-mode::before{display:none!important}
   .dsec>.dcard:first-child{background:linear-gradient(150deg,rgba(255,226,244,.92),rgba(232,222,255,.82) 50%,rgba(208,250,242,.8))!important}
   .top h1{font-size:24px!important}
   .main{padding-bottom:110px!important}
-  #fab{display:grid!important}
 }
-#fab{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.9);place-items:center;background:linear-gradient(135deg,#a98bff,#e08ad8 60%,#8fe6d6);color:#fff;font-size:24px;box-shadow:0 14px 30px -10px rgba(120,90,220,.6),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer}
-#fab:active{transform:translateX(-50%) scale(.96)}
+/* ===== v9: tổng quan + biểu đồ thương hiệu, nền nhẹ hơn, thẻ thương hiệu nhỏ, bỏ nút ✦, avatar thanh bên, thông báo có ×, sửa nút tin trên điện thoại, menu lệnh đặc ===== */
+/* 2. Nền nhẹ: viền và bóng mỏng, không còn nền tối đặc */
+.dcard,.kchip,.rcard,.stats,.bcol,.ovr-k{background:rgba(255,255,255,.66)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 14px -10px rgba(120,100,200,.22)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+.dcard.sphere{background:radial-gradient(circle at 50% 42%,#ffffff 0%,#f7f2ff 60%,#eef3ff 100%)!important}
+.ocard{box-shadow:0 4px 14px -10px rgba(120,100,200,.22)!important}
+.pin,.dcard.sphere .pin{background:rgba(255,255,255,.9)!important;color:#1d1747!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 4px 12px -6px rgba(120,100,200,.3)!important}
+.pin span,.dcard.sphere .pin span,.pin b{color:#1d1747!important}
+/* 1. Tổng quan: số liệu trạng thái (trái) + biểu đồ cột chồng theo thương hiệu (phải) */
+.dhead.ovr-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:stretch;text-align:left;justify-content:stretch;padding:0;margin:0 0 14px}
+.ovr{display:flex;flex-direction:column;gap:10px;min-width:0;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:16px 16px 14px}
+.ovr .eyebrow{font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#6b4fd0}
+.ovr-kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ovr-k{border-radius:14px;padding:8px 4px;text-align:center}
+.ovr-k b{display:block;font:800 22px/1.1 var(--f-d);color:#1d1747}
+.ovr-k span{display:block;font:600 11px var(--f);color:#6b6790;margin-top:2px}
+.ovr-k.k-ok b{color:#1f8f5a}.ovr-k.k-do b{color:#b07a00}.ovr-k.k-late b{color:#d43f6a}.ovr-k.k-mut b{color:#6b6790}
+.bchart{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:14px 16px 12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.bchart-t{font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#6b4fd0}
+.bchart-plot{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;min-height:150px}
+.bcol-s{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;max-width:110px}
+.bsum{font:800 13px var(--f-d);color:#1d1747}
+.bstack{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:56px;height:112px;border-radius:12px;overflow:hidden;background:rgba(120,100,200,.06)}
+.seg{display:grid;place-items:center;font:700 10px var(--f);color:#1d1747;min-height:0;flex:none}
+.seg-ok{background:#8ff0c8}.seg-do{background:#ffe59a}.seg-late{background:#ffb3bd}
+.bno-data{height:112px;display:grid;place-items:center;text-align:center;font:600 10px/1.3 var(--f);color:#6b6790;padding:6px;border:1px dashed rgba(120,100,200,.35);border-radius:12px;width:100%;box-sizing:border-box}
+.blab{font:600 11px/1.2 var(--f);color:#6b6790;text-align:center;border-top:3px solid var(--c);padding-top:4px;width:100%}
+.bleg{font:600 11px/1.5 var(--f);color:#6b6790}
+.bleg .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+/* 3. Thẻ thương hiệu: nhãn viết tắt màu tổ chức */
+.abbr{display:inline-grid;place-items:center;min-width:36px;height:20px;padding:0 7px;border-radius:999px;background:var(--c);color:#fff;font:800 10px/1 var(--f);letter-spacing:.06em;margin-bottom:6px;align-self:flex-start;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+@media (max-width:640px){
+  .dhead.ovr-wrap{grid-template-columns:1fr;gap:10px}
+  .ovr{padding:12px 12px 10px;border-radius:18px;gap:8px}
+  .ovr-kp{gap:5px}.ovr-k{padding:6px 2px;border-radius:12px}.ovr-k b{font-size:17px}.ovr-k span{font-size:9.5px}
+  .bchart{padding:10px 12px;border-radius:18px}
+  .bchart-plot{gap:6px;min-height:0}
+  .bcol-s{max-width:none}
+  .bstack{max-width:44px;height:96px}
+  .bno-data{height:96px;font-size:9px}
+  .seg{font-size:9px}
+  .ocard{padding:9px 11px!important;min-height:0!important;border-radius:18px!important}
+  .ocard .on2{font-size:12.5px!important}
+  .ocard .om,.ocard .ot{font-size:10px!important;line-height:1.35!important}
+  .abbr{min-width:30px;height:16px;font-size:9px;margin-bottom:4px}
+}
+/* 6. Thanh bên trắng; avatar agent (ảnh planet.png, viền màu tổ chức) */
+#side{background:#ffffff!important;color:#1d1747!important;border-right:1px solid #ece8fb!important;box-shadow:0 0 30px -14px rgba(120,100,200,.3)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#side .side-gn,#side .side-an{color:#1d1747!important}
+#side .side-gc,#side .side-ar{color:#6b6790!important}
+#side .side-ag:hover,#side .side-ag.on{background:#f4f0ff!important}
+.side-av{width:30px;height:30px;border-radius:50%;flex:none;object-fit:contain;background:#fff;border:2px solid var(--c,#a78bfa);padding:2px;box-sizing:border-box}
+.side-ai{gap:8px}
+/* 7. Thông báo: nền kính trong hơn, có nút × */
+#toastBox .toast{background:linear-gradient(150deg,rgba(255,255,255,.74),rgba(246,242,255,.6))!important;backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important;border:1px solid rgba(255,255,255,.85)!important;position:relative;padding-right:36px!important}
+.toast-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(29,23,71,.08);color:#1d1747;font:600 16px/1 var(--f);cursor:pointer;display:grid;place-items:center;padding:0}
+.toast-x:hover{background:rgba(29,23,71,.16)}
+/* Điện thoại: nút Sao chép/Trả lời/⋯ nằm ngay dưới bong bóng; menu Ghim mở ở dưới thanh nút, không đè chip hay khối trích */
+@media (max-width:640px){
+  #chat .m .mtb,#chat .m.b .mtb,#chat .m.u .mtb{top:calc(100% + 4px)!important;bottom:auto!important;transform:none!important}
+  #chat .m.u .mtb{right:4px!important;left:auto!important}
+  #chat .m.b .mtb{left:4px!important;right:auto!important}
+  #chat .m .gmenu{top:calc(100% + 44px)!important;z-index:8;min-width:150px;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #d9cff5!important;box-shadow:0 12px 28px -10px rgba(80,60,170,.4)!important}
+  #chat .m.b .gmenu{left:4px!important;right:auto!important}
+  #chat .m.u .gmenu{right:4px!important;left:auto!important}
+  #chat .m .gmenu button{color:#1d1747!important;font:700 14px/1.2 var(--f);padding:10px 14px}
+  #chat .m:has(> .gmenu:not([hidden])){margin-bottom:112px!important}
+  #chat .m.u .q{margin-bottom:6px}
+}
+/* Menu lệnh "/" và "@": nền trắng đặc, chữ tối, không lộ nội dung phía sau */
+#cmdBox,#mentionBox{background:#ffffff!important;color:#1d1747!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #d9cff5!important;box-shadow:0 12px 30px -10px rgba(80,60,170,.4)!important;z-index:30!important;max-height:min(240px,40vh)!important}
+#cmdBox button,#mentionBox button{color:#1d1747!important}
+#cmdBox button:hover,#mentionBox button:hover{background:#f3efff!important}
 </style>
 </head>
 <body>
@@ -1249,6 +1318,7 @@ import {OrbitControls} from './OrbitControls.js';
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
 
 const ORGS=[{id:'cmd',name:'Atelier Command',c:'#ff7ab0',t:'#d43f7f'},{id:'bq',name:'Bách Quang',c:'#5fd39a',t:'#1f8f5a'},{id:'mka',name:'Asia New Vision',c:'#6ea8ff',t:'#2f6fd6'},{id:'el',name:'Ember Lens',c:'#ffb36b',t:'#c46a1f'}];
+const ORG_ABBR={cmd:'CMD',bq:'BQ',mka:'ANV',el:'EL'}; // nhãn viết tắt trên thẻ thương hiệu (điện thoại)
 const SUBS=['Điều hành','Giám sát','Điều phối','Chuyên môn'];
 const LABEL={ready:'Sẵn sàng',waiting:'Đang chờ',idle:'Rảnh',off:'Nghỉ',planned:'Chưa xây'};
 const STATUS_COLOR={ready:0x35d6a0,waiting:0xffd25e,idle:0x8ea0c4,off:0x8ea0c4,planned:0x8ea0c4};
@@ -1734,9 +1804,36 @@ function renderCols(){
   const C_OK='#35d6a0',C_LATE='#ff6b7a',C_DO='#ffd25e';
   const org=listOrg?ORGS.find(o=>o.id===listOrg):null;
 
-  const hd=ce('div','dhead');
-  const ht=ce('div');ht.append(ce('div','eyebrow','Tổng quan văn phòng'),ce('div','bigno',String(scoped.length)),ce('div','mut',org?org.name:'Tất cả tổ chức'));
-  hd.append(ht);c.appendChild(hd);
+  // Khối tổng quan: trái là số liệu trạng thái văn phòng, phải là biểu đồ cột chồng việc theo thương hiệu (chỉ đọc /viec đã tải, không gọi API thêm)
+  const hd=ce('div','dhead ovr-wrap');
+  const cntAg=st=>scoped.filter(a=>a.status===st).length;
+  const ovr=ce('div','ovr');
+  ovr.appendChild(ce('div','eyebrow','Tổng quan văn phòng'+(org?' · '+org.name:'')));
+  const kp=ce('div','ovr-kp');
+  [['Agent',scoped.length,''],['Sẵn sàng',cntAg('ready'),'k-ok'],['Đang chờ',cntAg('waiting'),'k-do'],['Chưa xây',cntAg('planned'),'k-mut'],['Trễ hạn',sTasks.filter(t=>t.status==='late').length,'k-late']]
+    .forEach(([l,n,k])=>{const b=ce('div','ovr-k '+k);b.append(ce('b',null,String(n)),ce('span',null,l));kp.appendChild(b);});
+  ovr.appendChild(kp);
+  hd.appendChild(ovr);
+  // Biểu đồ cột chồng: mỗi thương hiệu một cột, chia theo xong / đang xử lý / trễ hạn
+  const bc=ce('div','bchart');
+  bc.appendChild(ce('div','bchart-t','Việc theo thương hiệu'));
+  const colsN=ORGS.map(o=>({o,xong:tasksOf(o.id,'done').length,dang:tasksOf(o.id,'doing').length,tre:tasksOf(o.id,'late').length}));
+  const maxN=Math.max(1,...colsN.map(x=>x.xong+x.dang+x.tre));
+  const plot=ce('div','bchart-plot');
+  colsN.forEach(x=>{
+    const tot=x.xong+x.dang+x.tre;
+    const col=ce('div','bcol-s');col.style.setProperty('--c',x.o.c);
+    const stack=ce('div','bstack');
+    if(!tot){stack.appendChild(ce('div','bno-data','Chưa có dữ liệu việc'));}
+    else{const H=112;[[x.tre,'seg-late'],[x.dang,'seg-do'],[x.xong,'seg-ok']].forEach(([n,k])=>{if(!n)return;const h=Math.max(3,Math.round(n/maxN*H));const s=ce('div','seg '+k);s.style.height=h+'px';s.title=k.replace('seg-ok','Xong').replace('seg-do','Đang xử lý').replace('seg-late','Trễ hạn')+': '+n;if(h>=16)s.textContent=n;stack.appendChild(s);});}
+    col.append(ce('b','bsum',tot?String(tot):'–'),stack,ce('span','blab',x.o.name));
+    plot.appendChild(col);
+  });
+  bc.appendChild(plot);
+  const lg=ce('div','bleg');[['seg-ok','Xong'],['seg-do','Đang xử lý'],['seg-late','Trễ hạn']].forEach(([k,t])=>{lg.append(ce('i','sw '+k),' '+t+'   ');});
+  lg.append('· Cột ghi "Chưa có dữ liệu việc": thương hiệu chưa có việc trong /viec');
+  bc.appendChild(lg);
+  hd.appendChild(bc);c.appendChild(hd);
 
   // Hàng thẻ: việc cần Hannah quyết, agent có tin mới, việc theo trạng thái. Chỉ đọc dữ liệu đã tải (/viec, /inbox qua inboxN), không gọi API thêm.
   const fmtDay=s=>{const p=String(s||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:'';};
@@ -1824,7 +1921,7 @@ function renderCols(){
     const ot=tasksOf(o.id);
     const dn=ot.filter(t=>t.status==='done').length,dg=ot.filter(t=>t.status==='doing').length,lt=ot.filter(t=>t.status==='late').length;
     const card=ce('div','ocard'+(listOrg===o.id?' on':''));card.style.setProperty('--c',o.c);
-    card.append(ce('div','on2',o.name),ce('div','om',l.length+' agent · '+rd+' sẵn sàng'));
+    card.append(ce('span','abbr',ORG_ABBR[o.id]||o.id.toUpperCase()),ce('div','on2',o.name),ce('div','om',l.length+' agent · '+rd+' sẵn sàng'));
     const sp=((state.syncPending||{})[o.id])||0;
     const sh=(state.sheets||{})[o.id];
     const sy=ce('div','ot');sy.style.color=sp?C_LATE:C_OK;sy.textContent=sp?('Sheet: chưa khớp · '+sp+' việc chờ đồng bộ'):'Sheet: đã khớp';
@@ -1987,7 +2084,9 @@ function renderSide(){
     if(fold)return;
     list.forEach(a=>{
       const b=ce('button','side-ag'+(chatA&&chatA.id===a.id?' on':''));b.type='button';b.dataset.st=a.status||'off';b.style.setProperty('--c',o.c);
-      const ai=ce('span','side-ai');ai.append(ce('span','side-dot'),ce('span','side-an',a.name));
+      // Avatar agent: dùng ảnh planet.png như avatar trên đầu chat (agents.json chưa có trường ảnh riêng); viền màu tổ chức
+      const av=ce('img','side-av');av.src='planet.png';av.alt='';av.width=30;av.height=30;
+      const ai=ce('span','side-ai');ai.append(av,ce('span','side-dot'),ce('span','side-an',a.name));
       b.append(ai,ce('span','side-ar',(LABEL[a.status]||'')+(a.role?' · '+a.role:'')));
       const n=tinMoi(a.id);if(n>0)b.appendChild(ce('i','side-unr',n>9?'9+':String(n)));
       b.onclick=()=>{closeSide();openChat(a);};
@@ -2078,6 +2177,11 @@ function toast(title,body,agentId){
     if(a){const o=ORGS.find(z=>z.id===a.dept);t.style.setProperty('--c',o?o.c:'#a78bfa');}
     const b=document.createElement('b');b.textContent=title;t.appendChild(b);
     if(body){const sp=document.createElement('span');sp.textContent=body;t.appendChild(sp);}
+    // Nút × đóng thông báo (không mở chat khi bấm)
+    const x=document.createElement('button');x.type='button';x.className='toast-x';x.textContent='×';x.setAttribute('aria-label','Đóng thông báo');
+    x.addEventListener('pointerdown',e=>e.stopPropagation());
+    x.onclick=e=>{e.stopPropagation();t.remove();};
+    t.appendChild(x);
     // Vuốt lên để đóng thông báo; chạm vào thì mở chat
     let sy=null,moved=false;
     t.addEventListener('pointerdown',e=>{sy=e.clientY;moved=false;});
@@ -2742,7 +2846,23 @@ async function batThongBao(){
 
 window.batThongBao=batThongBao;
 </script>
-<button id="fab" type="button" aria-label="Danh sách agent" title="Danh sách agent">✦</button>
-<script>document.getElementById('fab').onclick=()=>document.getElementById('menuBtn').click();</script>
+<style>
+/* Điện thoại: khung chat đặc, chiếm đúng vùng nhìn thấy khi bàn phím mở; tiêu đề luôn hiện, ô nhập sát bàn phím */
+@media (max-width:640px){
+  #chat{top:calc(var(--vvt,0px) + 8px)!important;bottom:auto!important;height:calc(var(--vvh,100dvh) - 16px)!important;max-height:none!important;background:#fbfaff!important;opacity:1!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  #chat>header{flex:none}
+  #chat .logwrap{flex:1 1 auto;min-height:0}
+  #chat form,#chat #chatInfo,#chat #replyBar,#chat #pinBar{flex:none}
+  body:has(#chat:not([hidden])) #cols{visibility:hidden}
+}
+</style>
+<script>
+// Theo dõi bàn phím ảo (visualViewport): đặt chiều cao và vị trí khung chat đúng vùng nhìn thấy
+(function(){var vv=window.visualViewport;if(!vv)return;
+  function fit(){var c=document.getElementById('chat');if(!c)return;
+    if(window.innerWidth>640){c.style.removeProperty('--vvh');c.style.removeProperty('--vvt');return;}
+    c.style.setProperty('--vvh',Math.round(vv.height)+'px');c.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');}
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();})();
+</script>
 </body>
 </html>
