@@ -699,6 +699,106 @@ body:not(.light) .bcol h3{background:#1d2033}
 .reloadBtn:active{background:rgba(124,92,255,.3)}
 .reloadBtn.spin{transform:rotate(360deg)}
 #chat .m.u a.ulk{color:#fff;text-decoration:underline;word-break:break-all;-webkit-touch-callout:default}
+
+/* ===== Bố cục mới: thanh bên agent theo đơn vị + khu chính. Mỗi khu cuộn riêng, không cuộn cả trang ===== */
+body{--surface:rgba(255,255,255,.07);--surface-2:rgba(255,255,255,.13);--edge:rgba(255,255,255,.14);--muted-2:#aab6d6;--solid:#121a2e;--shadow:0 10px 30px rgba(0,0,0,.28)}
+body.light{--surface:rgba(255,255,255,.82);--surface-2:rgba(120,110,200,.1);--edge:rgba(120,110,200,.2);--muted-2:#5b6b85;--solid:#ffffff;--shadow:0 10px 28px rgba(120,110,200,.14)}
+html,body{height:100%;overflow:hidden}
+.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+@media (min-width:900px){.app{grid-template-columns:280px minmax(0,1fr)}.app:has(.side[hidden]){grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 10px}
+.side-head b{font:800 15px var(--f-d)}
+.side-x{display:none;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);color:inherit;font-size:16px;cursor:pointer}
+.side-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 24px;-webkit-overflow-scrolling:touch}
+.side-grp{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 2px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:800 13px var(--f-d);text-align:left;cursor:pointer}
+.side-grp:hover{background:var(--surface-2)}
+.side-sw{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.side-gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-gc{font:600 11.5px var(--f);color:var(--muted-2);white-space:nowrap}
+.side-car{color:var(--muted-2);font-size:11px}
+.side-ag{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:1px;align-items:center;width:100%;margin:0;padding:8px 10px 8px 14px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.side-ag:hover{background:var(--surface-2)}
+.side-ag.on{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--c)}
+.side-ai{display:flex;align-items:center;gap:8px;min-width:0}
+.side-dot{width:8px;height:8px;border-radius:50%;background:#8ea0c4;flex:none}
+.side-ag[data-st=ready] .side-dot{background:#35d6a0}
+.side-ag[data-st=waiting] .side-dot{background:#ffd25e}
+.side-an{min-width:0;font:700 14px/1.3 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-ar{grid-column:1;min-width:0;padding-left:16px;font-size:12px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-unr{grid-column:2;grid-row:1/3;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b5c;color:#fff;font:700 11px/20px var(--f);font-style:normal;text-align:center}
+.side-bg{position:fixed;inset:0;z-index:49;background:rgba(8,6,18,.5)}
+.side-bg[hidden]{display:none!important}
+.menu-btn{display:none;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--edge);border-radius:12px;background:var(--surface-2);color:inherit;font:700 18px/1 var(--f);cursor:pointer}
+.main{position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0;height:100%;padding:20px 84px 28px 24px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.main>*{min-width:0}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin:0}
+.top-t{flex:1 1 240px;min-width:0}
+.top .stats{margin-left:auto}
+.top .sub{margin-top:2px;overflow-wrap:anywhere}
+@media (max-width:899.98px){
+  .side{position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(320px,86vw);transform:translateX(-105%);transition:transform .22s ease;background:var(--solid);box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .side-x,.menu-btn{display:grid}
+  .main{padding:12px 84px 28px 16px}
+}
+@media (max-width:640px){
+  .main{padding:12px 16px 28px}
+  .top h1{font-size:22px}
+  .top .stats{margin-left:0;width:100%}
+}
+@media (min-width:900px){.side-bg,.side-x,.menu-btn{display:none!important}}
+
+/* Dashboard */
+.dash{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin:0}
+.dhead .ostrip{flex:1 1 520px;min-width:0;margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.dsec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dsec>.dcard{max-height:360px;overflow:auto;overscroll-behavior:contain}
+.dsec>.dcard:nth-child(3):last-child{grid-column:auto}
+.dcard{min-width:0;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--edge);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ct{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:800 15px/1.2 var(--f-d)}
+.drow{display:flex;align-items:center;gap:10px;padding:9px 0}
+.drow+.drow{border-top:1px dashed var(--edge)}
+.dtx{flex:1;min-width:0}
+.dt{font:700 14px/1.3 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm{margin-top:2px;font-size:12px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn{flex:none;padding:6px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--surface-2);color:inherit;font:700 12px var(--f);cursor:pointer}
+.dbadge{flex:none;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#ff3b5c;color:#fff;font:700 12px/22px var(--f);text-align:center}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0}
+.srow .lb{min-width:0;font:600 13px var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .nb{font:800 14px var(--f-d)}
+.srow .dbar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.srow .dbar i{display:block;height:100%;border-radius:99px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;margin:0}
+.dcol{min-width:0}
+.dgrid .dcard.sphere{min-height:340px}
+.board{margin:0}
+.board .bcol{min-width:0}
+@media (max-width:1199.98px){.dsec{grid-template-columns:repeat(2,minmax(0,1fr))}.dsec>.dcard:nth-child(3):last-child{grid-column:1/-1}}
+@media (max-width:899.98px){
+  .dsec{grid-template-columns:minmax(0,1fr)}
+  .dsec>.dcard:nth-child(3):last-child{grid-column:auto}
+  .dgrid,.board{grid-template-columns:minmax(0,1fr)}
+  .dhead .ostrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:380px){.dhead .ostrip{grid-template-columns:minmax(0,1fr)}}
+.dhead>div:first-child{text-align:left;align-self:flex-start}
+
+/* Khung chat: vùng tin cuộn riêng, nút tin mới, thông tin agent */
+.logwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.logwrap>.log{flex:1;min-height:0}
+.jump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;padding:7px 14px;border:0;border-radius:999px;background:#fff;color:#5b3fc0;font:800 12.5px var(--f);white-space:nowrap;box-shadow:0 8px 20px rgba(120,100,200,.28);cursor:pointer}
+.jump[hidden]{display:none!important}
+#chatInfo{flex:none;max-height:40%;overflow:auto;padding:10px 14px;border-bottom:1px dashed rgba(150,130,220,.4);background:rgba(255,255,255,.7);font-size:13px;color:#2b2f45}
+#chatInfo .ir{display:flex;gap:10px;align-items:baseline;margin:4px 0}
+#chatInfo .ir b{flex:none;width:112px;font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;color:#8a6fd6}
+#cmdBox,#mentionBox{bottom:68px}
+#cmdBox button,#mentionBox button{padding:8px 12px}
+#chat .log{padding:14px 14px 10px}
+#chat form{gap:8px;padding:10px 12px 12px}
+#toastBox{top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:640px){#toastBox{left:12px;right:12px;max-width:none}}
 </style>
 </head>
 <body>
@@ -722,9 +822,16 @@ body:not(.light) .bcol h3{background:#1d2033}
     <div class="in-hint">Tự vào sau <span id="inCd">3</span>s</div>
   </div>
 </div>
-<div class="wrap">
-  <header>
-    <div>
+<div class="app" id="app">
+  <nav class="side" id="side" aria-label="Danh sách agent theo đơn vị">
+    <div class="side-head"><b>Agent theo đơn vị</b><button type="button" class="side-x" id="sideClose" aria-label="Đóng danh sách">✕</button></div>
+    <div class="side-list" id="sideList"></div>
+  </nav>
+  <div class="side-bg" id="sideBg" hidden></div>
+  <div class="main" id="main">
+  <header class="top">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Mở danh sách agent" aria-expanded="false" aria-controls="side">☰</button>
+    <div class="top-t">
       <h1><span>Hannah</span> <span class="gx">Atelier Office</span></h1>
       <div class="sub">Văn phòng agent · giờ Việt Nam <span id="clock">--:--:--</span> <button type="button" id="reloadBtn" class="reloadBtn" title="Tải lại trang (lấy bản mới nhất)" aria-label="Tải lại trang">↻</button></div>
     </div>
@@ -758,12 +865,14 @@ body:not(.light) .bcol h3{background:#1d2033}
   <section class="dash" id="cols" hidden></section>
   
   <div class="note">Trạng thái lấy từ agents.json (dữ liệu mẫu, sửa file để đổi). Kéo để xoay, cuộn để phóng to, bấm tổ chức để vào văn phòng, bấm robot để xem chi tiết.</div>
+  <details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
+  <div id="heads" class="heads"></div>
+  </div>
 </div>
 
-<details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
+
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
-<div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatMore" type="button" title="Thêm" style="font-size:18px;line-height:1;padding:0 6px">⋯</button><button id="chatClose" type="button">Đóng</button></header><div id="chatMenu" hidden><button id="chatWipe" type="button" title="Xoá hết lịch sử và file của agent này">🗑 Xoá lịch sử</button></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="Thêm" aria-label="Thêm">⋯</button><button id="pinNhieu" type="button" title="Xem tất cả tin ghim" aria-expanded="false" hidden><span id="pinNhieuTxt"></span> ⌄</button><div id="pinMenu" class="gmenu" hidden><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="log" id="chatLog"></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
-<script src="lenh.js"></script>
+<div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatMore" type="button" title="Thêm" style="font-size:18px;line-height:1;padding:0 6px">⋯</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="chatMenu" hidden><button id="chatWipe" type="button" title="Xoá hết lịch sử và file của agent này">🗑 Xoá lịch sử</button></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="Thêm" aria-label="Thêm">⋯</button><button id="pinNhieu" type="button" title="Xem tất cả tin ghim" aria-expanded="false" hidden><span id="pinNhieuTxt"></span> ⌄</button><div id="pinMenu" class="gmenu" hidden><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" hidden></button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><script src="lenh.js"></script>
 <script src="loai-file.js"></script>
 <script src="ghim.js"></script>
 <script>
@@ -799,6 +908,9 @@ const SUBS=['Điều hành','Giám sát','Điều phối','Chuyên môn'];
 const LABEL={ready:'Sẵn sàng',waiting:'Đang chờ',idle:'Rảnh',off:'Nghỉ',planned:'Chưa xây'};
 const STATUS_COLOR={ready:0x35d6a0,waiting:0xffd25e,idle:0x8ea0c4,off:0x8ea0c4,planned:0x8ea0c4};
 const R=9;
+const ATTN_RAW=['WAITING_APPROVAL','NEEDS_YOU']; // việc cần Hannah quyết
+const RAW_NHAN={ASSIGNED:'Mới',IN_PROGRESS:'Đang làm',WAITING_REPLY:'Chờ trả lời',REVIEW:'Chờ kiểm tra',WAITING_APPROVAL:'Chờ Hannah duyệt',NEEDS_YOU:'Cần Hannah quyết',BLOCKED:'Bị chặn',COMPLETED:'Hoàn thành'};
+const RAW_THU=Object.keys(RAW_NHAN);
 
 const state={agents:[],activity:[],org:null,sub:null,sel:null,tab:'team'};
 const $=id=>document.getElementById(id);
@@ -1214,7 +1326,7 @@ function initPlanet(){
   window.addEventListener('resize',loop);
 }
 function mountPlanet(host){initPlanet();planetHost=host;host.appendChild(planetR.domElement);planetDraw();}
-let infoAgent=null,listOpen=true;
+let infoAgent=null;
 const BRAND_COPY={
   cmd:{intro:'Trung tâm chỉ huy đặt giữa các vì sao. Mọi tín hiệu từ Hannah đều đi qua đây trước: Nova phân loại, Task Router xác định thương hiệu, Quality Control kiểm tra chất lượng rồi mới chuyển xuống hành tinh đích. Bảy agent cùng giữ nhịp, để không việc nào lạc quỹ đạo.'},
   bq:{intro:'Hành tinh xanh lục, nơi các chiến dịch được gieo rồi lớn lên. Supervisor giữ trục, Team Leader chia việc cho sáu agent chuyên môn: nội dung, quảng cáo, nghiên cứu sản phẩm, nghiên cứu thị trường, xu hướng và sáng tạo. Mỗi kế hoạch đều đi qua một vòng kiểm định trước khi thành hình.'},
@@ -1263,7 +1375,7 @@ function globeTick(){
 }
 function renderCols(){
   const c=$('cols');
-  const oldTp=c.querySelector('.tphead')?.parentElement;const keepTop=oldTp?oldTp.scrollTop:0;const keepWin=window.scrollY;
+  const mainEl=$('main');const keepTop=mainEl?mainEl.scrollTop:0;
   c.textContent='';
   const all=state.agents,tasks=state.tasks||[];
   const orgOf=t=>{if(t.dept)return t.dept;const a=all.find(x=>x.id===t.agent);return a?a.dept:null;};
@@ -1281,6 +1393,39 @@ function renderCols(){
   const ht=ce('div');ht.append(ce('div','eyebrow','Tổng quan văn phòng'),ce('div','bigno',String(scoped.length)),ce('div','mut',org?org.name:'Tất cả tổ chức'));
   hd.append(ht);c.appendChild(hd);
 
+  // Hàng thẻ: việc cần Hannah quyết, agent có tin mới, việc theo trạng thái. Chỉ đọc dữ liệu đã tải (/viec, /inbox qua inboxN), không gọi API thêm.
+  const fmtDay=s=>{const p=String(s||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:'';};
+  const dsec=ce('div','dsec');
+  const attn=tasks.filter(t=>ATTN_RAW.includes(t.raw)&&(!listOrg||orgOf(t)===listOrg));
+  const cA=ce('div','dcard');cA.appendChild(ce('div','ct','Cần Hannah quyết · '+attn.length));
+  if(!attn.length)cA.appendChild(ce('div','mut','Không có việc nào đang chờ Hannah.'));
+  attn.slice(0,8).forEach(t=>{
+    const who=state.agents.find(x=>x.id===(t.owner||t.agent));
+    const it=ce('div','drow');const tx=ce('div','dtx');
+    tx.append(ce('div','dt',t.title||t.id||'(không tên)'),ce('div','dm',[t.id,who?who.name:t.owner,t.deadline?'hạn '+fmtDay(t.deadline):''].filter(Boolean).join(' · ')));
+    it.appendChild(tx);
+    if(who){const bt=ce('button','dbtn','Mở chat');bt.type='button';bt.onclick=()=>openChat(who);it.appendChild(bt);}
+    cA.appendChild(it);
+  });
+  if(attn.length>8)cA.appendChild(ce('div','mut','… và '+(attn.length-8)+' việc khác'));
+  const cI=ce('div','dcard');cI.appendChild(ce('div','ct','Agent có tin mới'));
+  const moi=state.agents.filter(a=>!listOrg||a.dept===listOrg).map(a=>({a,n:tinMoi(a.id)})).filter(x=>x.n>0).sort((x,y)=>y.n-x.n);
+  if(!moi.length)cI.appendChild(ce('div','mut','Chưa có tin mới.'));
+  moi.slice(0,8).forEach(({a,n})=>{
+    const o=ORGS.find(z=>z.id===a.dept);const it=ce('div','drow');
+    const tx=ce('div','dtx');tx.append(ce('div','dt',a.name),ce('div','dm',(o?o.name:'')+(a.role?' · '+a.role:'')));
+    const bt=ce('button','dbtn','Mở');bt.type='button';bt.onclick=()=>openChat(a);
+    it.append(tx,ce('span','dbadge',n>9?'9+':String(n)),bt);cI.appendChild(it);
+  });
+  if(moi.length>8)cI.appendChild(ce('div','mut','… và '+(moi.length-8)+' agent khác'));
+  const cS=ce('div','dcard');cS.appendChild(ce('div','ct','Việc theo trạng thái · '+sTasks.length));
+  const cnt={};sTasks.forEach(t=>{const k=t.raw||'KHAC';cnt[k]=(cnt[k]||0)+1;});
+  const keys=Object.keys(cnt).sort((x,y)=>{const i=RAW_THU.indexOf(x),j=RAW_THU.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
+  if(!sTasks.length)cS.appendChild(ce('div','mut','Chưa có việc nào.'));
+  const addSRow=(label,n,col)=>{const r=ce('div','srow');const bar=ce('div','dbar');const fill=ce('i');fill.style.width=(sTasks.length?Math.round(n/sTasks.length*100):0)+'%';fill.style.background=col;bar.appendChild(fill);r.append(ce('span','lb',label),ce('span','nb',String(n)),bar);cS.appendChild(r);};
+  keys.forEach(k=>addSRow(RAW_NHAN[k]||k,cnt[k],k==='COMPLETED'?C_OK:(ATTN_RAW.includes(k)?'#8a6fd6':C_DO)));
+  addSRow('Trễ hạn',sTasks.filter(t=>t.status==='late').length,C_LATE);
+  dsec.append(cA,cI,cS);c.appendChild(dsec);
   const g=ce('div','dgrid');
   const L=ce('div','dcol');
   const k1=ce('div','kchip');k1.append(ce('b',null,String(rdy)),ce('i',null,'Sẵn sàng'));
@@ -1403,37 +1548,12 @@ function renderCols(){
     rb.appendChild(sb);rings.appendChild(rb);
   });
   c.appendChild(rings);
-  const tb0=ce('div');
-  const tp=ce('div','dcard tbl-card');tp.style.marginTop='16px';
-  const tph=ce('div','tphead');const tgl=ce('button','tgl',listOpen?'▾':'▸');tgl.type='button';tgl.title=listOpen?'Thu gọn':'Mở ra';tgl.onclick=()=>{listOpen=!listOpen;renderCols();};const trow=ce('div','tphrow');trow.append(ce('div','ct','Danh sách agent'+(org?' · '+org.name:'')),tgl);tph.appendChild(trow);tp.appendChild(tph);tp.classList.toggle('closed',!listOpen);
-  const tpills=ce('div','pills');
-  const mk2=(label,id,col)=>{const b=ce('button','pill-f'+(listOrg===id?' on':'')+(id?'':' all'),label);if(col)b.style.setProperty('--c',col);b.onclick=()=>{listOrg=id;renderCols()};tpills.appendChild(b)};
-  mk2('Tất cả',null);ORGS.forEach(o=>mk2(o.name,o.id,o.c));
-  tph.appendChild(tpills);
-  if(infoAgent){
-    const ia=infoAgent,io=ORGS.find(z=>z.id===ia.dept);
-    const bx=ce('div','ainfo');bx.style.setProperty('--c',io?io.c:'#8fb3ff');
-    const ah=ce('div','ah');const xb=ce('button','ax','Đóng');xb.onclick=()=>{infoAgent=null;renderCols()};ah.append(ce('b',null,ia.name),xb);
-    const ag=ce('div','ag');
-    [['Nhiệm vụ chính',ia.role||'—'],['Cấp',ia.sub||'—'],['Tổ chức',io?io.name:'—'],['Trạng thái',LABEL[ia.status]||'—']].forEach(([k,v])=>{const r=ce('div','ai');r.append(ce('small',null,k),ce('span',null,v));ag.appendChild(r);});
-    bx.append(ah,ag);tp.appendChild(bx);
-  }
-
-  const tb=ce('table','tbl');
-  tb.innerHTML='<thead><tr><th>Agent</th><th>Chức vụ</th><th>Trạng thái</th></tr></thead><tbody></tbody>';
-  const body=tb.querySelector('tbody');
-  scoped.slice().sort((x,y)=>ORGS.findIndex(o=>o.id===x.dept)-ORGS.findIndex(o=>o.id===y.dept)||(x.order||0)-(y.order||0)).forEach(a=>{
-    const o=ORGS.find(z=>z.id===a.dept),tr=ce('tr');tr.style.cursor='pointer';if(o)tr.style.color=o.t;tr.onclick=()=>openChat(a);
-    [a.name,a.title||a.role||'—'].forEach(t=>tr.appendChild(ce('td',null,t)));
-    const td=ce('td');td.appendChild(ce('span','st '+(a.status||'off'),LABEL[a.status]||''));tr.appendChild(td);body.appendChild(tr);
-  });
-  tp.appendChild(tb);
-  const tlist=ce('div','tlist');Array.from(tp.children).forEach(ch=>{if(!ch.classList.contains('tphead'))tlist.appendChild(ch);});tp.appendChild(tlist);
-  c.appendChild(tp);
-  tp.scrollTop=keepTop;window.scrollTo(0,keepWin);
+  renderChatInfo();
+  renderSide();
+  mainEl.scrollTop=keepTop;
 }
 function setMode3d(on){
-  $('stage').hidden=!on;document.querySelector('aside').hidden=!on;
+  $('stage').hidden=!on;document.querySelector('aside').hidden=!on;$('side').hidden=on;$('menuBtn').hidden=on;closeSide();
   $('cols').hidden=on;document.querySelector('.note').hidden=!on;
   document.body.classList.toggle('list-mode',!on);
   renderer.setAnimationLoop(null);renderCols();
@@ -1477,6 +1597,63 @@ $('pmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmOk').click();})
 $('pmSkip').onclick=closePM;
 if(!pass)$('passModal').hidden=false;
 let chatA=null,chatTimer=null,threadTimer=null;
+/* ---------- bố cục mới: thanh bên, tin mới, nhớ vị trí cuộn chat (chỉ trong bộ nhớ trang, không lưu localStorage) ---------- */
+// Số tin chưa xem của agent, lấy từ dữ liệu đã có (threads qua /history, inboxN qua /inbox). Không gọi API thêm.
+function tinMoi(id){if(chatA&&chatA.id===id)return 0;return Math.max(0,unread(id),(inboxN[id]||0)-(seen[id]||0));}
+const chatPos={},unseenN={},asstN={};
+let dashT=0;
+// Gom các lần vẽ lại dashboard liên tiếp (renderThreads chạy nhiều lần khi tải lịch sử)
+function scheduleDash(){if(dashT)return;dashT=setTimeout(()=>{dashT=0;const c=$('cols');if(c&&!c.hidden)renderCols();},80);}
+function saveChatPos(){const log=$('chatLog');if(!chatA||!log)return;chatPos[chatA.id]={top:log.scrollTop,bottom:log.scrollHeight-log.scrollTop-log.clientHeight<40};}
+// Nút "↓ n tin mới": hiện khi đang xem giữa cuộn và có tin chưa xem; về cuối thì ẩn và xoá đếm
+function updateJump(){
+  const b=$('jumpNew');if(!b||!chatA)return;const log=$('chatLog');
+  const atB=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+  if(atB)unseenN[chatA.id]=0;
+  const n=unseenN[chatA.id]||0;
+  b.hidden=atB||n<=0;
+  b.textContent='↓ '+(n>9?'9+':String(n))+' tin mới';
+}
+$('chatLog').addEventListener('scroll',updateJump,{passive:true});
+$('jumpNew').onclick=()=>{const log=$('chatLog');log.scrollTop=log.scrollHeight;if(chatA)unseenN[chatA.id]=0;updateJump();};
+// Thông tin agent (bấm avatar trên đầu chat): hiện trong khung chat, dùng được cả trên điện thoại
+function renderChatInfo(){
+  const box=$('chatInfo');if(!box)return;box.textContent='';
+  if(!infoAgent||!chatA||infoAgent.id!==chatA.id){box.hidden=true;return;}
+  const ia=infoAgent,io=ORGS.find(z=>z.id===ia.dept);
+  [['Nhiệm vụ chính',ia.role||'—'],['Cấp',ia.sub||'—'],['Tổ chức',io?io.name:'—'],['Trạng thái',LABEL[ia.status]||'—']].forEach(([k,v])=>{const r=ce('div','ir');r.append(ce('b',null,k),document.createTextNode(v));box.appendChild(r);});
+  box.hidden=false;
+}
+// Thanh bên: agent nhóm theo đơn vị (bấm đơn vị để thu/mở); bấm agent để mở chat
+const sideFold={};
+function renderSide(){
+  const box=$('sideList');if(!box)return;box.textContent='';
+  if(!state.agents.length){box.appendChild(ce('div','empty','Chưa có dữ liệu agent.'));return;}
+  ORGS.forEach(o=>{
+    const list=state.agents.filter(a=>a.dept===o.id).sort((x,y)=>(x.order||0)-(y.order||0));
+    if(!list.length)return;
+    const fold=!!sideFold[o.id];const rd=list.filter(a=>a.status==='ready').length;
+    const h=ce('button','side-grp');h.type='button';h.style.setProperty('--c',o.c);h.setAttribute('aria-expanded',String(!fold));
+    h.append(ce('span','side-sw'),ce('span','side-gn',o.name),ce('span','side-gc',rd+'/'+list.length+' sẵn sàng'),ce('span','side-car',fold?'▸':'▾'));
+    h.onclick=()=>{sideFold[o.id]=!fold;renderSide();};
+    box.appendChild(h);
+    if(fold)return;
+    list.forEach(a=>{
+      const b=ce('button','side-ag'+(chatA&&chatA.id===a.id?' on':''));b.type='button';b.dataset.st=a.status||'off';b.style.setProperty('--c',o.c);
+      const ai=ce('span','side-ai');ai.append(ce('span','side-dot'),ce('span','side-an',a.name));
+      b.append(ai,ce('span','side-ar',(LABEL[a.status]||'')+(a.role?' · '+a.role:'')));
+      const n=tinMoi(a.id);if(n>0)b.appendChild(ce('i','side-unr',n>9?'9+':String(n)));
+      b.onclick=()=>{closeSide();openChat(a);};
+      box.appendChild(b);
+    });
+  });
+}
+// Mở/đóng thanh bên trên điện thoại (thành menu trượt từ trái)
+function openSide(on){const s=$('side'),bg=$('sideBg'),mb=$('menuBtn');if(!s)return;s.classList.toggle('open',on);bg.hidden=!on;mb.setAttribute('aria-expanded',String(on));}
+function closeSide(){openSide(false);}
+$('menuBtn').onclick=()=>openSide(!$('side').classList.contains('open'));
+$('sideBg').onclick=closeSide;$('sideClose').onclick=closeSide;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide();});
 // Khoảng polling (mili-giây). Trước đây: lịch sử chat 8 giây, luồng 30 giây, việc 15 giây, trạng thái 2 giây, hộp thư 30 giây (cùng nhịp với luồng)
 const POLL={chat:30000,threads:60000,inbox:30000,viec:30000,status:2000,threadSafety:300000};
 // Số tin trả lời mới nhất theo agent, lấy từ /inbox; luồng chỉ gọi /history khi có tin mới, hoặc sau threadSafety để chắc chắn
@@ -1516,6 +1693,7 @@ function renderThreads(){
     mb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;};
     box.appendChild(mb);document.body.appendChild(pop);
   }
+  renderSide();scheduleDash();
 }
 document.addEventListener('click',e=>{const p=document.querySelector('.morePop');if(p&&!p.hidden&&!e.target.closest('.morePop')&&!e.target.closest('.tav.more'))p.hidden=true;});
 function dropThread(id){
@@ -1832,6 +2010,10 @@ async function loadHist(){
   const first=!lastSig[chatA.id];
   const wasBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   const prevTop=log.scrollTop;
+  // Số trả lời của agent tăng lên khi đang xem giữa cuộn: đếm thành tin chưa xem (nút ↓ tin mới)
+  const nAsst=replyCount(d.history);
+  const tinMoiN=(!first&&asstN[chatA.id]!=null)?Math.max(0,nAsst-asstN[chatA.id]):0;
+  asstN[chatA.id]=nAsst;
   lastSig[chatA.id]=sig;
   log.textContent='';
   if(!d.history.length){const h=document.createElement('div');h.className='hello';const im=document.createElement('img');im.src='robot.png';im.alt='';const t=document.createElement('p');t.textContent='Hi Hannah! '+((chatA&&chatA.greet)||('Nhắn gì cho '+(chatA?chatA.name:'agent')+' nhé.'));h.append(im,t);$('chatLog').appendChild(h);}
@@ -1839,13 +2021,18 @@ async function loadHist(){
   d.history.forEach((m,i)=>bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha));
   pendPrune(chatA.id,d.history);pendRender(chatA.id);
   renderGhim();
-  log.scrollTop=(first||wasBottom)?1e9:prevTop;
+  // Mở lại chat: về vị trí đã xem trước đó (nếu đang không ở cuối); còn lại thì xuống tin mới nhất
+  if(first){const vt=chatPos[chatA.id];log.scrollTop=(vt&&!vt.bottom)?vt.top:1e9;}
+  else log.scrollTop=wasBottom?1e9:prevTop;
+  if(!first&&!wasBottom&&tinMoiN>0)unseenN[chatA.id]=(unseenN[chatA.id]||0)+tinMoiN;
+  updateJump();
 }
 const drafts={};
 function openChat(a){
   // Nhớ vị trí trang ngay khi mở chat (trước khi khung chat hiện ra), để lúc đóng trang quay lại đúng chỗ
   if($('chat').hidden)chatScrollY=window.scrollY;
-  if(infoAgent){infoAgent=null;renderCols();}
+  if(!$('chat').hidden)saveChatPos();
+  infoAgent=null;renderChatInfo();$('jumpNew').hidden=true;
   chatA=a;hideCmd();touchThread(a.id);renderThreads();{const ct=$('chatTitle');ct.textContent=a.name;if(a.title||a.role){const cr=document.createElement('small');cr.className='ctRole';cr.textContent=a.title||a.role;ct.appendChild(cr);}}$('chat').hidden=false;$('chatLog').textContent='';$('chatNote').textContent='';delete lastSig[a.id];pinListOpen=false;renderGhim();replyTo=null;showReply();$('chatIn').value=drafts[a.id]||'';$('chatIn').style.height='';pendingFiles=[];showPending();
   clearInterval(chatTimer);
   if(!pass){$('passModal').hidden=false;}
@@ -1874,7 +2061,7 @@ try{if(window.innerWidth<=640){const st=document.querySelector('details.settings
 let sending=false;let sendQueue=[];
 $('chatZoom').onclick=()=>{const big=$('chat').classList.toggle('big');$('chatBack').classList.toggle('on',big);$('chatZoom').textContent=big?'⤡':'⤢';$('chatZoom').title=big?'Thu nhỏ':'Mở rộng';};
 $('chatAva').ondblclick=()=>{const m=$('mascot');m.hidden=!m.hidden;};
-$('chatAva').onclick=()=>{if(!chatA)return;infoAgent=(infoAgent&&infoAgent.id===chatA.id)?null:chatA;renderCols();};
+$('chatAva').onclick=()=>{if(!chatA)return;infoAgent=(infoAgent&&infoAgent.id===chatA.id)?null:chatA;renderChatInfo();};
 let pendingFiles=[];
 const readFile=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res({name:f.name,type:LOAI_FILE.loaiFile(f.name,f.type),data:String(fr.result).split(',')[1]});fr.onerror=rej;fr.readAsDataURL(f);});
 // Thu nhỏ ảnh trên máy trước khi gửi (ảnh iPhone/HEIC thường nặng, dễ vượt giới hạn; đổi sang JPEG để agent đọc được)
@@ -2002,7 +2189,7 @@ $('chatWipe').onclick=async()=>{
     $('chatLog').textContent='';$('chatNote').textContent='Đã xoá lịch sử và file.';
   }catch(err){$('chatNote').textContent='😱 Lỗi: '+err.message;}
 };
-$('chatClose').onclick=()=>{replyTo=null;showReply();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();};
+$('chatClose').onclick=()=>{replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();};
 // Gửi tin xếp hàng ngầm: không cần mở lại chat của agent đó, chạy tuần tự từng tin
 let queueBusy=false;
 async function pumpQueue(){
@@ -2201,6 +2388,5 @@ async function batThongBao(){
 
 window.batThongBao=batThongBao;
 </script>
-<script>
 </body>
 </html>
