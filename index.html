@@ -66,7 +66,6 @@ aside{background:var(--panel);border-radius:20px;padding:12px 14px;display:flex;
 
 body.list-mode{background:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 64%,#dfe8ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 79% 45%,#cfe0ff 50%,transparent 51%),radial-gradient(1px 1px at 91% 84%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 44% 90%,#fff 50%,transparent 51%),#000;background-attachment:fixed}
 body.list-mode{color:#fff}
-body.list-mode::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(2px 2px at 6% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 14% 47%,#fff,transparent),radial-gradient(2px 2px at 22% 83%,#e6efff,transparent),radial-gradient(1.5px 1.5px at 31% 24%,#fff,transparent),radial-gradient(2.5px 2.5px at 38% 61%,#cfe2ff,transparent),radial-gradient(1.5px 1.5px at 46% 9%,#fff,transparent),radial-gradient(2px 2px at 53% 92%,#fff,transparent),radial-gradient(1.5px 1.5px at 61% 36%,#fff,transparent),radial-gradient(2px 2px at 68% 70%,#e6efff,transparent),radial-gradient(1.5px 1.5px at 74% 15%,#fff,transparent),radial-gradient(2.5px 2.5px at 81% 53%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 30%,#cfe2ff,transparent),radial-gradient(2px 2px at 94% 88%,#fff,transparent),radial-gradient(1.5px 1.5px at 3% 66%,#fff,transparent),radial-gradient(2px 2px at 26% 42%,#fff,transparent),radial-gradient(1.5px 1.5px at 57% 78%,#e6efff,transparent),radial-gradient(2px 2px at 97% 6%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 38%,#fff,transparent);opacity:.9}
 body.list-mode .mut,body.list-mode th{color:#f5f3ff;text-shadow:0 1px 2px rgba(10,15,40,.35)}
 body.list-mode .mut,body.list-mode th,body.list-mode td{color:#fff}
 
@@ -588,7 +587,6 @@ body{--surface:rgba(255,255,255,.07);--surface-2:rgba(255,255,255,.13);--edge:rg
 body.light{--surface:rgba(255,255,255,.82);--surface-2:rgba(120,110,200,.1);--edge:rgba(120,110,200,.2);--muted-2:#5b6b85;--solid:#ffffff;--shadow:0 10px 28px rgba(120,110,200,.14)}
 html,body{height:100%;overflow:hidden}
 .app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
-@media (min-width:900px){.app{grid-template-columns:280px minmax(0,1fr)}.app:has(.side[hidden]){grid-template-columns:minmax(0,1fr)}}
 .side{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 10px}
 .side-head b{font:800 15px var(--f-d)}
@@ -619,18 +617,15 @@ html,body{height:100%;overflow:hidden}
 .top-t{flex:1 1 240px;min-width:0}
 .top .stats{margin-left:auto}
 .top .sub{margin-top:2px;overflow-wrap:anywhere}
-@media (max-width:899.98px){
-  .side{position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(320px,86vw);transform:translateX(-105%);transition:transform .22s ease;background:var(--solid);box-shadow:var(--shadow)}
-  .side.open{transform:none}
-  .side-x,.menu-btn{display:grid}
-  .main{padding:12px 84px 28px 16px}
-}
+.side{position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(340px,86vw);transform:translateX(-105%);transition:transform .25s cubic-bezier(.2,.7,.2,1);background:var(--solid);box-shadow:var(--shadow)}
+.side.open{transform:none}
+.side-x,.menu-btn{display:grid}
+@media (max-width:899.98px){.main{padding:12px 84px 28px 16px}}
 @media (max-width:640px){
   .main{padding:12px 16px 28px}
   .top h1{font-size:22px}
   .top .stats{margin-left:0;width:100%}
 }
-@media (min-width:900px){.side-bg,.side-x,.menu-btn{display:none!important}}
 
 /* Dashboard */
 .dash{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -683,9 +678,9 @@ html,body{height:100%;overflow:hidden}
 @media (max-width:640px){#toastBox{left:12px;right:12px;max-width:none}}
 
 /* ===== Thiết kế v2: một bộ màu (tối/sáng), một màu nhấn, thẻ và khung chat thống nhất ===== */
-:root{--bg:#07041a;--bg-2:#0c0828;--surface:rgba(255,255,255,.08);--surface-2:rgba(255,255,255,.14);--line:rgba(255,255,255,.2);--text:#f5f2ff;--muted:rgba(232,226,255,.7);--accent:#c4b5ff;--accent-2:#ff5fae;--bubble-me:#6d4bff;--ok:#5ef0c8;--warn:#ffd86b;--danger:#ff7a9a;--r-sm:12px;--r-md:16px;--r-lg:20px;--shadow:0 18px 40px -22px rgba(6,0,30,.75);--label:ui-monospace,Menlo,Consolas,monospace}
-body.light{--bg:#eef0ff;--bg-2:#f6f5ff;--surface:rgba(255,255,255,.6);--surface-2:rgba(255,255,255,.85);--line:rgba(110,90,210,.2);--text:#1d1747;--muted:rgba(29,23,71,.62);--accent:#5b3fd6;--accent-2:#e8479a;--bubble-me:#6d4bff;--shadow:0 18px 40px -22px rgba(90,70,190,.4)}
-body.list-mode,body.list-mode.light{background:var(--bg)!important;color:var(--text)!important}
+:root{--bg:#eef0ff;--bg-2:#f6f5ff;--surface:rgba(255,255,255,.6);--surface-2:rgba(255,255,255,.85);--line:rgba(110,90,210,.2);--text:#1d1747;--muted:rgba(29,23,71,.66);--accent:#6a4cff;--accent-2:#e8479a;--bubble-me:#6d4bff;--ok:#1fb88f;--warn:#e0a100;--danger:#e8456f;--r-sm:12px;--r-md:16px;--r-lg:20px;--shadow:0 18px 40px -22px rgba(90,70,190,.4);--label:ui-monospace,Menlo,Consolas,monospace}
+body.light{--accent:#6a4cff}
+body.list-mode,body.list-mode.light{background:linear-gradient(160deg,#fde4f3 0%,#e7e0ff 38%,#d9f5f4 72%,#dde9ff 100%)!important;color:var(--text)!important}
 body{font:14px/1.5 var(--f)}
 h1,h2,h3{letter-spacing:-.01em}
 
@@ -859,17 +854,15 @@ details.settings summary{color:var(--text);font:700 13px var(--f-d)}
 @media (min-width:900px){.main{padding-right:88px}}
 
 /* ===== Thiết kế v3: kính lỏng + thiên hà nhẹ (chỉ lấy phong cách từ hình mẫu, không sao chép chữ hay ảnh) ===== */
-:root{--glass:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 60%,rgba(255,255,255,.1));--glass-edge:rgba(255,255,255,.28);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 22px 44px -26px rgba(4,0,24,.8);--glow:linear-gradient(120deg,#ff8ad8,#a98bff 50%,#6ef0d6);--blur:blur(22px) saturate(170%)}
-body.light{--glass:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.55));--glass-edge:rgba(255,255,255,.95);--glass-shadow:inset 0 1px 0 #fff,0 22px 44px -26px rgba(90,70,190,.45);--glow:linear-gradient(120deg,#ff8ad8,#8f7bff 50%,#5ee6cf)}
+:root{--glass:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.62));--glass-edge:rgba(255,255,255,.98);--glass-shadow:inset 0 1px 0 #fff,0 22px 44px -26px rgba(120,80,220,.45);--glow:linear-gradient(120deg,#ff8ad8,#a98bff 50%,#6ef0d6);--blur:blur(22px) saturate(170%)}
 @media (max-width:640px){:root{--blur:blur(12px) saturate(150%)}}
 html.lowpower{--blur:none}
 
 /* Nền thiên hà: sao tĩnh + tinh vân mờ, trôi rất chậm trên máy tính; tắt khi máy yếu, tab ẩn hoặc giảm chuyển động */
-body.list-mode::before{content:"";display:block!important;position:fixed;inset:-4%;z-index:-1;pointer-events:none;
-  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 140px 110px,#e8dcff,transparent),radial-gradient(1px 1px at 230px 200px,#c9fff3,transparent),radial-gradient(1px 1px at 70px 190px,#ffd6f0,transparent),
-    radial-gradient(60% 50% at 18% 18%,rgba(255,110,190,.30),transparent 70%),radial-gradient(55% 45% at 86% 24%,rgba(94,240,208,.20),transparent 70%),radial-gradient(70% 60% at 55% 100%,rgba(139,92,255,.34),transparent 70%);
-  background-size:260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%,100% 100%;background-repeat:repeat,repeat,repeat,repeat,no-repeat,no-repeat,no-repeat}
-body.light.list-mode::before{background-image:radial-gradient(60% 50% at 12% 18%,rgba(255,160,210,.45),transparent 70%),radial-gradient(55% 45% at 88% 22%,rgba(150,200,255,.5),transparent 70%),radial-gradient(60% 55% at 55% 100%,rgba(190,160,255,.45),transparent 70%);background-size:100% 100%;background-repeat:no-repeat}
+body.list-mode::before{content:"";display:block!important;position:fixed;inset:-6%;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(2px 2px at 40px 60px,rgba(255,255,255,.95),transparent),radial-gradient(1.5px 1.5px at 150px 120px,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 230px 200px,rgba(255,255,255,.85),transparent),radial-gradient(1px 1px at 90px 190px,rgba(255,255,255,.9),transparent),
+    radial-gradient(42% 36% at 14% 16%,rgba(255,150,210,.55),transparent 70%),radial-gradient(40% 34% at 86% 20%,rgba(120,230,215,.5),transparent 70%),radial-gradient(48% 40% at 60% 96%,rgba(160,130,255,.5),transparent 70%),radial-gradient(30% 26% at 34% 60%,rgba(255,215,240,.45),transparent 70%);
+  background-size:260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:repeat,repeat,repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat}
 @keyframes skyDrift{from{transform:translate3d(-1.2%,.6%,0)}to{transform:translate3d(1.2%,-.6%,0)}}
 @media (min-width:900px){body.list-mode::before{animation:skyDrift 70s ease-in-out infinite alternate}}
 html.lowpower body.list-mode::before,html.bg-paused body.list-mode::before{animation:none}
@@ -885,9 +878,7 @@ html.lowpower body.list-mode::before,html.bg-paused body.list-mode::before{anima
 .rvl.in{opacity:1;transform:none}
 
 /* Kính lỏng: thẻ, khung và ô nổi cùng một lớp kính */
-.side{background:rgba(10,6,30,.5);border-right:1px solid var(--glass-edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
-body.light .side{background:rgba(255,255,255,.5)}
-@media (max-width:899.98px){.side{background:rgba(12,8,34,.82)}body.light .side{background:rgba(255,255,255,.9)}}
+.side{background:rgba(255,255,255,.7);border-right:1px solid var(--glass-edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 .dcard,.ocard,.kchip,.rcard,.bcol,.stats,.jump,.gmenu,.mtb,#chatMenu,#chatInfo,#pinBar,#pinList,#replyBar,#cmdBox,#mentionBox,#toastBox .toast,details.settings{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 .ocard{border-left:3px solid var(--c);border-radius:var(--r-lg);transition:box-shadow .25s ease}
 .ocard:hover{box-shadow:var(--glass-shadow),0 0 0 1px var(--c)}
@@ -923,8 +914,7 @@ body.light .top h1 .gx{background:linear-gradient(120deg,#6a4cff,#e8479a 55%,#25
 }
 
 /* Khung chat: kính tối, bong bóng gradient cho tin của Hannah, kính cho tin agent */
-#chat{background:rgba(12,8,34,.62);border:1px solid var(--glass-edge);border-radius:var(--r-lg);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
-body.light #chat{background:rgba(255,255,255,.72)}
+#chat{--bg-2:#0c0828;--surface:rgba(255,255,255,.08);--surface-2:rgba(255,255,255,.14);--line:rgba(255,255,255,.2);--text:#f5f2ff;--muted:rgba(232,226,255,.7);--accent:#c4b5ff;--glass:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));--glass-edge:rgba(255,255,255,.28);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 22px 44px -26px rgba(4,0,24,.8);color:var(--text);background:rgba(12,8,34,.62);border:1px solid var(--glass-edge);border-radius:var(--r-lg);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 #chat header{background:transparent;border-bottom:1px solid var(--glass-edge);border-radius:var(--r-lg) var(--r-lg) 0 0}
 #chat .log{background:transparent}
 #chat .m.u{background:linear-gradient(135deg,#7b5cff,#e0559a);color:#fff;border:0;border-radius:20px 20px 6px 20px;box-shadow:0 10px 24px -14px rgba(224,85,154,.9)}
@@ -940,7 +930,6 @@ body.light #chat{background:rgba(255,255,255,.72)}
 /* Điện thoại: nền kính giữ nguyên nhưng nhẹ hơn để cuộn mượt */
 @media (max-width:640px){
   #chat,#chat.big{background:rgba(12,8,34,.9)!important;border-radius:0!important}
-  body.light #chat,body.light #chat.big{background:rgba(255,255,255,.95)!important}
 }
 
 /* Giảm chuyển động: tắt mọi animation, thẻ hiện ngay */
@@ -948,6 +937,30 @@ body.light #chat{background:rgba(255,255,255,.72)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .rvl{opacity:1!important;transform:none!important}
 }
+/* ===== Thiết kế v5: dashboard sáng pastel (ngày và đêm như nhau); khung chat giữ kính tối ===== */
+body.list-mode .mut,body.list-mode.light .mut,body.list-mode th,body.list-mode.light th{color:var(--muted);text-shadow:none}
+body.list-mode td,body.list-mode.light td{color:var(--text)}
+.dcard.sphere{background:radial-gradient(circle at 50% 42%,#ffffff 0%,#f3ecff 55%,#dcefff 100%);color:var(--text);border:1px solid rgba(255,255,255,.98);box-shadow:var(--glass-shadow),0 0 46px -12px rgba(170,130,255,.55)}
+.gridbg{background-image:linear-gradient(rgba(140,110,230,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(140,110,230,.12) 1px,transparent 1px)}
+.cnr{border-color:#9b7cf0}
+.hud{color:#5b43b0}
+.dcard.sphere .pin{background:rgba(255,255,255,.94);color:var(--text);border:1px solid var(--c);box-shadow:0 8px 20px -10px var(--c)}
+.dcard.sphere .pin span{color:var(--text)}
+.gcard,.gcard.l,.gcard.r{background:var(--glass);border:1px solid var(--glass-edge);border-top:3px solid var(--c,#9b7cf0);color:var(--text);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.gcard p{color:var(--muted);opacity:1}
+.gcard .gtag{color:var(--muted)}
+.gcard .gx{color:var(--text)}
+.ocard{border-left:3px solid var(--c)}
+.side-bg{background:rgba(120,90,200,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* Điện thoại: khớp bố cục dashboard trên main (4 ô số liệu, thẻ tổ chức có viền trên, 2 ô số + vòng tiến độ) */
+@media (max-width:640px){
+  .top .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0;border-radius:16px;overflow:hidden}
+  .stat{min-width:0;padding:10px 6px;text-align:left}
+  .dcol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .dcol>.dcard{grid-column:1/-1}
+  .ocard{border-left:0;border-top:3px solid var(--c);border-radius:var(--r-lg)}
+}
+
 </style>
 </head>
 <body>
