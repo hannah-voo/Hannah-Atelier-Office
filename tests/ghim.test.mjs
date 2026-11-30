@@ -1,12 +1,12 @@
-// Kiểm thử logic ghim tin nhắn (ghim.js): khoá nội dung, đối chiếu vị trí khi lịch sử đổi, ghim/bỏ ghim, ghim gần nhất.
-// Không gọi mạng và không chạy DOM (phần nhảy tới tin nằm trong index.html). Chạy từ thư mục gốc repo: node --test tests/*.mjs
+// Kiểm thử logic ghim tin nhắn (ghim.js): khoá nội dung, đối chiếu vị trí khi lịch sử đổi, ghim/bỏ ghim, ghim gần nhất,
+// đồng bộ với máy chủ (/pin_set, dùng fetch giả lập). Không chạy DOM (phần nhảy tới tin nằm trong index.html). Chạy từ thư mục gốc repo: node --test tests/*.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo } = require(fileURLToPath(new URL('../ghim.js', import.meta.url)));
+const { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim } = require(fileURLToPath(new URL('../ghim.js', import.meta.url)));
 
 const lich = (...noiDung) => noiDung.map((content) => ({ role: 'assistant', content }));
 
@@ -108,4 +108,110 @@ test('luồng đầy đủ: ghim, tải lại lịch sử có thêm tin, vẫn �
   ds = giaiQuyet(ds, lichMoi);
   assert.equal(ghimGanNhat(ds).i, 1);
   assert.equal(laGhim(ds, 1), true);
+});
+
+test('khoaTin: cắt ở 300 ký tự để khớp với máy chủ', () => {
+  const dai = 'b'.repeat(500);
+  assert.equal(khoaTin(dai).length, 300);
+  assert.equal(khoaTin('x'.repeat(300)), 'x'.repeat(300));
+});
+
+test('tuServer: ghim máy chủ đổi sang dạng trình duyệt, giữ thứ tự mới nhất đứng đầu', () => {
+  const h = lich('tin A', 'tin B', 'tin C');
+  const pins = [{ k: 'tin C', t: 'tin C', who: 'Lan' }, { k: 'tin A', t: 'tin A', who: 'Hannah' }];
+  const ds = tuServer(pins, h, []);
+  assert.deepEqual(ds.map((e) => [e.i, e.k]), [[2, 'tin C'], [0, 'tin A']]);
+  assert.ok(ghimGanNhat(ds).k === 'tin C');
+});
+
+test('tuServer: giữ vị trí và ts đã có trên máy cho ghim cùng khoá', () => {
+  const cu = [{ i: 1, k: 'tin B', ts: 77 }];
+  const ds = tuServer([{ k: 'tin B', t: 'tin B', who: '' }], lich('tin A', 'tin B'), cu);
+  assert.deepEqual(ds, [{ i: 1, k: 'tin B', ts: 77 }]);
+});
+
+test('tuServer: ghim máy chủ không còn trong lịch sử thì bỏ; danh sách rỗng hoặc hỏng thì trả rỗng', () => {
+  assert.deepEqual(tuServer([{ k: 'đã mất', t: '', who: '' }], lich('a'), []), []);
+  assert.deepEqual(tuServer(null, lich('a'), []), []);
+  assert.deepEqual(tuServer([null, { k: 7 }], lich('a'), []), []);
+});
+
+// Fetch giả lập: ghi lại các yêu cầu, trả theo hàng đợi kịch bản (số = mã HTTP, 'loi' = lỗi mạng)
+function fetchGia(kichBan) {
+  const goi = [];
+  const fn = async (url, opt) => {
+    goi.push({ url, body: JSON.parse(opt.body), method: opt.method, headers: opt.headers });
+    const buoc = kichBan.shift();
+    if (buoc === 'loi') throw new TypeError('Failed to fetch');
+    const status = buoc || 200;
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => (status === 200 ? { ok: true, pins: [{ k: goi.at(-1).body.k, t: goi.at(-1).body.t, who: goi.at(-1).body.who }] } : { error: 'x' }),
+    };
+  };
+  return { fn, goi };
+}
+const BASE = 'https://worker.example';
+
+test('dongBoGhim: gửi đúng định dạng POST /pin_set (agent, k, t, who, on, pass)', async () => {
+  const { fn, goi } = fetchGia([200]);
+  const hang = [{ k: 'Giao việc BQ-12', t: 'Giao việc BQ-12', who: 'Lan', on: true }];
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', hang);
+  assert.equal(goi.length, 1);
+  assert.equal(goi[0].url, BASE + '/pin_set');
+  assert.equal(goi[0].method, 'POST');
+  assert.equal(goi[0].headers['Content-Type'], 'application/json');
+  assert.deepEqual(goi[0].body, { pass: 'mk', agent: 'lan', k: 'Giao việc BQ-12', t: 'Giao việc BQ-12', who: 'Lan', on: true });
+  assert.deepEqual(r.hang, []);
+  assert.equal(r.pins.length, 1);
+});
+
+test('dongBoGhim: bỏ ghim gửi on:false và chạy theo thứ tự', async () => {
+  const { fn, goi } = fetchGia([200, 200]);
+  const hang = [{ k: 'a', t: 'a', who: '', on: true }, { k: 'a', t: '', who: '', on: false }];
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', hang);
+  assert.deepEqual(goi.map((g) => g.body.on), [true, false]);
+  assert.deepEqual(r.hang, []);
+});
+
+test('dongBoGhim: lỗi mạng giữ lại toàn bộ hàng chờ, không báo lỗi ra ngoài', async () => {
+  const { fn, goi } = fetchGia(['loi']);
+  const hang = [{ k: 'a', t: 'a', who: '', on: true }];
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', hang);
+  assert.equal(goi.length, 1);
+  assert.deepEqual(r.hang, hang);
+  assert.equal(r.pins, null);
+});
+
+test('dongBoGhim: máy chủ 5xx hoặc 401 (sai mật khẩu) thì giữ lại để thử lần sau', async () => {
+  for (const ma of [500, 401, 429]) {
+    const { fn } = fetchGia([ma]);
+    const hang = [{ k: 'a', t: 'a', who: '', on: true }];
+    const r = await dongBoGhim(fn, BASE, 'sai', 'lan', hang);
+    assert.deepEqual(r.hang, hang, 'mã ' + ma);
+  }
+});
+
+test('dongBoGhim: lỗi 400 (lệnh sai) bỏ qua để không kẹt, thao tác sau vẫn gửi', async () => {
+  const { fn, goi } = fetchGia([400, 200]);
+  const hang = [{ k: '', t: '', who: '', on: true }, { k: 'b', t: 'b', who: '', on: true }];
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', hang);
+  assert.equal(goi.length, 2);
+  assert.deepEqual(r.hang, []);
+});
+
+test('dongBoGhim: gửi một nửa rồi lỗi thì chỉ giữ phần chưa gửi', async () => {
+  const { fn } = fetchGia([200, 'loi']);
+  const hang = [{ k: 'a', t: 'a', who: '', on: true }, { k: 'b', t: 'b', who: '', on: true }];
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', hang);
+  assert.deepEqual(r.hang, [{ k: 'b', t: 'b', who: '', on: true }]);
+  assert.equal(r.pins.length, 1);
+});
+
+test('dongBoGhim: hàng chờ rỗng không gọi mạng', async () => {
+  const { fn, goi } = fetchGia([]);
+  const r = await dongBoGhim(fn, BASE, 'mk', 'lan', []);
+  assert.equal(goi.length, 0);
+  assert.deepEqual(r, { hang: [], pins: null });
 });

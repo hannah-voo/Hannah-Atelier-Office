@@ -4,6 +4,8 @@
 // Chạy kiểm thử: node --test tests/*.mjs
 (function (root) {
   const TOI_DA_HIEN_THI = 120;
+  // Worker cắt khoá ở 300 ký tự (capNhatGhim trong worker/live/worker.js), nên khoá phía trình duyệt cũng cắt cùng độ dài để hai bên khớp nhau
+  const DO_DAI_KHOA = 300;
 
   // Khoá nội dung tin: bỏ tiền tố trả lời "[[tra_loi|...]]" và "[đính kèm: ...]" (giống cách chat hiển thị), gộp khoảng trắng.
   // Tin chỉ có file thì khoá là chính chuỗi "[đính kèm: ...]" để không bị rỗng.
@@ -13,7 +15,7 @@
       .replace(/^\[\[tra_loi\|[^\]]*\]\]\n?/, '')
       .replace(/^\[đính kèm: [^\]]+\]\s*/, '')
       .replace(/\s+/g, ' ').trim();
-    return bo || goc.replace(/\s+/g, ' ').trim();
+    return (bo || goc.replace(/\s+/g, ' ').trim()).slice(0, DO_DAI_KHOA);
   }
 
   // Nội dung ngắn hiện trên thanh "Tin nhắn ghim"
@@ -79,7 +81,49 @@
     }
   }
 
-  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo };
+  // Ghim từ máy chủ ({k, t, who}, mới nhất đứng đầu) đổi sang dạng của trình duyệt {i, k, ts}.
+  // Vị trí i lấy từ ghim đã có trên máy (cu) nếu cùng khoá, không có thì để -1 để giaiQuyet tìm tin đầu tiên khớp.
+  function tuServer(pins, lich, cu) {
+    const L = Array.isArray(pins) ? pins : [];
+    const truoc = Array.isArray(cu) ? cu : [];
+    const ds = [];
+    L.forEach((p, thuTu) => {
+      if (!p || typeof p.k !== 'string' || !p.k) return;
+      const cuCu = truoc.find((e) => e && e.k === p.k);
+      ds.push({ i: cuCu ? cuCu.i : -1, k: p.k, ts: cuCu ? (cuCu.ts || 0) : Date.now() - thuTu });
+    });
+    return giaiQuyet(ds, lich);
+  }
+
+  // Gửi lần lượt các thao tác ghim/bỏ ghim còn chờ tới POST /pin_set.
+  // Lỗi mạng hoặc máy chủ (5xx, 401, 429) thì dừng và giữ lại phần còn chờ; lỗi 400 (lệnh sai) thì bỏ để không kẹt.
+  // Trả về { hang: phần còn chờ, pins: danh sách ghim máy chủ trả về sau thao tác cuối (null nếu chưa gửi được gì) }.
+  async function dongBoGhim(fetchFn, base, pass, agent, hang) {
+    const con = Array.isArray(hang) ? hang.slice() : [];
+    let pins = null;
+    while (con.length) {
+      const op = con[0];
+      let r;
+      try {
+        r = await fetchFn(base + '/pin_set', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pass, agent, k: op.k, t: op.t, who: op.who, on: op.on }),
+        });
+      } catch (_) {
+        return { hang: con, pins };
+      }
+      if (r.status === 400) { con.shift(); continue; }
+      if (!r.ok) return { hang: con, pins };
+      let d = {};
+      try { d = await r.json(); } catch (_) { d = {}; }
+      pins = Array.isArray(d && d.pins) ? d.pins : pins;
+      con.shift();
+    }
+    return { hang: con, pins };
+  }
+
+  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim };
   root.GHIM = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1645,7 +1645,7 @@ function addMsgTools(d,text,mine,idx){
     const gh=document.createElement('button');gh.type='button';
     menu.appendChild(gh);
     more.onclick=e=>{e.stopPropagation();const mo=menu.hidden;dongGmenu();if(!mo)return;const dang=GHIM.laGhim(ghimHienTai(),idx);gh.textContent=dang?'Bỏ ghim':'Ghim';gh.className=dang?'unpin':'';menu.hidden=false;};
-    gh.onclick=e=>{e.stopPropagation();menu.hidden=true;doiGhim(idx,text);};
+    gh.onclick=e=>{e.stopPropagation();menu.hidden=true;doiGhim(idx,text,mine?'Hannah':((chatA&&chatA.name)||''));};
     menu.addEventListener('click',e=>e.stopPropagation());
     bar.appendChild(more);
     d.appendChild(menu);
@@ -1659,6 +1659,10 @@ function addMsgTools(d,text,mine,idx){
 const GHIM_KEY='vpd-ghim';
 let ghimAll={};try{ghimAll=GHIM.docTuBo(localStorage.getItem(GHIM_KEY));}catch(_){ghimAll={};}
 const luuGhimAll=()=>{try{localStorage.setItem(GHIM_KEY,JSON.stringify(ghimAll));}catch(_){}};
+// Thao tác ghim/bỏ ghim chưa gửi được lên máy chủ (theo agent). Nằm lại trên máy tới khi gửi được, để không mất khi mạng lỗi hoặc tải lại trang.
+const GHIM_CHO_KEY='vpd-ghim-cho';
+let ghimCho={};try{ghimCho=GHIM.docTuBo(localStorage.getItem(GHIM_CHO_KEY));}catch(_){ghimCho={};}
+const luuGhimCho=()=>{try{localStorage.setItem(GHIM_CHO_KEY,JSON.stringify(ghimCho));}catch(_){}};
 // Ghim của agent đang mở, đã đối chiếu với lịch sử hiện tại (i là vị trí đúng trong lịch sử)
 function ghimHienTai(){if(!chatA)return [];const h=lastHistArr[chatA.id];if(!h)return [];return GHIM.giaiQuyet(ghimAll[chatA.id]||[],h);}
 // Đánh dấu tin đã ghim trong khung chat (class .ghim để hiện 📌)
@@ -1677,12 +1681,33 @@ function renderGhim(){
   }
   ghimDauTin(ds);
 }
-// Ghim nếu tin chưa ghim, bỏ ghim nếu đã ghim
-function doiGhim(idx,text){
+// Ghim nếu tin chưa ghim, bỏ ghim nếu đã ghim. Đổi trên máy trước để hiện ngay, rồi gửi lên máy chủ (/pin_set); lỗi thì thao tác nằm trong hàng chờ
+function doiGhim(idx,text,who){
   if(!chatA||idx==null||!lastHistArr[chatA.id])return;
   const id=chatA.id;const ds=ghimHienTai();
-  ghimAll[id]=GHIM.laGhim(ds,idx)?GHIM.boGhim(ds,idx):GHIM.themGhim(ds,idx,text);
+  const dang=GHIM.laGhim(ds,idx);
+  const k=dang?ds.find(e=>e.i===idx).k:GHIM.khoaTin(text);
+  ghimAll[id]=dang?GHIM.boGhim(ds,idx):GHIM.themGhim(ds,idx,text);
   luuGhimAll();renderGhim();
+  if(!k)return;
+  ghimCho[id]=(ghimCho[id]||[]).concat([{k,t:dang?'':GHIM.nhanDe(text),who:String(who||'').slice(0,60),on:!dang}]);
+  luuGhimCho();ghimDongBo(id);
+}
+// Gửi lần lượt các thao tác chờ; nối hàng để hai lần gửi không chạy chồng nhau
+let ghimDangDongBo=Promise.resolve();
+function ghimDongBo(id){ghimDangDongBo=ghimDangDongBo.then(()=>ghimDongBoMot(id)).catch(()=>{});return ghimDangDongBo;}
+async function ghimDongBoMot(id){
+  if(!pass)return; // chưa nhập mật khẩu (chỉ xem): ghim giữ trên máy này, không gửi
+  const hang=ghimCho[id]||[];
+  if(!hang.length)return;
+  const r=await GHIM.dongBoGhim(fetch,WORKER_URL,pass,id,hang);
+  if(r.hang.length)ghimCho[id]=r.hang;else delete ghimCho[id];
+  luuGhimCho();
+  // Gửi xong hết thì lấy danh sách của máy chủ làm chuẩn
+  if(!r.hang.length&&r.pins&&(lastHistArr[id]||[]).length){
+    ghimAll[id]=GHIM.tuServer(r.pins,lastHistArr[id],ghimAll[id]);luuGhimAll();
+    if(chatA&&chatA.id===id)renderGhim();
+  }
 }
 // Cuộn tới tin đang ghim và làm nổi bật tạm thời
 function nhayToi(idx){const el=$('chatLog').querySelector('.m[data-idx="'+idx+'"]');if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1500);}
@@ -1731,8 +1756,14 @@ async function loadHist(){
   const total=(d.total!=null)?d.total:replyCount(d.history);
   known[chatA.id]=total;seen[chatA.id]=total;saveThreads();renderThreads();
   lastHistArr[chatA.id]=d.history;
-  // Ghim theo vị trí tin trong lịch sử: đối chiếu lại theo nội dung, bỏ ghim của tin đã mất. Lịch sử rỗng thì không dọn (tránh mất ghim vì lỗi tạm)
-  if(d.history.length){const cu=ghimAll[chatA.id]||[];const moi=GHIM.giaiQuyet(cu,d.history);if(JSON.stringify(moi)!==JSON.stringify(cu)){ghimAll[chatA.id]=moi;luuGhimAll();}}
+  // Ghim: máy chủ (pins trong lịch sử) là chuẩn khi đọc được và không còn thao tác chờ. Máy chủ cũ, lỗi, hoặc còn thao tác chờ thì dùng ghim trên máy và đối chiếu theo nội dung.
+  // Lịch sử rỗng thì không dọn (tránh mất ghim vì lỗi tạm)
+  if(d.history.length){
+    const cu=ghimAll[chatA.id]||[];const cho=(ghimCho[chatA.id]||[]).length;
+    const moi=(Array.isArray(d.pins)&&!cho)?GHIM.tuServer(d.pins,d.history,cu):GHIM.giaiQuyet(cu,d.history);
+    if(JSON.stringify(moi)!==JSON.stringify(cu)){ghimAll[chatA.id]=moi;luuGhimAll();}
+    if(cho)ghimDongBo(chatA.id);
+  }
   const sig=JSON.stringify(d.history);
   // Dọn tin chờ đã có trong lịch sử ngay cả khi lịch sử không đổi, để thẻ chờ kẹt lại tự mất
   const pendTruoc=(pendOut[chatA.id]||[]).length;pendPrune(chatA.id,d.history);const pendDoi=(pendOut[chatA.id]||[]).length!==pendTruoc;
@@ -1907,7 +1938,7 @@ $('chatWipe').onclick=async()=>{
   try{
     await api('/clear',{});
     known[chatA.id]=0;seen[chatA.id]=0;saveThreads();renderThreads();
-    ghimAll[chatA.id]=[];luuGhimAll();lastHistArr[chatA.id]=[];renderGhim();
+    ghimAll[chatA.id]=[];luuGhimAll();delete ghimCho[chatA.id];luuGhimCho();lastHistArr[chatA.id]=[];renderGhim();
     $('chatLog').textContent='';$('chatNote').textContent='Đã xoá lịch sử và file.';
   }catch(err){$('chatNote').textContent='😱 Lỗi: '+err.message;}
 };
