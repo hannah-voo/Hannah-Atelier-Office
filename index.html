@@ -1442,7 +1442,8 @@ const POLL={chat:30000,threads:60000,inbox:30000,viec:30000,status:6000,threadSa
 // Số tin trả lời mới nhất theo agent, lấy từ /inbox; luồng chỉ gọi /history khi có tin mới, hoặc sau threadSafety để chắc chắn
 const inboxN={},lastThreadFull={};
 setInterval(()=>{if(pass&&threadTimer)pollRun('inbox',checkInbox);},POLL.inbox);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pass&&threadTimer){pollRun('inbox',checkInbox);pollRun('threads',pollThreads);}});
+// Khi tab ẩn, polling dừng, nhưng agent vẫn chạy trên Worker và lưu trả lời. Khi quay lại tab: tải lại chat đang mở ngay, rồi hộp thư và luồng.
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!pass)return;if(chatA&&!$('chat').hidden)pollRun('chat',loadHist);pollRun('inbox',checkInbox);if(threadTimer)pollRun('threads',pollThreads);});
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let threads=LS.get('vpd-threads',[]),seen=LS.get('vpd-seen',{}),known={};
 function saveThreads(){LS.set('vpd-threads',threads);LS.set('vpd-seen',seen);}
