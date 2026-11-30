@@ -1042,6 +1042,34 @@ html.lowpower body.list-mode::before{translate:none}
   .ocard .on2{font-size:14px}
 }
 
+
+/* ===== Thiết kế v6 (theo mẫu Nova Glass + Liquid Glass Kit): thẻ kính sáng, pill cho nhãn và trạng thái, chữ đậm, điểm nhấn hồng-tím-xanh ngọc. Nền pastel galaxy giữ nguyên. Khung chat không đổi. ===== */
+:root{--g-hi:linear-gradient(120deg,#ff8ad8 0%,#a98bff 50%,#6ef0d6 100%);--g-card:linear-gradient(150deg,rgba(255,255,255,.86),rgba(255,255,255,.56));--g-edge:rgba(255,255,255,.96);--g-lift:0 18px 38px -20px rgba(80,60,170,.4),0 2px 6px -2px rgba(80,60,170,.12),inset 0 1px 0 rgba(255,255,255,.98)}
+.dcard,.ocard,.kchip,.rcard,.bcol,.gcard,.dhead .ostrip,.dcard.sphere,.stats{background:var(--g-card);border:1px solid var(--g-edge);box-shadow:var(--g-lift);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+/* Nhãn mục: pill kính */
+.ct{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid var(--g-edge);box-shadow:0 4px 12px -8px rgba(80,60,170,.45);font:800 11px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#4a3f8a}
+.ct::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--g-hi);flex:none}
+/* Chữ đậm, rõ, ánh kim loại cho tiêu đề và số lớn */
+.top h1{font-weight:800;color:#1d1747}
+.top h1 span,.top h1 .gx{background:var(--g-hi);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bigno{background:linear-gradient(180deg,#2a2360 0%,#7b6fd6 48%,#2a2360 52%,#5fb9d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ocard .ot b,.ocard h3,.ocard b{font-weight:800;color:#1d1747}
+.kchip b{color:#1d1747;font-weight:800}
+/* Pill cho số liệu và trạng thái */
+.stats{border-radius:999px;padding:4px 8px;gap:4px}
+.stats .stat{border-radius:999px;padding:6px 14px;border:0;background:rgba(255,255,255,.7);margin:2px}
+.stat i,.kchip i{font:800 10px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#5b5a86}
+.late,.rs2 b.late,.ocard .ot b.late{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.35);color:#c2234a!important;font-weight:800}
+.nb{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--g-hi);color:#1d1747;font-weight:800}
+.dbtn{border-radius:999px;background:rgba(255,255,255,.85);border:1px solid var(--g-edge);color:#1d1747;font-weight:800;box-shadow:0 6px 14px -10px rgba(80,60,170,.5)}
+.dbtn:hover{box-shadow:0 0 0 2px rgba(169,139,255,.45),0 0 16px -2px rgba(110,240,214,.7)}
+.dbadge{background:var(--g-hi);color:#1d1747;box-shadow:0 0 0 2px #fff}
+/* Điểm nhấn: thẻ đầu "Cần Hannah quyết" theo gradient hồng-tím-xanh ngọc */
+.dsec>.dcard:first-child{background:linear-gradient(150deg,rgba(255,226,244,.92),rgba(232,222,255,.8) 50%,rgba(208,250,242,.8))}
+.dsec>.dcard:first-child .ct{background:rgba(255,255,255,.9)}
+/* Thanh bên: mục đang chọn tô gradient nhẹ */
+.side-ag.on{background:linear-gradient(90deg,rgba(255,138,216,.28),rgba(169,139,255,.26),rgba(110,240,214,.26))}
+
 </style>
 </head>
 <body>
