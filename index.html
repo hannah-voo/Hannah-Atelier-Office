@@ -1421,8 +1421,9 @@ fetch('agents.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 });
 // Số liệu việc từ Worker (chỉ đếm, không có tên việc)
 let viecSig='';
-const loadViec=()=>fetch(WORKER_URL+'/viec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(performance.now()-typingAt<1200){setTimeout(loadViec,1300);return;}if(d&&Array.isArray(d.tasks)){const sig=JSON.stringify([d.tasks,d.syncPending||{},d.sheets||{}]);if(sig!==viecSig){viecSig=sig;state.tasks=d.tasks;state.syncPending=d.syncPending||{};state.sheets=d.sheets||{};renderStats();renderCols();}}}).catch(()=>{});
-setTimeout(()=>{loadViec();setInterval(()=>{if(!document.hidden)loadViec();},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadViec();});},0);
+let viecBusy=false;
+const loadViec=()=>{if(viecBusy)return;viecBusy=true;return fetch(WORKER_URL+'/viec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(performance.now()-typingAt<1200){setTimeout(loadViec,1300);return;}if(d&&Array.isArray(d.tasks)){const sig=JSON.stringify([d.tasks,d.syncPending||{},d.sheets||{}]);if(sig!==viecSig){viecSig=sig;state.tasks=d.tasks;state.syncPending=d.syncPending||{};state.sheets=d.sheets||{};renderStats();renderCols();}}}).catch(()=>{}).finally(()=>{viecBusy=false;});};
+setTimeout(()=>{loadViec();setInterval(()=>{if(!document.hidden)loadViec();},POLL.viec);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadViec();});},0);
 
 /* ---------- chat qua Cloudflare Worker ---------- */
 const WORKER_URL='https://hannahatheier.hannahvo-contact.workers.dev';
@@ -1436,6 +1437,12 @@ $('pmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmOk').click();})
 $('pmSkip').onclick=closePM;
 if(!pass)$('passModal').hidden=false;
 let chatA=null,chatTimer=null,threadTimer=null;
+// Khoảng polling (mili-giây). Trước đây: lịch sử chat 8 giây, luồng 30 giây, việc 15 giây, trạng thái 2 giây, hộp thư 30 giây (cùng nhịp với luồng)
+const POLL={chat:30000,threads:60000,inbox:30000,viec:30000,status:6000,threadSafety:300000};
+// Số tin trả lời mới nhất theo agent, lấy từ /inbox; luồng chỉ gọi /history khi có tin mới, hoặc sau threadSafety để chắc chắn
+const inboxN={},lastThreadFull={};
+setInterval(()=>{if(pass&&threadTimer)pollRun('inbox',checkInbox);},POLL.inbox);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pass&&threadTimer){pollRun('inbox',checkInbox);pollRun('threads',pollThreads);}});
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let threads=LS.get('vpd-threads',[]),seen=LS.get('vpd-seen',{}),known={};
 function saveThreads(){LS.set('vpd-threads',threads);LS.set('vpd-seen',seen);}
@@ -1484,6 +1491,7 @@ async function checkInbox(){
     (d.items||[]).forEach(x=>{
       if(pingReady&&!threads.includes(x.agent)){const a0=state.agents.find(q=>q.id===x.agent);toast('📨 '+(a0?a0.name:'Agent')+' có việc mới','Đang xử lý, bấm để xem',x.agent);}
       if(!threads.includes(x.agent)){threads.push(x.agent);if(seen[x.agent]===undefined)seen[x.agent]=Math.max(0,(x.n||1)-1);ch=true;}
+      inboxN[x.agent]=Math.max(inboxN[x.agent]||0,x.n||0);
       mx=Math.max(mx,x.ms||0);
     });
     if(mx>since)LS.set('vpd-inbox',mx);
@@ -1540,11 +1548,14 @@ function pollRun(name,fn){
 }
 async function pollThreads(){
   if(!pass)return;
-  await checkInbox();
   const before={};threads.forEach(id=>{before[id]=known[id]||0;});
   let fresh=false,loi=false;
   for(const id of threads){
     if(chatA&&id===chatA.id)continue;
+    const coTinMoi=inboxN[id]!==undefined&&inboxN[id]>(known[id]||0);
+    const hetHan=Date.now()-(lastThreadFull[id]||0)>POLL.threadSafety;
+    if(!coTinMoi&&!hetHan)continue;
+    lastThreadFull[id]=Date.now();
     try{
       const d=await api('/history',{agent:id});
       const n=(d.total!=null)?d.total:replyCount(d.history);
@@ -1674,8 +1685,8 @@ function openChat(a){
   if(!pass){$('chatForm').hidden=true;$('chatNote').textContent='Chưa có mật khẩu. Bấm lại dòng agent để nhập.';return;}
   $('chatForm').hidden=false;
   loadHist().catch(e=>$('chatNote').textContent='Lỗi: '+e.message);
-  chatTimer=setInterval(()=>{if(!sending)pollRun('chat',loadHist);},8000);
-  pollThreads().catch(()=>{});clearInterval(threadTimer);threadTimer=setInterval(()=>pollRun('threads',pollThreads),30000);
+  chatTimer=setInterval(()=>{if(!sending)pollRun('chat',loadHist);},POLL.chat);
+  pollThreads().catch(()=>{});clearInterval(threadTimer);threadTimer=setInterval(()=>pollRun('threads',pollThreads),POLL.threads);
   if(window.innerWidth>640){$('chat').classList.add('big');$('chatBack').classList.add('on');$('chatZoom').textContent='⤡';$('chatZoom').title='Thu nhỏ';}
   fitChat();
   if(window.innerWidth<=640){setTimeout(()=>$('chat').scrollIntoView({behavior:'smooth',block:'start'}),60);}
@@ -1955,7 +1966,7 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
   const encSend=replyTo?encodeReply(replyTo,t):t;
   if(sending){sendQueue.push({agent:chatA.id,txt:encSend,files});pendAdd(chatA.id,encSend);bubble(encSend||('📎 '+files.map(f=>f.name).join(', ')),true);addThumbs(files);$('chatIn').value='';if(chatA)delete drafts[chatA.id];$('chatIn').style.height='';replyTo=null;showReply();$('chatNote').textContent='⏳ Đang xếp hàng gửi: '+sendQueue.length+' tin';return;}
   if(queueBusy){sendQueue.push({agent:chatA.id,txt:encSend,files});pendAdd(chatA.id,encSend);bubble(encSend||('📎 '+files.map(f=>f.name).join(', ')),true);addThumbs(files);$('chatIn').value='';if(chatA)delete drafts[chatA.id];$('chatIn').style.height='';replyTo=null;showReply();$('chatNote').textContent='⏳ Đang xếp hàng gửi: '+sendQueue.length+' tin';return;}
-  let stTimer=null;const stopSt=()=>{if(stTimer)clearInterval(stTimer);stTimer=null;};const startSt=(id)=>{stopSt();stTimer=setInterval(async()=>{try{const s=await api('/status',{agent:id});if(sending&&s&&s.status&&s.status.t)$('chatNote').textContent='👾 Đang '+s.status.t+'…';}catch(e){}},2000);};
+  let stTimer=null;const stopSt=()=>{if(stTimer)clearInterval(stTimer);stTimer=null;};const startSt=(id)=>{stopSt();let stBusy=false;stTimer=setInterval(async()=>{if(stBusy||document.hidden)return;stBusy=true;try{const s=await api('/status',{agent:id});if(sending&&s&&s.status&&s.status.t)$('chatNote').textContent='👾 Đang '+s.status.t+'…';}catch(e){}finally{stBusy=false;}},POLL.status);};
   $('chatIn').value='';if(chatA)delete drafts[chatA.id];$('chatIn').style.height='';pendAdd(chatA.id,encSend||('📎 '+files.map(f=>f.name).join(', ')));bubble(encSend||('📎 '+files.map(f=>f.name).join(', ')),true);addThumbs(files);sending=true;startSt(chatA.id);$('chatNote').textContent='👀 Đã nhận';
   setTimeout(()=>{if(sending)$('chatNote').textContent='👾 Đang làm';},800);
   try{
