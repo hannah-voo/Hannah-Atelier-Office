@@ -113,8 +113,22 @@ body.no-stars::before{background:radial-gradient(60% 50% at 12% 8%,rgba(124,58,2
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(min-width:760px){.hero{grid-template-columns:1fr auto;padding:32px}}
 
+.brand-prog{display:grid;gap:12px;margin:4px 0 0;max-width:520px}
+.bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.bp-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-num{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-track{grid-column:1/-1;height:10px;border-radius:99px;background:var(--glass-2);overflow:hidden}
+.bp-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;min-height:36px;color:var(--ink)}
+.org-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.org-pills .pill{justify-content:center;min-height:42px;padding:8px 12px;min-width:0;overflow:hidden}
+.org-pills .pill .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-pills .pill:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:760px){
+  .org-pills{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .org-pills .pill:last-child:nth-child(odd){grid-column:auto}
+}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;min-height:36px;max-width:100%;color:var(--ink)}
 .pill.on{background:var(--ink);color:var(--bg);border-color:transparent}
 body.light .pill.on{background:var(--acc);color:#fff}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc));flex:none}
@@ -219,11 +233,12 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
         <p class="eyebrow">Tổng quan hôm nay</p>
         <h2 class="hero-title" id="heroTitle">Đội agent sẵn sàng cho ca mới</h2>
         <p class="hero-desc">Theo dõi trạng thái 18 agent của bốn tổ chức. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.</p>
+        <div class="brand-prog" id="brandProg" aria-label="Tiến độ sẵn sàng theo tổ chức"></div>
       </div>
       <img class="planet" src="planet.png" alt="" aria-hidden="true">
     </section>
 
-    <div class="pills" id="orgPills" role="group" aria-label="Lọc theo tổ chức"></div>
+    <div class="pills org-pills" id="orgPills" role="group" aria-label="Lọc theo tổ chức"></div>
     <section class="stats4" id="kpis" aria-label="Chỉ số tổng hợp"></section>
     <section class="orgs" id="orgCards" aria-label="Tổ chức"></section>
 
@@ -399,13 +414,26 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
   function scopeAgents(){ return H.filterAgents(H.AGENTS, {org: state.org, dept: state.dept}); }
 
   function renderPills(){
-    var html = '<button type="button" class="pill' + (!state.org ? ' on' : '') + '" data-org="" aria-pressed="' + (!state.org) + '">Tất cả <span class="n">' + H.AGENTS.length + '</span></button>';
+    var html = '<button type="button" class="pill' + (!state.org ? ' on' : '') + '" data-org="" aria-pressed="' + (!state.org) + '"><span class="lbl">Tất cả</span> <span class="n">' + H.AGENTS.length + '</span></button>';
     H.ORGS.forEach(function(o){
       var n = H.AGENTS.filter(function(a){ return a.org === o.id; }).length;
       var on = state.org === o.id;
-      html += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-org="' + o.id + '" aria-pressed="' + on + '" style="--c:' + o.c + '"><i class="dot" aria-hidden="true"></i>' + esc(o.name) + ' <span class="n">' + n + '</span></button>';
+      html += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-org="' + o.id + '" aria-pressed="' + on + '" style="--c:' + o.c + '" title="' + esc(o.name) + '"><i class="dot" aria-hidden="true"></i><span class="lbl">' + esc(o.name) + '</span> <span class="n">' + n + '</span></button>';
     });
     $('orgPills').innerHTML = html;
+  }
+
+  // Thanh tiến độ theo brand: số agent sẵn sàng / tổng, màu của từng tổ chức.
+  function renderBrandProg(){
+    $('brandProg').innerHTML = H.ORGS.map(function(o){
+      var l = H.AGENTS.filter(function(a){ return a.org === o.id; });
+      var c = H.statusCount(l);
+      var pct = c.total ? (c.ready / c.total * 100).toFixed(1) : '0';
+      return '<div class="bp-row" style="--c:' + o.c + '">' +
+        '<span class="bp-name">' + esc(o.name) + '</span>' +
+        '<span class="bp-num">' + c.ready + '/' + c.total + ' sẵn sàng</span>' +
+        '<div class="bp-track" role="img" aria-label="' + esc(o.name) + ': ' + c.ready + ' trên ' + c.total + ' agent sẵn sàng"><span class="bp-fill" style="--w:' + pct + '%"></span></div></div>';
+    }).join('');
   }
 
   function renderKpis(){
@@ -530,6 +558,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 
   function render(){
     renderPills();
+    renderBrandProg();
     renderKpis();
     renderOrgs();
     renderDonut();
