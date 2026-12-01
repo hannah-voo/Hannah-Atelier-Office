@@ -400,16 +400,17 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .ostrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .dhead .ostrip{flex:1 1 560px;min-width:0;margin-top:0}
 /* Tổng quan hôm nay: tiêu đề theo số agent vào ca, mô tả, tiến độ theo brand, lưới nút lọc tổ chức (2 cột ≤759px, 5 cột từ 760px) */
-.dhead .dtitle{margin:4px 0;font:800 26px/1.2 var(--f-d);color:var(--ink)}
-.dhead .ddesc{margin:0;color:var(--mut);font-size:14px;max-width:560px}
-.brand-prog{display:grid;gap:12px;margin:14px 0 0;max-width:520px}
-.bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;color:var(--ink)}
-.bp-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bp-num{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bp-track{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(140,140,180,.25);overflow:hidden}
+.dhead .dtitle{margin:4px 0;font:800 clamp(19px,5.2vw,24px)/1.2 var(--f-d);color:var(--ink);overflow-wrap:anywhere;max-width:100%}
+.dhead .ddesc{margin:0;color:var(--mut);font-size:13px;line-height:1.4;max-width:560px;overflow-wrap:anywhere}
+.brand-prog{display:grid;gap:10px;margin:12px 0 0;max-width:520px;padding:14px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(60,50,120,.12);box-sizing:border-box;min-width:0}
+body:not(.light) .brand-prog{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.25)}
+.bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--ink);min-width:0}
+.bp-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-num{font-weight:600;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-track{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(140,140,180,.25);overflow:hidden}
 .bp-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
 .pills.org-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex-wrap:initial;overflow:visible;margin:0;padding:0}
-.pills.org-pills .pill-f{flex:initial;min-width:0;min-height:42px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.pills.org-pills .pill-f{flex:initial;min-width:0;min-height:40px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12px;padding:6px 10px}
 .pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:760px){.pills.org-pills{grid-template-columns:repeat(5,minmax(0,1fr))}.pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:auto}}
 .tphead{position:sticky;top:0;z-index:3;margin:-16px -16px 0;padding:16px 16px 10px;background:var(--panel);border-radius:22px 22px 0 0}
@@ -1726,7 +1727,7 @@ function renderCols(){
   const hd=ce('div','dhead');
   const ht=ce('div');
   const hTitle=ce('h2','dtitle');hTitle.append(ce('span',null,String(all.length)),document.createTextNode(' agent đã vào ca, sẵn sàng nhận việc'));
-  ht.append(ce('div','eyebrow','Tổng quan hôm nay'),hTitle,ce('p','ddesc','Theo dõi trạng thái '+all.length+' agent của '+ORGS.length+' tổ chức. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.'));
+  ht.append(ce('div','eyebrow','Tổng quan hôm nay'),hTitle,ce('p','ddesc','Theo dõi '+all.length+' agent của '+ORGS.length+' tổ chức.'));
   // Tiến độ sẵn sàng theo từng tổ chức, màu brand, số sẵn sàng / tổng.
   const bp=ce('div','brand-prog');bp.setAttribute('aria-label','Tiến độ sẵn sàng theo tổ chức');
   ORGS.forEach(o=>{const l=all.filter(a=>a.dept===o.id),r=l.filter(a=>a.status==='ready').length,n=l.length;

@@ -1,5 +1,5 @@
 // Kiểm thử khối "Tổng quan hôm nay" và lưới nút lọc tổ chức (index.html).
-// Kiểm tra tĩnh: tiêu đề lấy số từ dữ liệu (state.agents), mô tả giữ nguyên, tiến độ theo brand,
+// Kiểm tra tĩnh: tiêu đề lấy số từ dữ liệu (state.agents), mô tả một câu ngắn, tiến độ theo brand,
 // lưới nút lọc 2 cột mặc định và 5 cột từ 760px, không dùng 3D. Chạy: node --test tests/*.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,10 +24,9 @@ test('tiêu đề hero: số agent lấy từ dữ liệu, câu cố định', (
   assert.doesNotMatch(rc, /Tổng quan văn phòng/);
 });
 
-test('dòng mô tả giữ nguyên ý, số tổ chức lấy từ ORGS', () => {
+test('dòng mô tả một câu ngắn, số lấy từ dữ liệu', () => {
   const rc = hamRenderCols();
-  assert.match(rc, /Theo dõi trạng thái '\+all\.length\+' agent của '\+ORGS\.length\+' tổ chức/);
-  assert.match(rc, /Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết\./);
+  assert.match(rc, /'Theo dõi '\+all\.length\+' agent của '\+ORGS\.length\+' tổ chức\.'/);
 });
 
 test('thanh tiến độ theo từng tổ chức, màu brand, có nhãn đọc được', () => {
@@ -53,4 +52,15 @@ test('không có 3D trong khối tổng quan', () => {
 test('không xóa khối lịch trong renderCols', () => {
   const rc = hamRenderCols();
   assert.match(rc, /renderLich\(tasks,orgOf\)/);
+});
+
+test('tiêu đề co theo khung (clamp), chữ mô tả và tên không tràn, có kính mờ cho khối tiến độ', () => {
+  assert.match(HTML, /\.dhead \.dtitle\{[^}]*clamp\(/);
+  assert.match(HTML, /\.dhead \.dtitle\{[^}]*overflow-wrap:anywhere/);
+  assert.match(HTML, /\.bp-name\{[^}]*text-overflow:ellipsis/);
+  assert.match(HTML, /\.brand-prog\{[^}]*-webkit-backdrop-filter:blur/);
+});
+
+test('khối tiến độ có nền kính riêng cho chế độ tối', () => {
+  assert.match(HTML, /body:not\(\.light\) \.brand-prog\{/);
 });
