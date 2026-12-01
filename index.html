@@ -1022,6 +1022,15 @@ html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translat
   html body #chat .m,html body #chat .m.u,html body #chat .m.b,html body #chat form,html body #chat #chatIn{opacity:1!important}
   html body #chat .m.u{background-color:#5b3fc0!important}
 }
+/* Bảng trong chat trên điện thoại (≤640px): Safari iOS bỏ qua min-width ở ô và co cột về vài ký tự,
+   nên cột đặt width cố định 120px; bảng rộng hơn khung thì cuộn ngang trong .tw, trang không tràn.
+   Ô dùng overflow-wrap:break-word (không phải anywhere) để chữ dài xuống dòng theo từ. */
+@media (max-width:640px){
+  #chat .m .tw{overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;max-width:100%;display:block}
+  #chat .m .tw table{width:auto!important;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse}
+  #chat .m .tw th,#chat .m .tw td{width:120px;min-width:120px;max-width:none;white-space:normal;word-break:normal;overflow-wrap:break-word;vertical-align:top;padding:6px 8px}
+  #chat .m .tw th{background:var(--chat-surface-2,#261d4d)!important}
+}
 </style>
 </head>
 <body>
