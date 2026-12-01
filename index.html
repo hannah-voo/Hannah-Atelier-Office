@@ -937,13 +937,6 @@ html.lowpower .dcard.sphere::before{animation:none}
 .lc-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;font:700 11px/1.3 var(--f);padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.light .lc-chip{color:#1d1747}
 .lc-chip i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
-.cal-week{display:none;flex-direction:column;gap:6px}
-.cal-day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-.cal-day.today .cal-dd{color:var(--acc)}
-.cal-day.sel{box-shadow:0 0 0 2px var(--acc)}
-.cal-dd{font:800 14px var(--f-d);line-height:1.2}
-.cal-dd small{display:block;font:600 12px var(--f);color:var(--mut)}
-.cal-day .cal-chips{flex-direction:row;flex-wrap:wrap;gap:4px}
 .cal-none{font-size:12px;color:var(--mut)}
 .cal-detail{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .cal-detail h3{margin:0 0 6px;font:800 15px var(--f-d)}
@@ -956,14 +949,19 @@ body.light .lc-chip{color:#1d1747}
 .lc-item small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .cal-empty{color:var(--mut);padding:14px 4px;font-size:14px}
 .cal-foot{font-size:12px;color:var(--mut);margin-top:10px}
-.cal-t-tuan{display:none}
-.cal-t-thang{display:inline}
+/* Điện thoại: vẫn lưới tháng 7 cột; ô gọn, chỉ hiện chấm màu và số việc đến hạn để vừa màn hình */
 @media (max-width:640px){
-  .cal-grid{display:none}
-  .cal-week{display:flex}
-  .cal-t-thang{display:none}
-  .cal-t-tuan{display:inline}
+  .cal{margin-top:12px}
+  .cal-grid{gap:3px}
+  .cal-dow{font-size:10px;letter-spacing:0}
+  .cal-cell{min-height:58px;padding:4px 3px;border-radius:10px;gap:3px}
+  .cal-n{font-size:12px;min-width:20px;padding:0 3px}
+  .cal-chips{gap:2px}
+  .lc-chip{font-size:10px;line-height:1.2;padding:1px 4px;gap:3px}
+  .lc-chip i{width:6px;height:6px}
+  .lc-k,.lc-v{display:none}
 }
+.lc-n{font-variant-numeric:tabular-nums}
 /* Nút kiểu 3D bóng theo ảnh mẫu: bo tròn, viền sáng trên, bóng mềm dưới, lún nhẹ khi bấm.
    Chỉ đổi màu và bóng, không đổi kích thước hay bố cục. Chữ trắng trên nền đậm (≥4,5:1). */
 html body #chatForm button[type="submit"],
@@ -1593,8 +1591,12 @@ function lichTrangThai(t){return LICH_TRANG_THAI[t.raw]||({done:'Xong',doing:'Đ
 function lichChip(o,han,xong){
   const s=ce('span','lc-chip',null);s.style.setProperty('--c',o.c);s.title=o.name+': '+han+' đến hạn, '+xong+' đã xong';
   s.appendChild(ce('i'));
-  const parts=[LICH_NGAN[o.id]||o.id];if(han)parts.push(String(han));if(xong)parts.push('✓'+xong);
-  s.appendChild(document.createTextNode(parts.join(' ')));
+  // Điện thoại ẩn mã tổ chức (lc-k) và ✓ phụ (lc-v) để vừa 7 cột; máy tính hiện đủ
+  const chinh=han?String(han):('✓'+xong), phu=han&&xong?'✓'+xong:'';
+  s.appendChild(ce('span','lc-k',LICH_NGAN[o.id]||o.id));
+  s.appendChild(document.createTextNode(' '));
+  s.appendChild(ce('span','lc-n',chinh));
+  if(phu){s.appendChild(document.createTextNode(' '));s.appendChild(ce('span','lc-v',phu));}
   return s;
 }
 function lichItem(t,loai,orgOf){
@@ -1615,11 +1617,11 @@ function renderLich(tasks,orgOf){
   if(!state.viecOk){card.appendChild(ce('div','cal-empty',state.viecLoi?'Chưa tải được việc từ /viec, sẽ thử lại ở lần làm mới kế tiếp.':'Đang tải việc từ /viec…'));return card;}
   if(!tasks.length){card.appendChild(ce('div','cal-empty','Chưa có việc nào trong /viec. Khi có việc, lịch sẽ hiện theo ngày đến hạn và ngày agent báo xong.'));return card;}
   const gom=LICH.gomViec(tasks,orgOf);
-  const hom=LICH.homNay(),chon=LICH_UI.chon,th=LICH_UI.thangHien,tuan=LICH.tuanChua(chon);
-  // Thanh điều hướng: tháng (máy tính) hoặc tuần (điện thoại), chỉ một tiêu đề hiện theo cỡ màn hình
+  const hom=LICH.homNay(),chon=LICH_UI.chon,th=LICH_UI.thangHien;
+  // Thanh điều hướng: tiêu đề tháng; ‹ › chuyển tháng (máy tính và điện thoại)
   const bar=ce('div','cal-head');
   const tle=ce('div','cal-title');
-  tle.append(ce('span','cal-t-thang','Tháng '+th.thang+'/'+th.nam),ce('span','cal-t-tuan','Tuần '+lichFmt(tuan[0])+' – '+lichFmt(tuan[6],true)));
+  tle.append(ce('span',null,'Tháng '+th.thang+'/'+th.nam));
   const nav=ce('div','cal-nav');
   const bt=ce('button',null,'‹');bt.type='button';bt.setAttribute('aria-label','Kỳ trước');bt.onclick=()=>lichDi(-1);
   const bh=ce('button',null,'Hôm nay');bh.type='button';bh.onclick=lichVeHomNay;
@@ -1644,19 +1646,6 @@ function renderLich(tasks,orgOf){
     grid.appendChild(b);
   }));
   card.appendChild(grid);
-  // Danh sách tuần (điện thoại)
-  const week=ce('div','cal-week');
-  tuan.forEach(k=>{
-    const dem=LICH.demTheoTo(gom,[k]);
-    const b=ce('button','cal-day'+(k===hom?' today':'')+(k===chon?' sel':''));b.type='button';b.setAttribute('aria-label',lichFmt(k,true));
-    const dd=ce('div','cal-dd',LICH_NGAY_TUAN[LICH.thuThu2Based(k)]);dd.appendChild(ce('small',null,lichFmt(k)));
-    const box=ce('div','cal-chips');
-    ORGS.forEach(o=>{const d=dem[o.id];if(d&&(d.han||d.xong))box.appendChild(lichChip(o,d.han,d.xong));});
-    if(!box.childNodes.length)box.appendChild(ce('span','cal-none','Không có việc'));
-    b.append(dd,box);b.onclick=()=>lichChon(k);
-    week.appendChild(b);
-  });
-  card.appendChild(week);
   // Chi tiết ngày đang chọn
   const e=gom.ngay[chon]||{han:[],xong:[]};
   const det=ce('div','cal-detail');
