@@ -1,0 +1,132 @@
+// Kiểm thử logic lịch theo dõi việc (lich.js): ngày theo giờ VN, lưới tháng (thứ Hai đầu tuần), tuần, gom việc theo
+// ngày đến hạn và ngày hoàn thành, đếm theo tổ chức, việc không có hạn, danh sách rỗng.
+// Dữ liệu dưới đây là mẫu để kiểm thử, có cấu trúc giống /viec, không phải việc thật của văn phòng.
+// Chạy từ thư mục gốc repo: node --test tests/*.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const L = require(fileURLToPath(new URL('../lich.js', import.meta.url)));
+
+test('ngayVN: mốc có múi giờ +07:00 lấy đúng ngày địa phương, kể cả khi UTC đã sang ngày khác', () => {
+  // 00:30 ngày 2/12 giờ VN = 17:30 UTC ngày 1/12: vẫn là ngày 2/12
+  assert.equal(L.ngayVN('2026-12-02T00:30:00+07:00'), '2026-12-02');
+  assert.equal(L.ngayVN('2026-11-29T09:00:00+07:00'), '2026-11-29');
+  assert.equal(L.ngayVN('2026-11-30T23:59:00+07:00'), '2026-11-30');
+});
+
+test('ngayVN: giá trị rỗng, null hoặc sai định dạng trả về null', () => {
+  assert.equal(L.ngayVN(null), null);
+  assert.equal(L.ngayVN(''), null);
+  assert.equal(L.ngayVN(undefined), null);
+  assert.equal(L.ngayVN('không phải ngày'), null);
+});
+
+test('homNay theo giờ VN: 23:30 UTC ngày 30/11 là 06:30 ngày 1/12 giờ VN', () => {
+  assert.equal(L.homNay(Date.parse('2026-11-30T23:30:00Z')), '2026-12-01');
+});
+
+test('luoiThang: tháng 12/2026 bắt đầu thứ Ba nên có ô tháng trước; tuần đủ 7 ô, luôn có 4 đến 6 tuần', () => {
+  const tuan = L.luoiThang(2026, 12);
+  assert.ok(tuan.length >= 5 && tuan.length <= 6);
+  tuan.forEach((w) => assert.equal(w.length, 7));
+  // Thứ Hai đầu tiên của lưới là 30/11/2026 (tháng 12/2026 bắt đầu thứ Ba 1/12)
+  assert.equal(tuan[0][0].key, '2026-11-30');
+  assert.equal(tuan[0][0].trongThang, false);
+  assert.equal(tuan[0][1].key, '2026-12-01');
+  assert.equal(tuan[0][1].trongThang, true);
+  // Mỗi ngày của tháng xuất hiện đúng một lần
+  const trong = tuan.flat().filter((c) => c.trongThang).map((c) => c.key);
+  assert.equal(trong.length, 31);
+  assert.equal(new Set(trong).size, 31);
+});
+
+test('luoiThang: tháng bắt đầu đúng thứ Hai thì không có ô tháng trước ở hàng đầu', () => {
+  // 1/6/2026 là thứ Hai
+  const tuan = L.luoiThang(2026, 6);
+  assert.equal(tuan[0][0].key, '2026-06-01');
+  assert.equal(tuan[0][0].trongThang, true);
+});
+
+test('tuanChua: trả về bảy ngày từ thứ Hai đến Chủ nhật', () => {
+  // 4/12/2026 là thứ Sáu, tuần bắt đầu 30/11 và kết thúc 6/12
+  const w = L.tuanChua('2026-12-04');
+  assert.deepEqual(w, ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+});
+
+test('thangCua và dichThang: đổi tháng qua năm đúng', () => {
+  assert.deepEqual(L.thangCua('2026-12-04'), { nam: 2026, thang: 12 });
+  assert.equal(L.thangCua('hỏng'), null);
+  assert.deepEqual(L.dichThang(2026, 12, 1), { nam: 2027, thang: 1 });
+  assert.deepEqual(L.dichThang(2027, 1, -1), { nam: 2026, thang: 12 });
+});
+
+// Việc mẫu: cấu trúc giống /viec (dept, status, deadline, doneAt)
+const VIEC_MAU = [
+  { id: 'BQ-01', dept: 'bq', status: 'done', deadline: '2026-11-14T18:00:00+07:00', doneAt: '2026-11-26T01:10:20+07:00' },
+  { id: 'BQ-02', dept: 'bq', status: 'done', deadline: '2026-11-26T18:00:00+07:00', doneAt: '2026-11-26T09:00:00+07:00' },
+  { id: 'A-01', dept: 'mka', status: 'done', deadline: '2026-11-26T20:00:00+07:00', doneAt: '2026-11-26T20:30:00+07:00' },
+  { id: 'E-01', dept: 'el', status: 'doing', deadline: '2026-12-01T18:00:00+07:00', doneAt: null },
+  { id: 'E-02', dept: 'el', status: 'late', deadline: '2026-11-29T09:00:00+07:00', doneAt: null },
+  { id: 'C-01', dept: 'cmd', status: 'doing', deadline: null, doneAt: null },
+  { id: 'C-02', dept: 'cmd', status: 'done', deadline: null, doneAt: '2026-12-01T08:00:00+07:00' },
+];
+
+test('gomViec: việc đặt theo ngày đến hạn; việc đã xong đặt thêm theo ngày hoàn thành', () => {
+  const g = L.gomViec(VIEC_MAU, (t) => t.dept);
+  assert.equal(g.tong, 7);
+  // 26/11: hạn của BQ-02 và A-01; xong của BQ-02 (9h) và A-01 (20h30)
+  assert.deepEqual(g.ngay['2026-11-26'].han.map((t) => t.id).sort(), ['A-01', 'BQ-02']);
+  // BQ-01 xong ngày 26/11 (01:10 VN) dù hạn là 14/11: ba việc xong trong ngày 26/11
+  assert.deepEqual(g.ngay['2026-11-26'].xong.map((t) => t.id).sort(), ['A-01', 'BQ-01', 'BQ-02']);
+  assert.ok(g.ngay['2026-11-14'].han.some((t) => t.id === 'BQ-01'));
+  assert.equal(g.ngay['2026-11-14'].xong.length, 0);
+  assert.ok(g.ngay['2026-11-26'].xong.some((t) => t.id === 'BQ-01'));
+});
+
+test('gomViec: đếm theo tổ chức trong từng ngày (hạn và xong tách riêng)', () => {
+  const g = L.gomViec(VIEC_MAU, (t) => t.dept);
+  assert.deepEqual(g.ngay['2026-11-26'].theoTo.bq, { han: 1, xong: 2 });
+  assert.deepEqual(g.ngay['2026-11-26'].theoTo.mka, { han: 1, xong: 1 });
+  assert.deepEqual(g.ngay['2026-11-29'].theoTo.el, { han: 1, xong: 0 });
+  // Ngày 1/12: hạn của E-01 (el), xong của C-02 (cmd)
+  assert.deepEqual(g.ngay['2026-12-01'].theoTo, { el: { han: 1, xong: 0 }, cmd: { han: 0, xong: 1 } });
+});
+
+test('gomViec: việc không có hạn không vào lịch nhưng được đếm; việc đang làm không có ngày xong', () => {
+  const g = L.gomViec(VIEC_MAU, (t) => t.dept);
+  assert.equal(g.khongCoHan, 2); // C-01 và C-02 không có hạn
+  const tatCa = Object.values(g.ngay).flatMap((e) => e.han.map((t) => t.id));
+  assert.ok(!tatCa.includes('C-01'));
+  const xongTatCa = Object.values(g.ngay).flatMap((e) => e.xong.map((t) => t.id));
+  assert.ok(xongTatCa.includes('C-02'));
+  assert.ok(!xongTatCa.includes('E-01'));
+});
+
+test('gomViec: dùng orgOf khi việc không có trường dept (tra theo agent)', () => {
+  const agents = { 'bq-12': 'bq' };
+  const tasks = [{ id: 'X-1', agent: 'bq-12', status: 'doing', deadline: '2026-12-03T10:00:00+07:00', doneAt: null }];
+  const g = L.gomViec(tasks, (t) => agents[t.agent] || 'khac');
+  assert.deepEqual(g.ngay['2026-12-03'].theoTo, { bq: { han: 1, xong: 0 } });
+});
+
+test('gomViec: danh sách rỗng hoặc không phải mảng thì không có ngày nào (trạng thái trống)', () => {
+  const g = L.gomViec([], (t) => t.dept);
+  assert.deepEqual(g, { ngay: {}, khongCoHan: 0, tong: 0 });
+  const g2 = L.gomViec(undefined, (t) => t.dept);
+  assert.equal(g2.tong, 0);
+  assert.deepEqual(g2.ngay, {});
+});
+
+test('demTheoTo: cộng số việc theo tổ chức cho cả tuần', () => {
+  const g = L.gomViec(VIEC_MAU, (t) => t.dept);
+  // Tuần 23/11 đến 29/11 chứa 26/11 (BQ-02, A-01 đến hạn; BQ-01, BQ-02, A-01 xong) và 29/11 (E-02 đến hạn)
+  const tuan = L.tuanChua('2026-11-26');
+  assert.deepEqual(L.demTheoTo(g, tuan), {
+    bq: { han: 1, xong: 2 },
+    mka: { han: 1, xong: 1 },
+    el: { han: 1, xong: 0 },
+  });
+});
