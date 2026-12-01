@@ -1,7 +1,7 @@
 // Nội dung và tùy chọn thông báo đẩy (dùng trong sw.js qua importScripts và trong tests),
 // và nội dung toast trong app. Tiêu đề dạng "<agent> - Claude finished", có dòng việc (chu_de),
-// đoạn đầu câu trả lời (tra_loi), icon. Không có requireInteraction và không có nút hành động;
-// sw.js tự đóng thông báo sau một khoảng ngắn.
+// đoạn đầu câu trả lời (tra_loi), icon, giữ trên màn hình (requireInteraction). Không có nút hành động:
+// thông báo hệ thống đóng bằng nút X của hệ điều hành.
 // Hàm thuần, không gọi mạng.
 (function (root) {
   const TITLE_MAC_DINH = 'Hannah Atelier';
@@ -28,7 +28,7 @@
     return dong.length ? dong.join('\n') : BODY;
   }
 
-  // Tùy chọn showNotification: không bắt buộc người dùng bấm; thời gian hiển thị do sw.js quyết định.
+  // Tùy chọn showNotification: giữ thông báo trên màn hình tới khi người dùng đóng bằng X của hệ điều hành.
   function tuyChonThongBao(noi) {
     const n = noi || {};
     return {
@@ -36,7 +36,8 @@
       icon: 'icon-192.png',
       badge: 'icon-192.png',
       tag: 'atelier-msg',
-      renotify: true
+      renotify: true,
+      requireInteraction: true
     };
   }
 
