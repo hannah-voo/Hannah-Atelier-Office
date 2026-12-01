@@ -1715,6 +1715,7 @@ function renderCols(){
   c.textContent='';
   const all=state.agents,tasks=state.tasks||[];
   const orgOf=t=>{if(t.dept)return t.dept;const a=all.find(x=>x.id===t.agent);return a?a.dept:null;};
+  const scoped=all.filter(a=>!listOrg||a.dept===listOrg);
   const tasksOf=(oid,st)=>tasks.filter(t=>orgOf(t)===oid&&(!st||t.status===st));
   const sTasks=tasks.filter(t=>!listOrg||orgOf(t)===listOrg);
   const done=sTasks.filter(t=>t.status==='done').length,doing=sTasks.filter(t=>t.status==='doing').length,late=sTasks.filter(t=>t.status==='late').length;
