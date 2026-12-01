@@ -231,7 +231,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
     <section class="hero" aria-labelledby="heroTitle">
       <div>
         <p class="eyebrow">Tổng quan hôm nay</p>
-        <h2 class="hero-title" id="heroTitle">Đội agent sẵn sàng cho ca mới</h2>
+        <h2 class="hero-title" id="heroTitle"><span id="heroCount">0</span> agent đã vào ca, sẵn sàng nhận việc</h2>
         <p class="hero-desc">Theo dõi trạng thái 18 agent của bốn tổ chức. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.</p>
         <div class="brand-prog" id="brandProg" aria-label="Tiến độ sẵn sàng theo tổ chức"></div>
       </div>
@@ -557,6 +557,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
   }
 
   function render(){
+    $('heroCount').textContent = H.AGENTS.length;
     renderPills();
     renderBrandProg();
     renderKpis();

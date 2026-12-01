@@ -136,3 +136,8 @@ test('dashboard dùng planet.png có sẵn trong repo', () => {
   assert.match(html, /<img class="planet" src="planet\.png"/);
   assert.ok(existsSync(new URL('./planet.png', import.meta.url)), 'thiếu planet.png');
 });
+
+test('tiêu đề hero lấy số agent từ dữ liệu mẫu', () => {
+  assert.match(html, /<span id="heroCount">0<\/span> agent đã vào ca, sẵn sàng nhận việc/);
+  assert.match(html, /\$\('heroCount'\)\.textContent = H\.AGENTS\.length/);
+});
