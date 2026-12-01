@@ -400,17 +400,18 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .ostrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .dhead .ostrip{flex:1 1 560px;min-width:0;margin-top:0}
 /* Tổng quan hôm nay: tiêu đề theo số agent vào ca, mô tả, tiến độ theo brand, lưới nút lọc tổ chức (2 cột ≤759px, 5 cột từ 760px) */
-.dhead .dtitle{margin:4px 0;font:800 clamp(19px,5.2vw,24px)/1.2 var(--f-d);color:var(--ink);overflow-wrap:anywhere;max-width:100%}
+.dhead .dtitle{margin:4px 0;font:800 18px/1.25 var(--f-d);color:var(--ink);overflow-wrap:anywhere;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dhead .ddesc{margin:0;color:var(--mut);font-size:13px;line-height:1.4;max-width:560px;overflow-wrap:anywhere}
+@media(max-width:640px){.dhead .ddesc{font-size:12px}}
 .brand-prog{display:grid;gap:10px;margin:12px 0 0;max-width:520px;padding:14px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(60,50,120,.12);box-sizing:border-box;min-width:0}
 body:not(.light) .brand-prog{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.25)}
 .bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--ink);min-width:0}
-.bp-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-name{font-weight:600;font-size:13px;min-width:0;overflow-wrap:anywhere}
 .bp-num{font-weight:600;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bp-track{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(140,140,180,.25);overflow:hidden}
 .bp-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
 .pills.org-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex-wrap:initial;overflow:visible;margin:0;padding:0}
-.pills.org-pills .pill-f{flex:initial;min-width:0;min-height:40px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12px;padding:6px 10px}
+.pills.org-pills .pill-f{flex:initial;min-width:0;min-height:36px;height:auto;display:block;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.25;overflow-wrap:anywhere;text-align:center;font-size:12px;padding:6px 10px}
 .pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:760px){.pills.org-pills{grid-template-columns:repeat(5,minmax(0,1fr))}.pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:auto}}
 .tphead{position:sticky;top:0;z-index:3;margin:-16px -16px 0;padding:16px 16px 10px;background:var(--panel);border-radius:22px 22px 0 0}

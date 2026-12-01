@@ -54,13 +54,21 @@ test('không xóa khối lịch trong renderCols', () => {
   assert.match(rc, /renderLich\(tasks,orgOf\)/);
 });
 
-test('tiêu đề co theo khung (clamp), chữ mô tả và tên không tràn, có kính mờ cho khối tiến độ', () => {
-  assert.match(HTML, /\.dhead \.dtitle\{[^}]*clamp\(/);
+test('tiêu đề 18px tối đa 2 dòng, chữ mô tả và tên không tràn, có kính mờ cho khối tiến độ', () => {
+  assert.match(HTML, /\.dhead \.dtitle\{[^}]*font:800 18px/);
+  assert.match(HTML, /\.dhead \.dtitle\{[^}]*-webkit-line-clamp:2/);
   assert.match(HTML, /\.dhead \.dtitle\{[^}]*overflow-wrap:anywhere/);
-  assert.match(HTML, /\.bp-name\{[^}]*text-overflow:ellipsis/);
+  assert.match(HTML, /\.bp-name\{[^}]*overflow-wrap:anywhere/);
   assert.match(HTML, /\.brand-prog\{[^}]*-webkit-backdrop-filter:blur/);
 });
 
 test('khối tiến độ có nền kính riêng cho chế độ tối', () => {
   assert.match(HTML, /body:not\(\.light\) \.brand-prog\{/);
+});
+
+test('nút lọc tổ chức xuống dòng, không cắt tên bằng dấu …', () => {
+  const m = HTML.match(/\.pills\.org-pills \.pill-f\{[^}]*\}/);
+  assert.ok(m, 'thiếu quy tắc nút lọc');
+  assert.match(m[0], /white-space:normal/);
+  assert.doesNotMatch(m[0], /text-overflow:ellipsis/);
 });
