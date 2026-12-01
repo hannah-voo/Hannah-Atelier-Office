@@ -961,6 +961,43 @@ body.light .lc-chip{color:#1d1747}
   .cal-t-thang{display:none}
   .cal-t-tuan{display:inline}
 }
+/* Nút kiểu 3D bóng theo ảnh mẫu: bo tròn, viền sáng trên, bóng mềm dưới, lún nhẹ khi bấm.
+   Chỉ đổi màu và bóng, không đổi kích thước hay bố cục. Chữ trắng trên nền đậm (≥4,5:1). */
+html body #chatForm button[type="submit"],
+html body .settings button[onclick="batThongBao()"],
+html body .pill-f.on.all{
+  background:linear-gradient(180deg,#7c5cf0 0%,#6a4ae6 55%,#5b3fc0 100%)!important;
+  color:#fff!important;border-color:transparent!important;border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 22px -8px rgba(255,143,192,.55),0 8px 18px -6px rgba(91,63,192,.55)!important;
+  transition:transform .12s ease,box-shadow .12s ease!important;
+}
+html body #chatForm button[type="submit"]:active,
+html body .settings button[onclick="batThongBao()"]:active,
+html body .pill-f.on.all:active,
+html body .tbtn:active{transform:translateY(2px) scale(.97)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.28),0 3px 8px -4px rgba(91,63,192,.5)!important}
+html body .tbtn.ok{
+  background:linear-gradient(180deg,#15803d 0%,#0f6b35 60%,#0b5a2c 100%)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 20px -8px rgba(34,197,94,.5)!important;
+}
+html body .tbtn.no{
+  background:linear-gradient(180deg,#ffffff 0%,#e3e6f1 100%)!important;color:#2d2a4a!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(60,40,140,.12),0 8px 16px -8px rgba(60,40,140,.45)!important;
+}
+html body .tbtn{border-radius:999px!important}
+/* Chip lọc: kính mờ bo tròn, viền sáng trên; chip theo tổ chức đang chọn dùng chữ đậm trên màu pastel */
+html body.light .pill-f:not(.on){
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.55))!important;color:#1b2433!important;
+  box-shadow:inset 0 1px 0 #fff,0 6px 14px -6px rgba(40,20,90,.3)!important;
+}
+html body:not(.light) .pill-f:not(.on){
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07))!important;color:#e8f0ff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px -6px rgba(0,0,0,.45)!important;
+}
+html body .pill-f:not(.all).on{
+  background:var(--c,#9d7bff)!important;color:#0b1020!important;border-color:transparent!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.14),0 8px 18px -8px var(--c,#9d7bff)!important;
+}
+html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translateY(2px) scale(.97)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)!important}
 </style>
 </head>
 <body>
