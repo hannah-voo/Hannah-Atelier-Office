@@ -64,9 +64,9 @@ test('ô nhập cuộn bên trong khi vượt 5 dòng và box-sizing tính cả 
   assert.equal(giaTri(QT_INPUT.khai, 'resize'), 'none');
 });
 
-test('bo góc vừa phải (không dùng 999px) để dòng đầu không bị cắt ở góc', () => {
+test('bo góc 15px (không dùng 22px hay 999px) để dòng đầu không bị cắt ở góc', () => {
   const r = giaTri(QT_INPUT.khai, 'border-radius');
-  assert.equal(r, '22px');
+  assert.equal(r, '15px');
   assert.ok(parseInt(r, 10) < 999);
 });
 
