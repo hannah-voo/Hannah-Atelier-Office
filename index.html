@@ -1017,6 +1017,10 @@ html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translat
   html body.light #chat #chatIn,html body.light #chat textarea,html body.light #chat form .attach{background:#ffffff!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html body:not(.light) #chat #chatIn,html body:not(.light) #chat textarea,html body:not(.light) #chat form .attach{background:#1a1438!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html body #chat #chatInfo,html body #chat #cmdBox,html body #chat #mentionBox,html body #chat #replyBar,html body #chat #pinBar,html body #chat .gmenu,html body #chat .mtb{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  /* Safari iOS: mọi phần tử trong chat không dùng kính mờ, kể cả khi có -webkit- hoặc biến --blur */
+  html body #chat,html body #chat *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body #chat .m,html body #chat .m.u,html body #chat .m.b,html body #chat form,html body #chat #chatIn{opacity:1!important}
+  html body #chat .m.u{background-color:#5b3fc0!important}
 }
 </style>
 </head>
