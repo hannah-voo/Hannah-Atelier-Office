@@ -399,6 +399,19 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .dgrid{grid-template-columns:240px 1fr}
 .ostrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .dhead .ostrip{flex:1 1 560px;min-width:0;margin-top:0}
+/* Tổng quan hôm nay: tiêu đề theo số agent vào ca, mô tả, tiến độ theo brand, lưới nút lọc tổ chức (2 cột ≤759px, 5 cột từ 760px) */
+.dhead .dtitle{margin:4px 0;font:800 26px/1.2 var(--f-d);color:var(--ink)}
+.dhead .ddesc{margin:0;color:var(--mut);font-size:14px;max-width:560px}
+.brand-prog{display:grid;gap:12px;margin:14px 0 0;max-width:520px}
+.bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;color:var(--ink)}
+.bp-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-num{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-track{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(140,140,180,.25);overflow:hidden}
+.bp-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
+.pills.org-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex-wrap:initial;overflow:visible;margin:0;padding:0}
+.pills.org-pills .pill-f{flex:initial;min-width:0;min-height:42px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:760px){.pills.org-pills{grid-template-columns:repeat(5,minmax(0,1fr))}.pills.org-pills .pill-f:last-child:nth-child(odd){grid-column:auto}}
 .tphead{position:sticky;top:0;z-index:3;margin:-16px -16px 0;padding:16px 16px 10px;background:var(--panel);border-radius:22px 22px 0 0}
 .tphead .ct{margin-bottom:10px}
 .ainfo{margin-top:12px;border-radius:18px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);box-shadow:0 8px 24px rgba(120,100,200,.12)}
@@ -1711,7 +1724,17 @@ function renderCols(){
   const org=listOrg?ORGS.find(o=>o.id===listOrg):null;
 
   const hd=ce('div','dhead');
-  const ht=ce('div');ht.append(ce('div','eyebrow','Tổng quan văn phòng'),ce('div','bigno',String(scoped.length)),ce('div','mut',org?org.name:'Tất cả tổ chức'));
+  const ht=ce('div');
+  const hTitle=ce('h2','dtitle');hTitle.append(ce('span',null,String(all.length)),document.createTextNode(' agent đã vào ca, sẵn sàng nhận việc'));
+  ht.append(ce('div','eyebrow','Tổng quan hôm nay'),hTitle,ce('p','ddesc','Theo dõi trạng thái '+all.length+' agent của '+ORGS.length+' tổ chức. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.'));
+  // Tiến độ sẵn sàng theo từng tổ chức, màu brand, số sẵn sàng / tổng.
+  const bp=ce('div','brand-prog');bp.setAttribute('aria-label','Tiến độ sẵn sàng theo tổ chức');
+  ORGS.forEach(o=>{const l=all.filter(a=>a.dept===o.id),r=l.filter(a=>a.status==='ready').length,n=l.length;
+    const row=ce('div','bp-row');row.style.setProperty('--c',o.c);
+    const tr=ce('div','bp-track');tr.setAttribute('role','img');tr.setAttribute('aria-label',o.name+': '+r+' trên '+n+' agent sẵn sàng');
+    const f=ce('span','bp-fill');f.style.setProperty('--w',(n?(r/n*100).toFixed(1):'0')+'%');tr.appendChild(f);
+    row.append(ce('span','bp-name',o.name),ce('span','bp-num',r+'/'+n+' sẵn sàng'),tr);bp.appendChild(row);});
+  ht.appendChild(bp);
   hd.append(ht);c.appendChild(hd);
 
   const g=ce('div','dgrid');
@@ -1840,7 +1863,7 @@ function renderCols(){
   const tb0=ce('div');
   const tp=ce('div','dcard tbl-card');tp.style.marginTop='16px';
   const tph=ce('div','tphead');const tgl=ce('button','tgl',listOpen?'▾':'▸');tgl.type='button';tgl.title=listOpen?'Thu gọn':'Mở ra';tgl.onclick=()=>{listOpen=!listOpen;renderCols();};const trow=ce('div','tphrow');trow.append(ce('div','ct','Danh sách agent'+(org?' · '+org.name:'')),tgl);tph.appendChild(trow);tp.appendChild(tph);tp.classList.toggle('closed',!listOpen);
-  const tpills=ce('div','pills');
+  const tpills=ce('div','pills org-pills');
   const mk2=(label,id,col,ct)=>{const b=ce('button','pill-f'+(listOrg===id?' on':'')+(id?'':' all'),label);if(col)b.style.setProperty('--c',col);if(ct)b.style.setProperty('--ct',ct);b.onclick=()=>{listOrg=id;renderCols()};tpills.appendChild(b)};
   mk2('Tất cả',null);ORGS.forEach(o=>mk2(o.name,o.id,o.c,o.ct));
   tph.appendChild(tpills);

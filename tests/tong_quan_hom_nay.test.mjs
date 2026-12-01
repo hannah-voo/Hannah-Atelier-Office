@@ -1,0 +1,56 @@
+// Kiểm thử khối "Tổng quan hôm nay" và lưới nút lọc tổ chức (index.html).
+// Kiểm tra tĩnh: tiêu đề lấy số từ dữ liệu (state.agents), mô tả giữ nguyên, tiến độ theo brand,
+// lưới nút lọc 2 cột mặc định và 5 cột từ 760px, không dùng 3D. Chạy: node --test tests/*.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const HTML = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
+
+function hamRenderCols() {
+  const bat = HTML.indexOf('function renderCols(){');
+  assert.ok(bat >= 0, 'không tìm thấy renderCols');
+  const het = HTML.indexOf('\nfunction ', bat + 10);
+  return HTML.slice(bat, het > 0 ? het : bat + 8000);
+}
+
+test('tiêu đề hero: số agent lấy từ dữ liệu, câu cố định', () => {
+  const rc = hamRenderCols();
+  assert.match(rc, /ce\('h2','dtitle'\)/);
+  assert.match(rc, /String\(all\.length\)/);
+  assert.match(rc, /agent đã vào ca, sẵn sàng nhận việc/);
+  assert.match(rc, /'Tổng quan hôm nay'/);
+  assert.doesNotMatch(rc, /Tổng quan văn phòng/);
+});
+
+test('dòng mô tả giữ nguyên ý, số tổ chức lấy từ ORGS', () => {
+  const rc = hamRenderCols();
+  assert.match(rc, /Theo dõi trạng thái '\+all\.length\+' agent của '\+ORGS\.length\+' tổ chức/);
+  assert.match(rc, /Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết\./);
+});
+
+test('thanh tiến độ theo từng tổ chức, màu brand, có nhãn đọc được', () => {
+  const rc = hamRenderCols();
+  assert.match(rc, /ce\('div','brand-prog'\)/);
+  assert.match(rc, /ORGS\.forEach\(o=>/);
+  assert.match(rc, /row\.style\.setProperty\('--c',o\.c\)/);
+  assert.match(rc, /setAttribute\('role','img'\)/);
+  assert.match(HTML, /\.bp-fill\{[^}]*background:var\(--c\)/);
+});
+
+test('lưới nút lọc: 2 cột mặc định, 5 cột từ 760px, nút cuối lẻ chiếm cả hàng', () => {
+  assert.match(HTML, /\.pills\.org-pills\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(HTML, /@media\(min-width:760px\)\{\.pills\.org-pills\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}/);
+  assert.match(hamRenderCols(), /ce\('div','pills org-pills'\)/);
+});
+
+test('không có 3D trong khối tổng quan', () => {
+  const rc = hamRenderCols();
+  assert.doesNotMatch(rc, /THREE/);
+});
+
+test('không xóa khối lịch trong renderCols', () => {
+  const rc = hamRenderCols();
+  assert.match(rc, /renderLich\(tasks,orgOf\)/);
+});
