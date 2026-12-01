@@ -7,7 +7,7 @@ const { tieuDe, tuyChonThongBao, chonAgentMoiNhat, timTenAgent, docDuLieuPush } 
 const WORKER_URL = 'https://hannahatheier.hannahvo-contact.workers.dev';
 const AGENTS_URL = 'https://hannah-voo.github.io/Hannah-Atelier-Office/agents.json';
 const TIMEOUT_MS = 3000;
-// Thời gian (ms) thông báo đẩy tự đóng sau khi hiện. Chỉnh ở đây; nằm trong khoảng 10–15 giây.
+// Thời gian (ms) thông báo đẩy tự đóng sau khi hiện, nếu người dùng không bấm X hoặc vuốt trước. Chỉnh ở đây; nằm trong khoảng 10–15 giây.
 // Đây chỉ là đóng theo mã của trang: iOS và một số trình duyệt/hệ điều hành có thể tự quyết thời gian hiển thị.
 const THOI_GIAN_TU_DONG_DONG_MS = 12000;
 // Tag dùng chung của thông báo (khớp với tuyChonThongBao trong thong_bao.js).
@@ -28,11 +28,19 @@ function agentMoiNhat() {
   return fetchJson(WORKER_URL + '/inbox?after=0').then((d) => chonAgentMoiNhat(d && d.items));
 }
 
-// Đóng các thông báo Atelier đang hiện (theo tag). showNotification không trả về đối tượng thông báo nên tìm lại theo tag.
-function dongThongBaoAtelier() {
-  return self.registration.getNotifications({ tag: TAG_THONG_BAO })
-    .then((ds) => ds.forEach((n) => n.close()))
+// Đóng đúng thông báo do lần push này tạo ra (khớp theo data.ma), không đóng thông báo mới hơn cùng tag.
+// showNotification không trả về đối tượng thông báo nên tìm lại theo tag rồi lọc theo mã.
+function dongThongBaoAtelier(ma) {
+  if (!ma) return Promise.resolve();
+  return Promise.resolve()
+    .then(() => self.registration.getNotifications({ tag: TAG_THONG_BAO }))
+    .then((ds) => ds.filter((n) => n.data && n.data.ma === ma).forEach((n) => n.close()))
     .catch(() => {});
+}
+
+// Giữ sự kiện push cho tới khi hết thời gian rồi đóng thông báo; nếu không giữ, trình duyệt có thể dừng SW trước khi hẹn giờ chạy.
+function tuDongDong(ma) {
+  return new Promise((r) => setTimeout(r, THOI_GIAN_TU_DONG_DONG_MS)).then(() => dongThongBaoAtelier(ma));
 }
 
 // Tên hiển thị của agent theo id trong agents.json, hoặc null.
@@ -54,8 +62,12 @@ self.addEventListener('push', (e) => {
     agent
       .then((id) => tenAgent(id).then((ten) => ({ id, ten })))
       .catch(() => ({ id: null, ten: null }))
-      .then(({ id, ten }) => self.registration.showNotification(tieuDe(id, ten), tuyChonThongBao(du || {})))
-      .then(() => { setTimeout(dongThongBaoAtelier, THOI_GIAN_TU_DONG_DONG_MS); })
+      .then(({ id, ten }) => {
+        const ma = Date.now() + ':' + Math.random().toString(36).slice(2);
+        const tuyChon = Object.assign({}, tuyChonThongBao(du || {}), { data: { ma } });
+        return self.registration.showNotification(tieuDe(id, ten), tuyChon).then(() => ma);
+      })
+      .then((ma) => tuDongDong(ma))
   );
 });
 self.addEventListener('notificationclick', (e) => {
