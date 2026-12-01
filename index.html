@@ -1794,70 +1794,6 @@ function lichItem(t,loai,orgOf){
   it.appendChild(ce('small',null,meta.join(' · ')));
   return it;
 }
-function renderLich(tasks,orgOf){
-  lichKhoiTao();
-  const card=ce('div','dcard cal');
-  const head=ce('div','cal-head');
-  const tt=ce('div');tt.append(ce('div','eyebrow','Theo dõi công việc'),ce('div','ct','Lịch theo dõi'));
-  head.appendChild(tt);card.appendChild(head);
-  if(!state.viecOk){card.appendChild(ce('div','cal-empty',state.viecLoi?'Chưa tải được việc từ /viec, sẽ thử lại ở lần làm mới kế tiếp.':'Đang tải việc từ /viec…'));return card;}
-  if(!tasks.length){card.appendChild(ce('div','cal-empty','Chưa có việc nào trong /viec. Khi có việc, lịch sẽ hiện theo ngày đến hạn và ngày agent báo xong.'));return card;}
-  const gom=LICH.gomViec(tasks,orgOf);
-  const hom=LICH.homNay(),chon=LICH_UI.chon,th=LICH_UI.thangHien,tuan=LICH.tuanChua(chon);
-  // Thanh điều hướng: tháng (máy tính) hoặc tuần (điện thoại), chỉ một tiêu đề hiện theo cỡ màn hình
-  const bar=ce('div','cal-head');
-  const tle=ce('div','cal-title');
-  tle.append(ce('span','cal-t-thang','Tháng '+th.thang+'/'+th.nam),ce('span','cal-t-tuan','Tuần '+lichFmt(tuan[0])+' – '+lichFmt(tuan[6],true)));
-  const nav=ce('div','cal-nav');
-  const bt=ce('button',null,'‹');bt.type='button';bt.setAttribute('aria-label','Kỳ trước');bt.onclick=()=>lichDi(-1);
-  const bh=ce('button',null,'Hôm nay');bh.type='button';bh.onclick=lichVeHomNay;
-  const bn=ce('button',null,'›');bn.type='button';bn.setAttribute('aria-label','Kỳ sau');bn.onclick=()=>lichDi(1);
-  nav.append(bt,bh,bn);bar.append(tle,nav);card.appendChild(bar);
-  // Chú thích: màu theo tổ chức, ký hiệu hạn và xong
-  const lg=ce('div','cal-legend');
-  ORGS.forEach(o=>{const s=ce('span','lc-chip');s.style.setProperty('--c',o.c);s.appendChild(ce('i'));s.appendChild(document.createTextNode(o.name));lg.appendChild(s);});
-  lg.appendChild(ce('span',null,'Số: việc đến hạn trong ngày · ✓: việc agent báo xong trong ngày'));
-  card.appendChild(lg);
-  // Lưới tháng (máy tính)
-  const grid=ce('div','cal-grid');
-  ['T2','T3','T4','T5','T6','T7','CN'].forEach(d=>grid.appendChild(ce('div','cal-dow',d)));
-  LICH.luoiThang(th.nam,th.thang).forEach(w=>w.forEach(c=>{
-    const dem=LICH.demTheoTo(gom,[c.key]);
-    const b=ce('button','cal-cell'+(c.trongThang?'':' out')+(c.key===hom?' today':'')+(c.key===chon?' sel':''));
-    b.type='button';b.setAttribute('aria-label',lichFmt(c.key,true));
-    b.appendChild(ce('span','cal-n',String(Number(c.key.slice(8)))));
-    const box=ce('div','cal-chips');
-    ORGS.forEach(o=>{const d=dem[o.id];if(d&&(d.han||d.xong))box.appendChild(lichChip(o,d.han,d.xong));});
-    b.appendChild(box);b.onclick=()=>lichChon(c.key);
-    grid.appendChild(b);
-  }));
-  card.appendChild(grid);
-  // Danh sách tuần (điện thoại)
-  const week=ce('div','cal-week');
-  tuan.forEach(k=>{
-    const dem=LICH.demTheoTo(gom,[k]);
-    const b=ce('button','cal-day'+(k===hom?' today':'')+(k===chon?' sel':''));b.type='button';b.setAttribute('aria-label',lichFmt(k,true));
-    const dd=ce('div','cal-dd',LICH_NGAY_TUAN[LICH.thuThu2Based(k)]);dd.appendChild(ce('small',null,lichFmt(k)));
-    const box=ce('div','cal-chips');
-    ORGS.forEach(o=>{const d=dem[o.id];if(d&&(d.han||d.xong))box.appendChild(lichChip(o,d.han,d.xong));});
-    if(!box.childNodes.length)box.appendChild(ce('span','cal-none','Không có việc'));
-    b.append(dd,box);b.onclick=()=>lichChon(k);
-    week.appendChild(b);
-  });
-  card.appendChild(week);
-  // Chi tiết ngày đang chọn
-  const e=gom.ngay[chon]||{han:[],xong:[]};
-  const det=ce('div','cal-detail');
-  det.appendChild(ce('h3',null,'Việc ngày '+lichFmt(chon,true)+(chon===hom?' (hôm nay)':'')));
-  det.appendChild(ce('p','cal-sub',e.han.length+' đến hạn · '+e.xong.length+' agent báo xong'));
-  const list=ce('div','cal-list');
-  if(!e.han.length&&!e.xong.length)list.appendChild(ce('div','cal-empty','Không có việc đến hạn hoặc hoàn thành trong ngày này.'));
-  if(e.han.length){list.appendChild(ce('div','cal-group','Đến hạn ('+e.han.length+')'));e.han.forEach(t=>list.appendChild(lichItem(t,'han',orgOf)));}
-  if(e.xong.length){list.appendChild(ce('div','cal-group','Agent báo xong ('+e.xong.length+')'));e.xong.forEach(t=>list.appendChild(lichItem(t,'xong',orgOf)));}
-  det.appendChild(list);card.appendChild(det);
-  if(gom.khongCoHan)card.appendChild(ce('div','cal-foot',gom.khongCoHan+' việc chưa có hạn nên không hiện trên lịch.'));
-  return card;
-}
 function renderCols(){
   const c=$('cols');
   const mainEl=$('main');const keepTop=mainEl?mainEl.scrollTop:0;
@@ -2073,7 +2009,7 @@ function renderCols(){
   } else {
     const wdh=ce('div','calgrid calgrid-h');['T2','T3','T4','T5','T6','T7','CN'].forEach(x=>wdh.appendChild(ce('span','calwh',x)));calCard.appendChild(wdh);
     const mIdx=+calAnchor.slice(5,7);const g2=ce('div','calgrid');
-    LICH.luoiThang(+calAnchor.slice(0,4),mIdx).forEach(day=>g2.appendChild(dayCell(day,+day.slice(5,7)===mIdx)));
+    LICH.luoiThangPhang(+calAnchor.slice(0,4),mIdx).forEach(day=>g2.appendChild(dayCell(day,+day.slice(5,7)===mIdx)));
     calCard.appendChild(g2);
   }
   // Danh sách việc của ngày được chọn
@@ -2182,7 +2118,6 @@ function renderCols(){
     rb.appendChild(sb);rings.appendChild(rb);
   });
   c.appendChild(rings);
-  c.appendChild(renderLich(tasks,orgOf));
   const tb0=ce('div');
   const tp=ce('div','dcard tbl-card');tp.style.marginTop='16px';
   const tph=ce('div','tphead');const tgl=ce('button','tgl',listOpen?'▾':'▸');tgl.type='button';tgl.title=listOpen?'Thu gọn':'Mở ra';tgl.onclick=()=>{listOpen=!listOpen;renderCols();};const trow=ce('div','tphrow');trow.append(ce('div','ct','Danh sách agent'+(org?' · '+org.name:'')),tgl);tph.appendChild(trow);tp.appendChild(tph);tp.classList.toggle('closed',!listOpen);
@@ -2283,7 +2218,7 @@ function closePM(){$('passModal').hidden=true;}
 $('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';}};
 $('pmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmOk').click();});
 $('pmSkip').onclick=closePM;
-if(!pass)$('passModal').hidden=false;
+// Không tự mở khóa mật khẩu khi tải trang: chỉ hiện khi người dùng mở chat hoặc xóa mật khẩu
 let chatA=null,chatTimer=null,threadTimer=null;
 /* ---------- bố cục mới: thanh bên, tin mới, nhớ vị trí cuộn chat (chỉ trong bộ nhớ trang, không lưu localStorage) ---------- */
 // Số tin chưa xem của agent, lấy từ dữ liệu đã có (threads qua /history, inboxN qua /inbox). Không gọi API thêm.

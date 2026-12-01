@@ -38,7 +38,7 @@ test('tuanChua trả về 7 ngày từ thứ Hai đến Chủ nhật', () => {
 });
 
 test('luoiThang có 42 ô, bắt đầu từ thứ Hai và bao trọn tháng', () => {
-  const g = L.luoiThang(2026, 12); // tháng 12/2026 bắt đầu Thứ Ba
+  const g = L.luoiThangPhang(2026, 12); // tháng 12/2026 bắt đầu Thứ Ba
   assert.equal(g.length, 42);
   assert.equal(g[0], '2026-11-30');
   assert.ok(g.includes('2026-12-01') && g.includes('2026-12-31'));
