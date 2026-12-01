@@ -428,9 +428,6 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .tav .tn b{display:block;font-weight:700;font-size:11px}
 .tav .tn small{display:block;color:#6b6f88;font-weight:500;font-size:9px}
 #toastBox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 24px));pointer-events:none}
-#toastBox .toast{pointer-events:auto;touch-action:none;user-select:none;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(120,100,200,.28);border-left:4px solid var(--c,#a78bfa);cursor:pointer;animation:toastIn .25s ease-out}
-#toastBox .toast b{display:block;font:800 13px var(--f-d);color:#2b2f45}
-#toastBox .toast span{display:block;font:500 12px var(--f);color:#5b5f78;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tduyet{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tbtn{border:0;border-radius:999px;padding:7px 12px;font:700 12px var(--f);cursor:pointer}
 .tbtn.ok{background:#22c55e;color:#fff}
@@ -791,15 +788,12 @@ html.lowpower{--blur:none}
 .m .gl{color:var(--accent)}
 
 /* Thông báo, avatar agent, cài đặt */
-#toastBox .toast{background:var(--surface);color:var(--text);border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:12px;box-shadow:var(--shadow)}
-#toastBox .toast b{color:var(--text);font:700 13px var(--f)}
-#toastBox .toast span{color:var(--muted)}
 #chatBack{background:rgba(5,6,14,.6)}
 @keyframes veIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:none}}
 @keyframes veFade{from{opacity:0}to{opacity:1}}
 #chat:not([hidden]){animation:veIn .32s cubic-bezier(.2,.7,.2,1)}
 #chatBack{animation:veFade .25s ease}
-.jump,.gmenu,.mtb,#chatMenu,#chatInfo,#pinBar,#pinList,#replyBar,#cmdBox,#mentionBox,#toastBox .toast{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.jump,.gmenu,.mtb,#chatMenu,#chatInfo,#pinBar,#pinList,#replyBar,#cmdBox,#mentionBox{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 #chat{--bg-2:#0c0828;--surface:rgba(255,255,255,.08);--surface-2:rgba(255,255,255,.14);--line:rgba(255,255,255,.2);--text:#f5f2ff;--muted:rgba(232,226,255,.7);--accent:#c4b5ff;--glass:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));--glass-edge:rgba(255,255,255,.28);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 22px 44px -26px rgba(4,0,24,.8);color:var(--text);background:rgba(12,8,34,.62);border:1px solid var(--glass-edge);border-radius:var(--r-lg);box-shadow:var(--glass-shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 #chat header{background:transparent;border-bottom:1px solid var(--glass-edge);border-radius:var(--r-lg) var(--r-lg) 0 0}
 #chat .log{background:transparent}
@@ -882,10 +876,6 @@ body:not(.light) .tbl tr[style*="--ct"]{color:var(--c)}
 .gmenu button.unpin,#chatMenu button{color:var(--late-ink)!important}
 #replyBar b{color:var(--chat-ink)!important}
 
-/* Thông báo góc màn hình: nền đặc, chữ tương phản ở cả hai chế độ */
-#toastBox .toast{background:var(--toast-bg)!important;color:var(--toast-ink)!important;border:1px solid var(--chat-line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 14px 34px -14px rgba(20,10,60,.55)!important}
-#toastBox .toast b{color:var(--toast-ink)!important}
-#toastBox .toast span{color:var(--toast-sub)!important;opacity:1!important}
 
 /* Bảng trong tin nhắn: cuộn ngang trong bong bóng, cột có độ rộng tối thiểu, không bóp chữ */
 #chat .m .tw{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;max-width:100%;margin:6px 0}
@@ -1025,12 +1015,27 @@ html body .pill-f:not(.all).on{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.14),0 8px 18px -8px var(--c,#9d7bff)!important;
 }
 html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translateY(2px) scale(.97)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)!important}
-/* Toast: thẻ kính sáng, nền pastel hồng-tím-xanh, chữ tối (>= 4.5:1 trên mọi điểm nền), nút X kính trắng, giữ đến khi bấm */
-#toastBox .toast{position:relative;padding:12px 44px 12px 14px;background:linear-gradient(135deg,#f6d6ee 0%,#e2d6fb 50%,#cdeefb 100%);color:#1b1838;border:1px solid rgba(255,255,255,.9);border-left:4px solid var(--c,#7c5cff);border-radius:18px;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);box-shadow:0 12px 30px rgba(120,100,200,.22),inset 0 1px 0 rgba(255,255,255,.8)}
-#toastBox .toast b{color:#1b1838;font:700 14px var(--f)}
-#toastBox .toast span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;color:#3a3656;font:500 13px/1.4 var(--f);margin-top:4px}
-#toastBox .toast .toast-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:1px solid rgba(255,255,255,.95);border-radius:16px;background:#ffffff;color:#1b1838;box-shadow:0 2px 8px rgba(120,100,200,.18);font:600 20px/1 var(--f);cursor:pointer;pointer-events:auto}
+/* Thông báo góc màn hình (toast): thẻ kính gọn cao 60px; avatar tròn chữ cái đầu của agent (màu --c); tiêu đề và phụ đề mỗi dòng một, cắt bằng ...;
+   nút × nhỏ căn giữa góc phải, vùng bấm 44px; xếp chồng cách đều 8px, thẻ mới ở trên, tối đa 3 thẻ; tự ẩn sau 6 giây nếu không bấm. */
+:root{--toast-blur:blur(14px) saturate(160%)}
+@media (max-width:640px){:root{--toast-blur:blur(10px) saturate(150%)}}
+#toastBox .toast{position:relative;display:flex;align-items:center;gap:10px;flex:none;box-sizing:border-box;height:60px;margin:0;padding:0 44px 0 8px;border-radius:16px;border:1px solid transparent;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;animation:toastIn .25s ease-out;transition:opacity .25s ease,transform .25s ease;backdrop-filter:var(--toast-blur);-webkit-backdrop-filter:var(--toast-blur)}
+#toastBox .toast.out{opacity:0;transform:translateY(-6px)}
+#toastBox .toast .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c,#a78bfa);color:#1b1838;font:800 17px/1 var(--f);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+#toastBox .toast .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#toastBox .toast b{display:block;min-width:0;font:700 14px/1.25 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toastBox .toast span{display:block;min-width:0;font:500 12px/1.25 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toastBox .toast .toast-x{position:absolute;top:50%;right:8px;width:28px;height:28px;margin:0;padding:0;transform:translateY(-50%);display:grid;place-items:center;border-radius:50%;border:1px solid transparent;font:500 18px/1 var(--f);cursor:pointer;pointer-events:auto}
+#toastBox .toast .toast-x::after{content:"";position:absolute;inset:-8px}
 #toastBox .toast .toast-x:focus-visible{outline:2px solid #5b3fd9;outline-offset:2px}
+body.light #toastBox .toast{background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(246,242,255,.8));border-color:rgba(255,255,255,.95);color:#1b1838;box-shadow:0 10px 26px -12px rgba(90,70,190,.42),inset 0 1px 0 rgba(255,255,255,.9)}
+body.light #toastBox .toast b{color:#1b1838}
+body.light #toastBox .toast span{color:#4a4468}
+body.light #toastBox .toast .toast-x{background:rgba(255,255,255,.95);border-color:rgba(120,110,200,.28);color:#1b1838}
+body:not(.light) #toastBox .toast{background:linear-gradient(150deg,rgba(40,30,84,.86),rgba(18,12,46,.78));border-color:rgba(255,255,255,.22);color:#f5f2ff;box-shadow:0 12px 28px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+body:not(.light) #toastBox .toast b{color:#f5f2ff}
+body:not(.light) #toastBox .toast span{color:#d6cff0}
+body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#f5f2ff}
 /* Điện thoại (≤640px): khung chat, bong bóng, ô nhập đặc bằng màu cố định, không mờ, không kính.
    Dashboard phía sau không được lộ qua chat. Màu theo chế độ sáng/tối như máy tính. */
 @media (max-width:640px){
@@ -2045,7 +2050,7 @@ async function checkInbox(){
     if(since===null){LS.set('vpd-inbox',Date.now());return;}
     let mx=since,ch=false;
     (d.items||[]).forEach(x=>{
-      if(pingReady&&!threads.includes(x.agent)){const a0=state.agents.find(q=>q.id===x.agent);toast('📨 '+(a0?a0.name:'Agent')+' có việc mới','Đang xử lý, bấm để xem',x.agent);}
+      if(pingReady&&!threads.includes(x.agent)){const a0=state.agents.find(q=>q.id===x.agent);toast((a0?a0.name:'Agent')+' có việc mới','Đang xử lý · bấm để xem',x.agent);}
       if(!threads.includes(x.agent)){threads.push(x.agent);if(seen[x.agent]===undefined)seen[x.agent]=Math.max(0,(x.n||1)-1);ch=true;}
       inboxN[x.agent]=Math.max(inboxN[x.agent]||0,x.n||0);
       mx=Math.max(mx,x.ms||0);
@@ -2062,21 +2067,30 @@ function toast(title,body,agentId){
     const a=state.agents.find(x=>x.id===agentId);
     const t=document.createElement('div');t.className='toast';
     if(a){const o=ORGS.find(z=>z.id===a.dept);t.style.setProperty('--c',o?o.c:'#a78bfa');}
-    const b=document.createElement('b');b.textContent=title;t.appendChild(b);
-    if(body){const sp=document.createElement('span');sp.textContent=body;t.appendChild(sp);}
-    // Nút X đóng thông báo (có nhãn cho trợ năng); không kích hoạt mở chat
-    const x=document.createElement('button');x.type='button';x.className='toast-x';x.setAttribute('aria-label','Đóng thông báo');x.textContent='×';x.onclick=(ev)=>{ev.stopPropagation();t.remove();};t.appendChild(x);
+    // Avatar: chữ cái đầu của tên agent (nếu không có agent thì lấy từ tiêu đề, bỏ emoji ở đầu)
+    const av=document.createElement('div');av.className='av';av.setAttribute('aria-hidden','true');
+    av.textContent=((a?a.name:String(title||'')).replace(/^[^\p{L}\p{N}]+/u,'').charAt(0)||'•').toUpperCase();t.appendChild(av);
+    const tx=document.createElement('div');tx.className='tx';
+    const b=document.createElement('b');b.textContent=title;tx.appendChild(b);
+    if(body){const sp=document.createElement('span');sp.textContent=body;tx.appendChild(sp);}
+    t.appendChild(tx);
+    // Nút × đóng thông báo (có nhãn cho trợ năng); không kích hoạt mở chat
+    const x=document.createElement('button');x.type='button';x.className='toast-x';x.setAttribute('aria-label','Đóng thông báo');x.textContent='×';x.onclick=(ev)=>{ev.stopPropagation();dongToast(t);};t.appendChild(x);
     // Vuốt lên để đóng thông báo; chạm vào thì mở chat
     let sy=null,moved=false;
     t.addEventListener('pointerdown',e=>{sy=e.clientY;moved=false;});
     t.addEventListener('pointermove',e=>{if(sy!==null&&sy-e.clientY>10)moved=true;});
-    t.addEventListener('pointerup',e=>{if(sy!==null&&sy-e.clientY>40){t.remove();}sy=null;});
+    t.addEventListener('pointerup',e=>{if(sy!==null&&sy-e.clientY>40){dongToast(t);}sy=null;});
     t.addEventListener('pointercancel',()=>{sy=null;});
-    t.onclick=()=>{if(moved)return;if(a)openChat(a);t.remove();};
-    box.appendChild(t);
-    while(box.children.length>3)box.firstChild.remove();
+    t.onclick=()=>{if(moved)return;if(a)openChat(a);dongToast(t);};
+    // Thẻ mới ở trên cùng; đủ 3 thẻ thì bỏ thẻ cũ nhất (dưới cùng)
+    box.insertBefore(t,box.firstChild);
+    while(box.children.length>3)dongToast(box.lastElementChild);
+    // Tự ẩn sau 6 giây nếu không bấm
+    t._hen=setTimeout(()=>{t.classList.add('out');t._hen2=setTimeout(()=>dongToast(t),250);},6000);
   }catch(e){}
 }
+function dongToast(t){clearTimeout(t._hen);clearTimeout(t._hen2);t.remove();}
 // Tiếng "ting" kiểu Messenger khi có tin mới từ agent (dựng bằng Web Audio, không cần file âm thanh)
 let actx=null,pingReady=false;
 const hopSet={};

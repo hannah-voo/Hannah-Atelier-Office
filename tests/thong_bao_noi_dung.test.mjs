@@ -182,28 +182,71 @@ function tySo(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-test('toast: tiêu đề và thân có tương phản >= 4.5:1 trên MỌI điểm của nền gradient (kính sáng)', () => {
-  const nen = layMauCuoi('#toastBox .toast', 'background');
-  const cacMau = nen.match(/#[0-9a-fA-F]{6}/g);
-  assert.ok(cacMau && cacMau.length >= 2, 'nền toast phải là gradient nhiều màu');
-  const chuTieuDe = layMauCuoi('#toastBox .toast b', 'color');
-  const chuThan = layMauCuoi('#toastBox .toast span', 'color');
-  for (const mau of cacMau) {
-    assert.ok(tySo(chuTieuDe, mau) >= 4.5, 'tiêu đề trên ' + mau + ': ' + tySo(chuTieuDe, mau).toFixed(2));
-    assert.ok(tySo(chuThan, mau) >= 4.5, 'thân trên ' + mau + ': ' + tySo(chuThan, mau).toFixed(2));
-  }
-});
+// Kính mờ: trộn màu rgba(...) với nền trang (hex) để kiểm tra tương phản trên nền thật.
+function tronNen(nenCss, nenTrang) {
+  const lop = [...nenCss.matchAll(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g)];
+  assert.ok(lop.length >= 1, 'nền phải có màu rgba');
+  const n = [1, 3, 5].map((i) => parseInt(nenTrang.slice(i, i + 2), 16));
+  return lop.map((m) => {
+    const a = parseFloat(m[4]);
+    const c = [1, 2, 3].map((k) => Math.round(a * Number(m[k]) + (1 - a) * n[k - 1]));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  });
+}
 
-test('toast: nút X có tương phản >= 4.5:1 và có nhãn trợ năng trong mã', () => {
-  const nenX = layMauCuoi('#toastBox .toast .toast-x', 'background');
-  const chuX = layMauCuoi('#toastBox .toast .toast-x', 'color');
-  assert.ok(tySo(chuX, nenX) >= 4.5, 'nút X ' + tySo(chuX, nenX).toFixed(2));
+// Sáng: chữ tối trên kính trắng, nền trang #eef0ff và #ffffff. Tối: chữ sáng trên kính tối, nền trang #0c0828 và #000000.
+const NEN_SANG = ['#eef0ff', '#ffffff'];
+const NEN_TOI = ['#0c0828', '#000000'];
+
+for (const [che, nenTrang] of [['body.light', NEN_SANG], ['body:not(.light)', NEN_TOI]]) {
+  test(`toast (${che}): tiêu đề và phụ đề có tương phản >= 4.5:1 trên mọi nền trang`, () => {
+    const nen = layMauCuoi(`${che} #toastBox .toast`, 'background');
+    assert.ok([...nen.matchAll(/rgba\(/g)].length >= 2, 'nền toast phải là gradient kính nhiều lớp màu');
+    const chuTieuDe = layMauCuoi(`${che} #toastBox .toast b`, 'color');
+    const chuPhu = layMauCuoi(`${che} #toastBox .toast span`, 'color');
+    for (const trang of nenTrang) {
+      for (const mau of tronNen(nen, trang)) {
+        assert.ok(tySo(chuTieuDe, mau) >= 4.5, 'tiêu đề trên ' + mau + ': ' + tySo(chuTieuDe, mau).toFixed(2));
+        assert.ok(tySo(chuPhu, mau) >= 4.5, 'phụ đề trên ' + mau + ': ' + tySo(chuPhu, mau).toFixed(2));
+      }
+    }
+  });
+
+  test(`toast (${che}): nút × có tương phản >= 4.5:1`, () => {
+    const nenX = layMauCuoi(`${che} #toastBox .toast .toast-x`, 'background');
+    const chuX = layMauCuoi(`${che} #toastBox .toast .toast-x`, 'color');
+    for (const trang of nenTrang) {
+      const mauX = nenX.startsWith('rgba') ? tronNen(nenX, trang)[0] : nenX;
+      assert.ok(tySo(chuX, mauX) >= 4.5, 'nút × trên ' + mauX + ': ' + tySo(chuX, mauX).toFixed(2));
+    }
+  });
+}
+
+test('toast: nút × có nhãn trợ năng, vùng bấm 44px (28px + 8px mỗi phía), căn giữa góc phải', () => {
   assert.ok(HTML.includes("setAttribute('aria-label','Đóng thông báo')"));
+  assert.match(HTML, /#toastBox \.toast \.toast-x\{[^}]*top:50%[^}]*right:8px/);
+  assert.match(HTML, /#toastBox \.toast \.toast-x\{[^}]*width:28px;height:28px/);
+  assert.match(HTML, /#toastBox \.toast \.toast-x::after\{content:"";position:absolute;inset:-8px\}/);
 });
 
-test('toast không còn tự ẩn sau 6 giây', () => {
+test('toast: thẻ cao 60px, không che nhau (xếp chồng cách 8px), thẻ mới ở trên, tối đa 3 thẻ', () => {
+  assert.match(HTML, /#toastBox\{[^}]*gap:8px/);
+  assert.match(HTML, /#toastBox \.toast\{[^}]*height:60px/);
   const start = HTML.indexOf('function toast(title,body,agentId)');
   const end = HTML.indexOf('// Tiếng "ting"', start);
-  assert.ok(start > 0 && end > start);
-  assert.ok(!HTML.slice(start, end).includes('setTimeout(()=>t.remove(),6000)'));
+  const ham = HTML.slice(start, end);
+  assert.ok(ham.includes('box.insertBefore(t,box.firstChild)'));
+  assert.ok(ham.includes('while(box.children.length>3)dongToast(box.lastElementChild)'));
+});
+
+test('toast tự ẩn sau khoảng 6 giây nếu không bấm, và dọn bộ hẹn giờ khi đóng', () => {
+  const start = HTML.indexOf('function toast(title,body,agentId)');
+  const end = HTML.indexOf('// Tiếng "ting"', start);
+  const ham = HTML.slice(start, end);
+  assert.ok(ham.includes("t._hen=setTimeout(()=>{t.classList.add('out');t._hen2=setTimeout(()=>dongToast(t),250);},6000)"));
+  assert.match(HTML, /function dongToast\(t\)\{clearTimeout\(t\._hen\);clearTimeout\(t\._hen2\);t\.remove\(\);\}/);
+});
+
+test('toast của agent có việc mới: tiêu đề "<tên> có việc mới", phụ đề "Đang xử lý · bấm để xem"', () => {
+  assert.ok(HTML.includes("toast((a0?a0.name:'Agent')+' có việc mới','Đang xử lý · bấm để xem',x.agent)"));
 });
