@@ -1015,13 +1015,13 @@ html body .pill-f:not(.all).on{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.14),0 8px 18px -8px var(--c,#9d7bff)!important;
 }
 html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translateY(2px) scale(.97)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)!important}
-/* Thông báo góc màn hình (toast): thẻ kính gọn cao 60px; avatar tròn chữ cái đầu của agent (màu --c); tiêu đề và phụ đề mỗi dòng một, cắt bằng ...;
+/* Thông báo góc màn hình (toast): thẻ kính gọn cao 60px; avatar tròn hình robot như avatar cạnh tin nhắn (robot.png, viền màu --c); tiêu đề và phụ đề mỗi dòng một, cắt bằng ...;
    nút × nhỏ căn giữa góc phải, vùng bấm 44px; xếp chồng cách đều 8px, thẻ mới ở trên, tối đa 3 thẻ; tự ẩn sau 6 giây nếu không bấm. */
 :root{--toast-blur:blur(14px) saturate(160%)}
 @media (max-width:640px){:root{--toast-blur:blur(10px) saturate(150%)}}
 #toastBox .toast{position:relative;display:flex;align-items:center;gap:10px;flex:none;box-sizing:border-box;height:60px;margin:0;padding:0 44px 0 8px;border-radius:16px;border:1px solid transparent;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;animation:toastIn .25s ease-out;transition:opacity .25s ease,transform .25s ease;backdrop-filter:var(--toast-blur);-webkit-backdrop-filter:var(--toast-blur)}
 #toastBox .toast.out{opacity:0;transform:translateY(-6px)}
-#toastBox .toast .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c,#a78bfa);color:#1b1838;font:800 17px/1 var(--f);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+#toastBox .toast .av{flex:none;width:44px;height:44px;box-sizing:border-box;border-radius:50%;object-fit:contain;padding:4px;background:#fff;border:2px solid var(--c,#a78bfa);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 #toastBox .toast .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
 #toastBox .toast b{display:block;min-width:0;font:700 14px/1.25 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toastBox .toast span{display:block;min-width:0;font:500 12px/1.25 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2067,9 +2067,8 @@ function toast(title,body,agentId){
     const a=state.agents.find(x=>x.id===agentId);
     const t=document.createElement('div');t.className='toast';
     if(a){const o=ORGS.find(z=>z.id===a.dept);t.style.setProperty('--c',o?o.c:'#a78bfa');}
-    // Avatar: chữ cái đầu của tên agent (nếu không có agent thì lấy từ tiêu đề, bỏ emoji ở đầu)
-    const av=document.createElement('div');av.className='av';av.setAttribute('aria-hidden','true');
-    av.textContent=((a?a.name:String(title||'')).replace(/^[^\p{L}\p{N}]+/u,'').charAt(0)||'•').toUpperCase();t.appendChild(av);
+    // Avatar: hình robot (robot.png) như avatar cạnh tin nhắn trong chat; viền màu theo tổ chức của agent
+    const av=document.createElement('img');av.className='av';av.src='robot.png';av.alt='';av.setAttribute('aria-hidden','true');t.appendChild(av);
     const tx=document.createElement('div');tx.className='tx';
     const b=document.createElement('b');b.textContent=title;tx.appendChild(b);
     if(body){const sp=document.createElement('span');sp.textContent=body;tx.appendChild(sp);}
