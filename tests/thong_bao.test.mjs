@@ -1,4 +1,4 @@
-// Kiểm tra thông báo đẩy: tiêu đề "<agent> - Claude finished", không có requireInteraction, không có nút hành động (thong_bao.js và sw.js).
+// Kiểm tra thông báo đẩy: tiêu đề "<agent> - Claude finished", requireInteraction, không có nút hành động (thong_bao.js và sw.js).
 // Chỉ đọc file trong repo này, không gọi mạng (fetch được giả lập).
 // Chạy từ thư mục gốc repo: node --test tests/*.mjs
 import { test } from 'node:test';
@@ -23,9 +23,9 @@ test('không có tên thì dùng mã agent; không có cả hai thì dùng tên 
   assert.equal(TB.tieuDe(null, null), 'Hannah Atelier');
 });
 
-test('tùy chọn: không có requireInteraction, có icon, không có nút hành động', () => {
+test('tùy chọn: requireInteraction bật, có icon, không có nút hành động', () => {
   const o = TB.tuyChonThongBao();
-  assert.equal(o.requireInteraction, undefined);
+  assert.equal(o.requireInteraction, true);
   assert.equal(o.actions, undefined);
   assert.equal(o.icon, 'icon-192.png');
   assert.equal(o.tag, 'atelier-msg');
@@ -86,7 +86,7 @@ function chayServiceWorker(fetchJsonData) {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-test('sw.js thật: push hiện "<agent> - Claude finished", không có requireInteraction, không có nút hành động', async () => {
+test('sw.js thật: push hiện "<agent> - Claude finished", requireInteraction, không có nút hành động', async () => {
   const sw = chayServiceWorker({
     inbox: { items: [{ agent: 'cmd-01', ms: 5 }] },
     agents: { agents: AGENTS },
@@ -97,7 +97,7 @@ test('sw.js thật: push hiện "<agent> - Claude finished", không có requireI
   await flush();
   assert.equal(sw.shown.length, 1);
   assert.equal(sw.shown[0].title, 'Nova - Claude finished');
-  assert.equal(sw.shown[0].opts.requireInteraction, undefined);
+  assert.equal(sw.shown[0].opts.requireInteraction, true);
   // JSON để so sánh mảng tạo trong sandbox (khác realm) với mảng trong test.
   assert.equal(sw.shown[0].opts.actions, undefined);
 });
@@ -108,7 +108,7 @@ test('sw.js thật: inbox và agents.json lỗi thì vẫn hiện tiêu đề m�
   sw.listeners.push({ waitUntil: (p) => { waited = p; } });
   await waited;
   assert.equal(sw.shown[0].title, 'Hannah Atelier');
-  assert.equal(sw.shown[0].opts.requireInteraction, undefined);
+  assert.equal(sw.shown[0].opts.requireInteraction, true);
 });
 
 test('sw.js thật: bấm thân thông báo thì focus cửa sổ có sẵn', async () => {
@@ -122,37 +122,4 @@ test('sw.js thật: bấm thân thông báo thì focus cửa sổ có sẵn', as
   await waited;
   assert.deepEqual(sw.focused, [1]);
   assert.deepEqual(sw.opened, []);
-});
-
-test('sw.js thật: sau khi hiện, hẹn giờ 12 giây rồi đóng các thông báo cùng tag atelier-msg', async () => {
-  const hen = [];
-  const dong = [];
-  const listeners = {};
-  const self = {
-    addEventListener: (type, fn) => { listeners[type] = fn; },
-    skipWaiting: () => Promise.resolve(),
-    clients: { claim: () => Promise.resolve(), matchAll: () => Promise.resolve([]), openWindow: () => Promise.resolve() },
-    registration: {
-      scope: 'https://example.invalid/',
-      showNotification: () => Promise.resolve(),
-      getNotifications: (filtre) => Promise.resolve([{ tag: filtre.tag, close: () => dong.push(filtre.tag) }]),
-    },
-  };
-  const ctx = {
-    self, AbortController, console,
-    fetch: () => Promise.resolve({ ok: false, json: () => Promise.resolve(null) }),
-    setTimeout: (fn, ms) => { hen.push({ fn, ms }); return 0; }, clearTimeout: () => {},
-    importScripts: () => vm.runInContext(SRC_TB, ctx),
-  };
-  vm.createContext(ctx);
-  vm.runInContext(SRC_SW, ctx);
-  let waited;
-  listeners.push({ data: undefined, waitUntil: (p) => { waited = p; } });
-  await waited;
-  const dongHen = hen.filter((h) => h.ms === 12000);
-  assert.equal(dongHen.length, 1);
-  assert.equal(dong.length, 0, "chưa đóng trước khi hết giờ");
-  await dongHen[0].fn();
-  await flush();
-  assert.deepEqual(dong, ['atelier-msg']);
 });

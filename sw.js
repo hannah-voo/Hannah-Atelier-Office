@@ -7,11 +7,6 @@ const { tieuDe, tuyChonThongBao, chonAgentMoiNhat, timTenAgent, docDuLieuPush } 
 const WORKER_URL = 'https://hannahatheier.hannahvo-contact.workers.dev';
 const AGENTS_URL = 'https://hannah-voo.github.io/Hannah-Atelier-Office/agents.json';
 const TIMEOUT_MS = 3000;
-// Thời gian (ms) thông báo đẩy tự đóng sau khi hiện. Chỉnh ở đây; nằm trong khoảng 10–15 giây.
-// Đây chỉ là đóng theo mã của trang: iOS và một số trình duyệt/hệ điều hành có thể tự quyết thời gian hiển thị.
-const THOI_GIAN_TU_DONG_DONG_MS = 12000;
-// Tag dùng chung của thông báo (khớp với tuyChonThongBao trong thong_bao.js).
-const TAG_THONG_BAO = 'atelier-msg';
 
 // fetch có thời gian chờ ngắn; lỗi hoặc quá hạn thì trả về null.
 function fetchJson(url) {
@@ -26,13 +21,6 @@ function fetchJson(url) {
 // Agent có tin mới nhất trong /inbox, hoặc null.
 function agentMoiNhat() {
   return fetchJson(WORKER_URL + '/inbox?after=0').then((d) => chonAgentMoiNhat(d && d.items));
-}
-
-// Đóng các thông báo Atelier đang hiện (theo tag). showNotification không trả về đối tượng thông báo nên tìm lại theo tag.
-function dongThongBaoAtelier() {
-  return self.registration.getNotifications({ tag: TAG_THONG_BAO })
-    .then((ds) => ds.forEach((n) => n.close()))
-    .catch(() => {});
 }
 
 // Tên hiển thị của agent theo id trong agents.json, hoặc null.
@@ -55,7 +43,6 @@ self.addEventListener('push', (e) => {
       .then((id) => tenAgent(id).then((ten) => ({ id, ten })))
       .catch(() => ({ id: null, ten: null }))
       .then(({ id, ten }) => self.registration.showNotification(tieuDe(id, ten), tuyChonThongBao(du || {})))
-      .then(() => { setTimeout(dongThongBaoAtelier, THOI_GIAN_TU_DONG_DONG_MS); })
   );
 });
 self.addEventListener('notificationclick', (e) => {
