@@ -21,10 +21,24 @@
     return nhan ? nhan + ' - Claude finished' : TITLE_MAC_DINH;
   }
 
+  // Làm sạch nội dung tin để xem trước: bỏ khối trích dẫn [[tra_loi|tên|...]] (kèm nội dung lồng trong đó)
+  // và mọi mã [[...]] còn lại; phần chữ sau khối trích dẫn được giữ nguyên.
+  // Ví dụ: "[[tra_loi|Lyra|[Từ Pulsar [Từ Pulsar - BQ-38...]]\nDuyệt giúp em" -> "Duyệt giúp em".
+  function lamSachNoiDung(s) {
+    const t = String(s == null ? '' : s);
+    return t
+      .replace(/\[\[tra_loi\|[\s\S]*?\]\]/g, ' ')
+      .replace(/\[\[[\s\S]*?\]\]/g, ' ')
+      .replace(/\[\[|\]\]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   // Nội dung thông báo: dòng 1 là việc (chu_de), dòng 2 là đoạn đầu câu trả lời.
   // Web Notification không có trường phụ đề (subtitle), nên dòng việc nằm đầu phần body.
+  // Cả hai dòng đều được làm sạch trước khi cắt.
   function noiDungThongBao(chu_de, tra_loi) {
-    const dong = [tomTat(chu_de, MAX_CHU_DE), tomTat(tra_loi, MAX_TRA_LOI)].filter(Boolean);
+    const dong = [tomTat(lamSachNoiDung(chu_de), MAX_CHU_DE), tomTat(lamSachNoiDung(tra_loi), MAX_TRA_LOI)].filter(Boolean);
     return dong.length ? dong.join('\n') : BODY;
   }
 
@@ -73,7 +87,7 @@
 
   const api = {
     TITLE_MAC_DINH, BODY,
-    tomTat, tieuDe, noiDungThongBao, tuyChonThongBao, noiDungToast,
+    tomTat, lamSachNoiDung, tieuDe, noiDungThongBao, tuyChonThongBao, noiDungToast,
     chonAgentMoiNhat, timTenAgent, docDuLieuPush
   };
   root.ThongBao = api;

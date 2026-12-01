@@ -76,6 +76,42 @@ test('toast không có tên agent thì dùng "Agent"', () => {
   assert.equal(TB.noiDungToast(null, '', 'Xong').title, 'Agent vừa trả lời');
 });
 
+// --- Làm sạch nội dung xem trước (bỏ mã [[...]] và trích dẫn lồng) ---
+
+test('lamSachNoiDung: bỏ khối [[tra_loi|tên|...]] kèm trích dẫn lồng, giữ phần chữ sau nó', () => {
+  assert.equal(
+    TB.lamSachNoiDung('[[tra_loi|Lyra|[Từ Pulsar [Từ Pulsar - BQ-38 xong]]\nDuyệt giúp em nhé'),
+    'Duyệt giúp em nhé'
+  );
+});
+
+test('lamSachNoiDung: bỏ mọi mã [[...]] còn lại và [[ ]] lẻ, nhưng giữ [Từ Nova] thường', () => {
+  assert.equal(TB.lamSachNoiDung('[[abc|x]] Xong [[ lỗi'), 'Xong lỗi');
+  assert.equal(TB.lamSachNoiDung('[Từ Nova] Hannah đã duyệt'), '[Từ Nova] Hannah đã duyệt');
+});
+
+test('lamSachNoiDung: chỉ có khối trích dẫn thì kết quả rỗng; chuỗi không có mã thì giữ nguyên', () => {
+  assert.equal(TB.lamSachNoiDung('[[tra_loi|Lyra|[Từ Pulsar - BQ-38 xong]]'), '');
+  assert.equal(TB.lamSachNoiDung('Bình thường'), 'Bình thường');
+  assert.equal(TB.lamSachNoiDung(null), '');
+});
+
+test('xem trước: noiDungThongBao và toast không còn mã [[ ]] và được cắt bằng … khi dài', () => {
+  const tra = '[[tra_loi|Lyra|[Từ Pulsar [Từ Pulsar - BQ-38...]]\n' + 'c '.repeat(200);
+  const body = TB.noiDungThongBao('[[tra_loi|Lyra|[Từ Pulsar - BQ-38...]]\nViệc thật', tra);
+  assert.ok(!/\[\[|\]\]/.test(body), 'không được còn mã [[ ]]');
+  assert.equal(body.split('\n')[0], 'Việc thật');
+  assert.ok(body.split('\n')[1].endsWith('…'));
+  assert.ok(body.split('\n')[1].length <= 160);
+  const nd = TB.noiDungToast('Lyra', '[[tra_loi|Pulsar|a]]\nDuyệt', '[[tra_loi|Lyra|b]]\nXong');
+  assert.equal(nd.body, 'Duyệt\nXong');
+});
+
+test('toast dùng hình robot (robot.png) làm avatar, không còn chữ cái đầu', () => {
+  assert.match(HTML, /const av=document\.createElement\('img'\);av\.className='av';av\.src='robot\.png'/);
+  assert.ok(!/av\.textContent=\(\(a\?a\.name/.test(HTML), 'không được còn chữ cái đầu của agent trong avatar');
+});
+
 // --- Dữ liệu payload do Worker gửi ---
 
 test('payload hợp lệ cần có agent; thiếu agent hoặc hỏng thì null', () => {
