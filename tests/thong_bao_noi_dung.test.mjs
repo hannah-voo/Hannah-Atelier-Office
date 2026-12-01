@@ -49,9 +49,9 @@ test('đoạn câu trả lời quá dài bị cắt tới 160 ký tự', () => {
   assert.ok(ketQua.endsWith('…'));
 });
 
-test('tùy chọn thông báo: không có requireInteraction, không có nút hành động, body theo việc và câu trả lời', () => {
+test('tùy chọn thông báo: requireInteraction, không có nút hành động, body theo việc và câu trả lời', () => {
   const o = TB.tuyChonThongBao({ chu_de: 'Migration', tra_loi: 'Xong.' });
-  assert.equal(o.requireInteraction, undefined);
+  assert.equal(o.requireInteraction, true);
   assert.equal(o.actions, undefined);
   assert.equal(o.body, 'Migration\nXong.');
   assert.equal(o.tag, 'atelier-msg');
@@ -60,7 +60,7 @@ test('tùy chọn thông báo: không có requireInteraction, không có nút h�
 test('tùy chọn không có dữ liệu vẫn có body mặc định và không có nút hành động', () => {
   const o = TB.tuyChonThongBao();
   assert.equal(o.body, 'Có tin mới từ agent 💬');
-  assert.equal(o.requireInteraction, undefined);
+  assert.equal(o.requireInteraction, true);
 });
 
 // --- Toast trong app ---
@@ -108,7 +108,8 @@ function chayServiceWorker({ data, inbox, agents }) {
   };
   const ctx = {
     self, fetch, AbortController, console,
-    setTimeout: () => 0, clearTimeout: () => {},
+    // Hẹn giờ 12 giây chạy ngay để sự kiện push kết thúc; các hẹn giờ khác (fetch) không chạy.
+    setTimeout: (fn, ms) => { if (ms === 12000) fn(); return 0; }, clearTimeout: () => {},
     importScripts: () => vm.runInContext(SRC_TB, ctx),
   };
   vm.createContext(ctx);
@@ -130,7 +131,7 @@ test('sw.js thật: push có payload thì dùng agent và nội dung trong paylo
   assert.equal(sw.shown.length, 1);
   assert.equal(sw.shown[0].title, 'Nova - Claude finished');
   assert.equal(sw.shown[0].opts.body, 'Migration\n`20261130_093121_phase4_collections` đã chạy trên Neon dev.');
-  assert.equal(sw.shown[0].opts.requireInteraction, undefined);
+  assert.equal(sw.shown[0].opts.requireInteraction, true);
   assert.ok(!sw.fetched.some((u) => u.includes('/inbox')), 'không được gọi /inbox khi đã có payload');
 });
 
