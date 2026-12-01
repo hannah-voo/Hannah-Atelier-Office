@@ -1007,6 +1007,17 @@ html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translat
 #toastBox .toast span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;color:#3a3656;font:500 13px/1.4 var(--f);margin-top:4px}
 #toastBox .toast .toast-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:1px solid rgba(255,255,255,.95);border-radius:16px;background:#ffffff;color:#1b1838;box-shadow:0 2px 8px rgba(120,100,200,.18);font:600 20px/1 var(--f);cursor:pointer;pointer-events:auto}
 #toastBox .toast .toast-x:focus-visible{outline:2px solid #5b3fd9;outline-offset:2px}
+/* Điện thoại (≤640px): khung chat, bong bóng, ô nhập đặc bằng màu cố định, không mờ, không kính.
+   Dashboard phía sau không được lộ qua chat. Màu theo chế độ sáng/tối như máy tính. */
+@media (max-width:640px){
+  html body.light #chat,html body.light #chat.big,html body.light #chat form{background:#fbfaff!important;background-image:none!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body:not(.light) #chat,html body:not(.light) #chat.big,html body:not(.light) #chat form{background:#0c0828!important;background-image:none!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.light #chat .m.b{background:#ffffff!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body:not(.light) #chat .m.b{background:#1a1438!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.light #chat #chatIn,html body.light #chat textarea,html body.light #chat form .attach{background:#ffffff!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body:not(.light) #chat #chatIn,html body:not(.light) #chat textarea,html body:not(.light) #chat form .attach{background:#1a1438!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body #chat #chatInfo,html body #chat #cmdBox,html body #chat #mentionBox,html body #chat #replyBar,html body #chat #pinBar,html body #chat .gmenu,html body #chat .mtb{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>
