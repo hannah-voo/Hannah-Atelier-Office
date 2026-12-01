@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hannah Atelier Office</title>
+<meta name="description" content="Prototype dashboard với dữ liệu mẫu. Không gọi API thật.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Bricolage+Grotesque:wght@500..800&family=Hanken+Grotesk:wght@400..700&family=Orbitron:wght@500;700&display=swap">
+<style>
+/* ---------- Tokens ---------- */
+:root{
+  --bg:#0b0820; --card:#161232; --panel:rgba(22,18,50,.72); --line:rgba(196,181,253,.22);
+  --ink:#f5f3ff; --mut:#bdb6e0; --acc:#a78bfa; --acc2:#f472b6; --acc3:#7dd3fc;
+  --ok:#34d399; --wait:#fbbf24; --idle:#cbd5e1; --plan:#38bdf8;
+  --h1a:#a78bfa; --h1b:#f472b6; --h1c:#c4b5fd; --h1d:#7dd3fc;
+  --glass:rgba(255,255,255,.07); --glass-2:rgba(255,255,255,.12);
+  --shadow:0 18px 50px rgba(0,0,0,.4);
+  --f-d:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;
+  --f:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-t:'Orbitron','Audiowide',var(--f);
+  --r:18px;
+  color-scheme:dark;
+}
+body.light{
+  --bg:#f6f3ff; --card:#ffffff; --panel:rgba(255,255,255,.78); --line:rgba(91,46,224,.2);
+  --ink:#1a1433; --mut:#4d4670; --acc:#5b2ee0; --acc2:#c2338f; --acc3:#1f6fe0;
+  --ok:#065f46; --wait:#92400e; --idle:#475569; --plan:#0369a1;
+  --h1a:#5b2ee0; --h1b:#c2338f; --h1c:#7a3fe0; --h1d:#1f6fe0;
+  --glass:rgba(255,255,255,.55); --glass-2:rgba(255,255,255,.85);
+  --shadow:0 18px 50px rgba(91,46,224,.16);
+  color-scheme:light;
+}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;overflow-x:hidden;transition:background-color .3s}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.eyebrow{margin:0;font-family:var(--f-t);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Starry background ---------- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60% 50% at 12% 8%,rgba(124,58,237,.34),transparent 70%),
+    radial-gradient(50% 45% at 92% 28%,rgba(59,130,246,.22),transparent 70%),
+    radial-gradient(40% 40% at 50% 100%,rgba(236,72,153,.16),transparent 70%),
+    radial-gradient(1px 1px at 20px 30px,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 140px 90px,#e9e5ff,transparent),
+    radial-gradient(1px 1px at 230px 170px,#c4b5fd,transparent),
+    radial-gradient(1px 1px at 70px 200px,#fff,transparent);
+  background-size:100% 100%,100% 100%,100% 100%,300px 280px,330px 300px,260px 240px,310px 290px;
+}
+body.light::before{
+  background:
+    radial-gradient(60% 50% at 10% 6%,rgba(249,168,212,.55),transparent 70%),
+    radial-gradient(55% 45% at 92% 24%,rgba(167,243,208,.55),transparent 70%),
+    radial-gradient(45% 40% at 50% 100%,rgba(199,210,254,.6),transparent 70%),
+    radial-gradient(1.5px 1.5px at 24px 40px,#f9a8d4,transparent),
+    radial-gradient(1.5px 1.5px at 150px 110px,#86efac,transparent),
+    radial-gradient(1px 1px at 240px 180px,#cbd5e1,transparent),
+    radial-gradient(1px 1px at 80px 210px,#c4b5fd,transparent);
+  background-size:100% 100%,100% 100%,100% 100%,300px 280px,330px 300px,260px 240px,310px 290px;
+}
+body.no-stars::before{background:radial-gradient(60% 50% at 12% 8%,rgba(124,58,237,.2),transparent 70%)}
+
+/* ---------- Header ---------- */
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:20px 0 8px}
+.brand h1{
+  margin:4px 0 0;font-family:var(--f-d);font-weight:800;font-size:clamp(28px,5.2vw,48px);line-height:1.05;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--h1a),var(--h1b),var(--h1c),var(--h1d));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(124,58,237,.35));
+}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.gbtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--glass);color:var(--ink);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  font-weight:600;font-size:14px;transition:background-color .2s,transform .2s;
+}
+.gbtn:hover{background:var(--glass-2);transform:translateY(-1px)}
+.gbtn.primary{background:linear-gradient(90deg,#5b2ee0,#c2338f);border-color:transparent;color:#fff}
+
+/* ---------- Settings ---------- */
+.settings{margin:8px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 14px;max-width:100%}
+.settings summary{cursor:pointer;font-weight:600;font-size:14px}
+.settings .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:12px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.settings label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.settings input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px}
+.settings .tokens{grid-column:1/-1;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);white-space:pre-wrap;margin:0}
+
+/* ---------- Dashboard ---------- */
+.dash{padding:12px 0 80px}
+.hero{
+  display:grid;grid-template-columns:1fr;gap:20px;align-items:center;padding:24px;border-radius:24px;
+  border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);overflow:hidden;
+}
+.hero-title{margin:8px 0 6px;font-family:var(--f-d);font-weight:700;font-size:clamp(22px,3.4vw,34px);line-height:1.15}
+.hero-desc{margin:0 0 16px;color:var(--mut);max-width:60ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:8px}
+.planet{justify-self:center;width:min(220px,60vw);height:auto;aspect-ratio:1;object-fit:contain;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(167,139,250,.55))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(min-width:760px){.hero{grid-template-columns:1fr auto;padding:32px}}
+
+.brand-prog{display:grid;gap:12px;margin:4px 0 0;max-width:520px}
+.bp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.bp-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-num{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-track{grid-column:1/-1;height:10px;border-radius:99px;background:var(--glass-2);overflow:hidden}
+.bp-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.org-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.org-pills .pill{justify-content:center;min-height:42px;padding:8px 12px;min-width:0;overflow:hidden}
+.org-pills .pill .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-pills .pill:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:760px){
+  .org-pills{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .org-pills .pill:last-child:nth-child(odd){grid-column:auto}
+}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;min-height:36px;max-width:100%;color:var(--ink)}
+.pill.on{background:var(--ink);color:var(--bg);border-color:transparent}
+body.light .pill.on{background:var(--acc);color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc));flex:none}
+.pill .n{font-weight:500;opacity:.8;font-size:12px}
+
+.stats4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.kpi{padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.kpi .k{margin:0;font-size:13px;color:var(--mut)}
+.kpi .v{margin:4px 0 2px;font-family:var(--f-d);font-weight:800;font-size:clamp(26px,3.6vw,36px);line-height:1.1}
+.kpi .s{margin:0;font-size:13px;color:var(--mut)}
+
+.orgs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:14px}
+.oc{--c:#8b5cf6;position:relative;padding:16px 16px 14px 18px;border-radius:var(--r);border:1px solid var(--line);border-left:6px solid var(--c);
+  background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.oc:hover{transform:translateY(-2px)}
+.oc.on{outline:2px solid var(--c);outline-offset:2px}
+.oc h3{margin:0;font-size:17px;font-family:var(--f-d)}
+.oc .note{margin:2px 0 10px;font-size:13px;color:var(--mut)}
+.oc .cnt{font-family:var(--f-d);font-size:30px;font-weight:800;line-height:1}
+.oc .cnt small{font-family:var(--f);font-size:13px;font-weight:600;color:var(--mut);margin-left:4px}
+.bar{height:8px;border-radius:99px;background:var(--glass-2);overflow:hidden;margin:10px 0 8px;display:flex}
+.seg{height:100%;display:block;background:var(--seg,var(--idle))}
+.seg.ready{background:var(--ok)}.seg.waiting{background:var(--wait)}.seg.idle{background:var(--idle)}.seg.planned{background:var(--plan)}
+.legendline{margin:0;font-size:13px;color:var(--mut)}
+
+.charts{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:14px}
+@media(min-width:860px){.charts{grid-template-columns:1fr 1.4fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.panel h3{margin:0 0 12px;font-family:var(--f-d);font-size:18px}
+.donut-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+.donut{width:160px;height:160px;flex:none}
+.donut text{fill:var(--ink);font-family:var(--f-d)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(110px,170px) 1fr 36px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.hrow small{display:block;color:var(--mut);font-size:12px}
+.htrack{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--glass);min-width:0}
+.htrack .seg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0b0820;min-width:0;overflow:hidden}
+.hn{text-align:right;font-weight:700}
+
+.split{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:960px){.split{grid-template-columns:1.6fr 1fr;align-items:start}}
+.tbl-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tbl-tools input[type=search]{flex:1 1 180px;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tbl-tools .pills{margin:0}
+.tbl-wrap{overflow-x:auto;border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--glass)}
+.tbl tbody tr.on{background:var(--glass-2)}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c,var(--acc));color:#0b0820;font-weight:800;font-size:13px;flex:none}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.ready{background:rgba(52,211,153,.16);color:var(--ok)}
+.st.waiting{background:rgba(251,191,36,.18);color:var(--wait)}
+.st.idle{background:rgba(148,163,184,.2);color:var(--idle)}
+.st.planned{background:rgba(56,189,248,.18);color:var(--plan)}
+body.light .st.ready{background:#d1fae5}body.light .st.waiting{background:#fef3c7}body.light .st.idle{background:#e2e8f0}body.light .st.planned{background:#e0f2fe}
+.empty{color:var(--mut);margin:12px 0 0}
+.detail h3{margin:0 0 8px;font-family:var(--f-d)}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px}
+.detail dt{color:var(--mut)}
+.detail dd{margin:0;font-weight:600}
+.detail .task{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--glass)}
+.detail .muted{color:var(--mut);margin:0}
+.hide-s{display:table-cell}
+@media(max-width:600px){.hide-s{display:none}}
+
+/* ---------- Motion ---------- */
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">Prototype · dữ liệu mẫu</p>
+      <h1>Hannah Atelier Office</h1>
+    </div>
+    <nav class="tools" aria-label="Điều khiển">
+      <button class="gbtn" id="themeBtn" type="button">Sáng</button>
+    </nav>
+  </header>
+
+  <details class="settings" id="settings">
+    <summary>Cài đặt</summary>
+    <div class="opts">
+      <label>Màu nhấn (--acc)<input type="color" id="setAcc" value="#a78bfa"></label>
+      <label>Cỡ chữ gốc (<span id="scaleVal">100</span>%)<input type="range" id="setScale" min="90" max="120" step="5" value="100"></label>
+      <label class="chk"><input type="checkbox" id="setStars" checked> Hiện lớp sao nền</label>
+      <label class="chk"><input type="checkbox" id="setMotion"> Giảm chuyển động</label>
+      <p class="tokens" id="tokenView" aria-label="Token đang dùng"></p>
+    </div>
+  </details>
+
+  <main class="dash">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="eyebrow">Tổng quan hôm nay</p>
+        <h2 class="hero-title" id="heroTitle"><span id="heroCount">0</span> agent đã vào ca, sẵn sàng nhận việc</h2>
+        <p class="hero-desc">Theo dõi trạng thái 18 agent của bốn tổ chức. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.</p>
+        <div class="brand-prog" id="brandProg" aria-label="Tiến độ sẵn sàng theo tổ chức"></div>
+      </div>
+      <img class="planet" src="planet.png" alt="" aria-hidden="true">
+    </section>
+
+    <div class="pills org-pills" id="orgPills" role="group" aria-label="Lọc theo tổ chức"></div>
+    <section class="stats4" id="kpis" aria-label="Chỉ số tổng hợp"></section>
+    <section class="orgs" id="orgCards" aria-label="Tổ chức"></section>
+
+    <section class="charts" aria-label="Biểu đồ">
+      <article class="panel">
+        <h3>Phân bổ trạng thái</h3>
+        <div class="donut-wrap" id="donut"></div>
+      </article>
+      <article class="panel">
+        <h3>Theo phòng ban</h3>
+        <div id="hbars"></div>
+      </article>
+    </section>
+
+    <section class="split">
+      <article class="panel">
+        <div class="tbl-tools">
+          <label class="sr" for="q">Tìm agent</label>
+          <input type="search" id="q" placeholder="Tìm agent, nhiệm vụ…">
+        </div>
+        <div class="pills" id="stPills" role="group" aria-label="Lọc theo trạng thái"></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th scope="col">Tên</th><th scope="col">Tổ chức</th><th scope="col" class="hide-s">Phòng ban</th><th scope="col">Trạng thái</th><th scope="col" class="hide-s">Nhiệm vụ</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="emptyRows" hidden>Không có agent khớp bộ lọc.</p>
+      </article>
+      <aside class="panel detail" id="detail" aria-live="polite"></aside>
+    </section>
+  </main>
+</div>
+
+<!-- Logic thuần: dữ liệu mẫu, lọc, đếm, đồng bộ chọn. Test: test.mjs -->
+<script id="app-logic">
+(function(){
+  'use strict';
+  var ORGS = [
+    {id:'atelier',   name:'Atelier Command',   c:'#a78bfa', note:'Điều phối trung tâm'},
+    {id:'bachquang', name:'Bách Quang',        c:'#3b82f6', note:'Chăm sóc và kinh doanh'},
+    {id:'asia',      name:'Asia New Vision',   c:'#ec4899', note:'Nội dung và dữ liệu'},
+    {id:'ember',     name:'Ember Lens',        c:'#f59e0b', note:'Media và nghiên cứu'}
+  ];
+  var DEPTS = [
+    {id:'ops',      org:'atelier',   name:'Vận hành'},
+    {id:'design',   org:'atelier',   name:'Thiết kế'},
+    {id:'cs',       org:'bachquang', name:'Chăm sóc khách'},
+    {id:'sales',    org:'bachquang', name:'Kinh doanh'},
+    {id:'content',  org:'asia',      name:'Nội dung'},
+    {id:'data',     org:'asia',      name:'Dữ liệu'},
+    {id:'media',    org:'ember',     name:'Media'},
+    {id:'research', org:'ember',     name:'Nghiên cứu'}
+  ];
+  var STATUS = [
+    {id:'ready',   label:'Sẵn sàng', hex:'#34d399'},
+    {id:'waiting', label:'Chờ',      hex:'#fbbf24'},
+    {id:'idle',    label:'Nghỉ',     hex:'#94a3b8'},
+    {id:'planned', label:'Kế hoạch', hex:'#38bdf8'}
+  ];
+  var AGENTS = [
+    {id:'nova',   name:'Nova',   org:'atelier',   dept:'ops',      status:'ready',   role:'Điều phối',  task:'Điều phối lịch làm việc hằng ngày'},
+    {id:'terra',  name:'Terra',  org:'atelier',   dept:'ops',      status:'ready',   role:'Theo dõi',   task:'Theo dõi tiến độ dự án'},
+    {id:'nami',   name:'Nami',   org:'atelier',   dept:'ops',      status:'idle',    role:'Hỗ trợ',     task:'Nghỉ, ca sáng đã xong'},
+    {id:'sol',    name:'Sol',    org:'atelier',   dept:'design',   status:'waiting', role:'Thiết kế',   task:'Chờ duyệt bản phối màu'},
+    {id:'orion',  name:'Orion',  org:'atelier',   dept:'design',   status:'planned', role:'Sáng tạo',   task:'Dựng moodboard mùa mới'},
+    {id:'lyra',   name:'Lyra',   org:'bachquang', dept:'cs',       status:'ready',   role:'Tư vấn',     task:'Trả lời câu hỏi khách hàng'},
+    {id:'vega',   name:'Vega',   org:'bachquang', dept:'cs',       status:'idle',    role:'Tư vấn',     task:'Nghỉ, chờ ca tối'},
+    {id:'luna',   name:'Luna',   org:'bachquang', dept:'sales',    status:'waiting', role:'Báo giá',    task:'Chờ phản hồi báo giá'},
+    {id:'atlas',  name:'Atlas',  org:'bachquang', dept:'sales',    status:'planned', role:'Chiến dịch', task:'Lập kế hoạch chiến dịch quý'},
+    {id:'iris',   name:'Iris',   org:'asia',      dept:'content',  status:'ready',   role:'Biên tập',   task:'Viết mô tả sản phẩm'},
+    {id:'kai',    name:'Kai',    org:'asia',      dept:'content',  status:'waiting', role:'Biên tập',   task:'Chờ dữ liệu hình ảnh'},
+    {id:'mira',   name:'Mira',   org:'asia',      dept:'data',     status:'ready',   role:'Phân tích',  task:'Tổng hợp số liệu tuần'},
+    {id:'rhea',   name:'Rhea',   org:'asia',      dept:'data',     status:'idle',    role:'Phân tích',  task:'Nghỉ, chờ lượt mới'},
+    {id:'aster',  name:'Aster',  org:'asia',      dept:'data',     status:'planned', role:'Dashboard',  task:'Thiết lập dashboard mới'},
+    {id:'echo',   name:'Echo',   org:'ember',     dept:'media',    status:'ready',   role:'Dựng phim',  task:'Chỉnh video giới thiệu'},
+    {id:'pax',    name:'Pax',    org:'ember',     dept:'media',    status:'idle',    role:'Dựng phim',  task:'Nghỉ, chờ brief mới'},
+    {id:'juno',   name:'Juno',   org:'ember',     dept:'research', status:'waiting', role:'Khảo sát',   task:'Chờ tài liệu khảo sát'},
+    {id:'zara',   name:'Zara',   org:'ember',     dept:'research', status:'planned', role:'Khảo sát',   task:'Chuẩn bị bảng hỏi'}
+  ];
+
+  var ORG_BY = {}, DEPT_BY = {}, AGENT_BY = {}, STATUS_BY = {};
+  ORGS.forEach(function(o){ ORG_BY[o.id] = o; });
+  DEPTS.forEach(function(d){ DEPT_BY[d.id] = d; });
+  AGENTS.forEach(function(a){ AGENT_BY[a.id] = a; });
+  STATUS.forEach(function(s){ STATUS_BY[s.id] = s; });
+
+  var DEFAULT_STATE = {org:null, dept:null, agent:null, status:'all', q:''};
+
+  function norm(s){
+    return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  }
+
+  function statusCount(list){
+    var c = {ready:0, waiting:0, idle:0, planned:0, total:list.length};
+    list.forEach(function(a){ if (c.hasOwnProperty(a.status) && a.status !== 'total') c[a.status]++; });
+    return c;
+  }
+
+  function readyRate(list){
+    if (!list.length) return 0;
+    var r = list.filter(function(a){ return a.status === 'ready'; }).length;
+    return Math.round(r / list.length * 100);
+  }
+
+  function filterAgents(list, f){
+    f = f || {};
+    var q = norm(f.q).trim();
+    return list.filter(function(a){
+      if (f.org && a.org !== f.org) return false;
+      if (f.dept && a.dept !== f.dept) return false;
+      if (f.status && f.status !== 'all' && a.status !== f.status) return false;
+      if (q && norm(a.name + ' ' + a.task + ' ' + a.role).indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function deptsOf(orgId){
+    return DEPTS.filter(function(d){ return !orgId || d.org === orgId; });
+  }
+
+  // Hợp nhất trạng thái chọn: chọn agent kéo theo tổ chức và phòng ban của agent.
+  function reduce(state, patch){
+    var s = Object.assign({}, state, patch);
+    if (Object.prototype.hasOwnProperty.call(patch, 'agent')) {
+      var a = AGENT_BY[patch.agent];
+      if (a) { s.org = a.org; s.dept = a.dept; }
+      else { s.agent = null; }
+    }
+    if (s.agent) {
+      var cur = AGENT_BY[s.agent];
+      if (!cur || (s.org && cur.org !== s.org) || (s.dept && cur.dept !== s.dept)) s.agent = null;
+    }
+    if (s.org && !ORG_BY[s.org]) s.org = null;
+    if (Object.prototype.hasOwnProperty.call(patch, 'dept') && patch.dept && DEPT_BY[patch.dept] && !Object.prototype.hasOwnProperty.call(patch, 'org')) {
+      s.org = DEPT_BY[patch.dept].org;
+    }
+    if (s.dept && (!DEPT_BY[s.dept] || (s.org && DEPT_BY[s.dept].org !== s.org))) s.dept = null;
+    return s;
+  }
+
+  window.HAO = {
+    ORGS: ORGS, DEPTS: DEPTS, AGENTS: AGENTS, STATUS: STATUS,
+    ORG_BY: ORG_BY, DEPT_BY: DEPT_BY, AGENT_BY: AGENT_BY, STATUS_BY: STATUS_BY,
+    DEFAULT_STATE: DEFAULT_STATE,
+    norm: norm, statusCount: statusCount, readyRate: readyRate,
+    filterAgents: filterAgents, deptsOf: deptsOf, reduce: reduce
+  };
+})();
+</script>
+
+<!-- Giao diện dashboard: lọc, đồng bộ chọn, tùy chọn hiển thị -->
+<script id="app-ui">
+(function(){
+  'use strict';
+  var H = window.HAO;
+  var state = Object.assign({}, H.DEFAULT_STATE);
+  var body = document.body;
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  };
+  var STATUS_VAR = {ready:'var(--ok)', waiting:'var(--wait)', idle:'var(--idle)', planned:'var(--plan)'};
+
+  function setState(patch){
+    state = H.reduce(state, patch);
+    render();
+  }
+  window.HAO.set = setState;
+  window.HAO.getState = function(){ return state; };
+
+  function scopeAgents(){ return H.filterAgents(H.AGENTS, {org: state.org, dept: state.dept}); }
+
+  function renderPills(){
+    var html = '<button type="button" class="pill' + (!state.org ? ' on' : '') + '" data-org="" aria-pressed="' + (!state.org) + '"><span class="lbl">Tất cả</span> <span class="n">' + H.AGENTS.length + '</span></button>';
+    H.ORGS.forEach(function(o){
+      var n = H.AGENTS.filter(function(a){ return a.org === o.id; }).length;
+      var on = state.org === o.id;
+      html += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-org="' + o.id + '" aria-pressed="' + on + '" style="--c:' + o.c + '" title="' + esc(o.name) + '"><i class="dot" aria-hidden="true"></i><span class="lbl">' + esc(o.name) + '</span> <span class="n">' + n + '</span></button>';
+    });
+    $('orgPills').innerHTML = html;
+  }
+
+  // Thanh tiến độ theo brand: số agent sẵn sàng / tổng, màu của từng tổ chức.
+  function renderBrandProg(){
+    $('brandProg').innerHTML = H.ORGS.map(function(o){
+      var l = H.AGENTS.filter(function(a){ return a.org === o.id; });
+      var c = H.statusCount(l);
+      var pct = c.total ? (c.ready / c.total * 100).toFixed(1) : '0';
+      return '<div class="bp-row" style="--c:' + o.c + '">' +
+        '<span class="bp-name">' + esc(o.name) + '</span>' +
+        '<span class="bp-num">' + c.ready + '/' + c.total + ' sẵn sàng</span>' +
+        '<div class="bp-track" role="img" aria-label="' + esc(o.name) + ': ' + c.ready + ' trên ' + c.total + ' agent sẵn sàng"><span class="bp-fill" style="--w:' + pct + '%"></span></div></div>';
+    }).join('');
+  }
+
+  function renderKpis(){
+    var list = scopeAgents();
+    var orgScope = H.filterAgents(H.AGENTS, {org: state.org});
+    var c = H.statusCount(list);
+    var rate = H.readyRate(list);
+    var orgsInScope = H.ORGS.filter(function(o){ return !state.org || o.id === state.org; });
+    var best = null;
+    orgsInScope.forEach(function(o){
+      var l = orgScope.filter(function(a){ return a.org === o.id; });
+      if (!l.length) return;
+      var r = H.readyRate(l);
+      if (!best || r > best.r) best = {o: o, r: r};
+    });
+    $('kpis').innerHTML =
+      '<article class="kpi"><p class="k">Tổng agent</p><p class="v">' + c.total + '</p><p class="s">' + orgsInScope.length + ' tổ chức · ' + H.deptsOf(state.org).length + ' phòng ban</p></article>' +
+      '<article class="kpi"><p class="k">Sẵn sàng</p><p class="v" style="color:var(--ok)">' + c.ready + '</p><p class="s">' + rate + '% đang hoạt động</p></article>' +
+      '<article class="kpi"><p class="k">Chờ / nghỉ</p><p class="v">' + (c.waiting + c.idle) + '</p><p class="s">Chờ ' + c.waiting + ' · Nghỉ ' + c.idle + '</p></article>' +
+      '<article class="kpi"><p class="k">Tỷ lệ sẵn sàng</p><p class="v">' + (best ? best.r : 0) + '%</p><p class="s">' + (best ? 'Nổi bật: ' + esc(best.o.name) : 'Chưa có dữ liệu') + '</p></article>';
+  }
+
+  function stackHtml(list){
+    var c = H.statusCount(list);
+    if (!c.total) return '<span class="bar" aria-hidden="true"></span>';
+    return '<span class="bar" role="img" aria-label="Phân bổ trạng thái">' + H.STATUS.map(function(s){
+      var w = (c[s.id] / c.total * 100).toFixed(2);
+      return c[s.id] ? '<span class="seg ' + s.id + '" style="width:' + w + '%"></span>' : '';
+    }).join('') + '</span>';
+  }
+
+  function renderOrgs(){
+    $('orgCards').innerHTML = H.ORGS.map(function(o){
+      var l = H.AGENTS.filter(function(a){ return a.org === o.id; });
+      var c = H.statusCount(l);
+      var on = state.org === o.id;
+      return '<div class="oc' + (on ? ' on' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-org="' + o.id + '" style="--c:' + o.c + '">' +
+        '<h3>' + esc(o.name) + '</h3><p class="note">' + esc(o.note) + '</p>' +
+        '<div class="cnt">' + c.total + '<small>agent</small></div>' +
+        stackHtml(l) +
+        '<p class="legendline">Sẵn sàng ' + c.ready + ' · Chờ ' + c.waiting + ' · Nghỉ ' + c.idle + ' · Kế hoạch ' + c.planned + ' · ' + H.readyRate(l) + '% sẵn sàng</p></div>';
+    }).join('');
+  }
+
+  function renderDonut(){
+    var c = H.statusCount(scopeAgents());
+    var r = 54, C = 2 * Math.PI * r, off = 0, segs = '';
+    H.STATUS.forEach(function(s){
+      if (!c[s.id] || !c.total) return;
+      var len = c[s.id] / c.total * C;
+      segs += '<circle r="' + r + '" cx="80" cy="80" fill="none" stroke-width="18" style="stroke:' + STATUS_VAR[s.id] + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 80 80)"><title>' + s.label + ': ' + c[s.id] + '</title></circle>';
+      off += len;
+    });
+    var legend = H.STATUS.map(function(s){
+      return '<li><i class="dot" style="--c:' + STATUS_VAR[s.id] + '" aria-hidden="true"></i>' + s.label + ' <strong>' + c[s.id] + '</strong></li>';
+    }).join('');
+    $('donut').innerHTML =
+      '<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="Biểu đồ tròn: ' + c.total + ' agent">' +
+      '<circle r="' + r + '" cx="80" cy="80" fill="none" stroke="var(--glass-2)" stroke-width="18"></circle>' + segs +
+      '<text x="80" y="78" text-anchor="middle" font-size="26" font-weight="800">' + c.total + '</text>' +
+      '<text x="80" y="98" text-anchor="middle" font-size="12">agent</text></svg>' +
+      '<ul class="legend">' + legend + '</ul>';
+  }
+
+  function renderHbars(){
+    var rows = H.deptsOf(state.org).map(function(d){
+      var l = H.AGENTS.filter(function(a){ return a.dept === d.id; });
+      return {d: d, c: H.statusCount(l)};
+    });
+    var max = Math.max(1, Math.max.apply(null, rows.map(function(r){ return r.c.total; })));
+    $('hbars').innerHTML = rows.map(function(r){
+      var segs = H.STATUS.map(function(s){
+        if (!r.c[s.id]) return '';
+        return '<span class="seg ' + s.id + '" style="flex:' + r.c[s.id] + '" title="' + s.label + ': ' + r.c[s.id] + '">' + r.c[s.id] + '</span>';
+      }).join('');
+      return '<div class="hrow"><div><b>' + esc(r.d.name) + '</b><small>' + esc(H.ORG_BY[r.d.org].name) + '</small></div>' +
+        '<div class="htrack" style="width:' + (r.c.total / max * 100).toFixed(1) + '%">' + segs + '</div>' +
+        '<span class="hn">' + r.c.total + '</span></div>';
+    }).join('');
+  }
+
+  function stHtml(status){
+    return '<span class="st ' + status + '">' + H.STATUS_BY[status].label + '</span>';
+  }
+
+  function renderStPills(){
+    var opts = [{id:'all', label:'Tất cả'}].concat(H.STATUS);
+    $('stPills').innerHTML = opts.map(function(s){
+      var on = state.status === s.id;
+      return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-status="' + s.id + '" aria-pressed="' + on + '">' + esc(s.label) + '</button>';
+    }).join('');
+  }
+
+  function renderRows(){
+    var list = H.filterAgents(H.AGENTS, state);
+    $('rows').innerHTML = list.map(function(a){
+      var o = H.ORG_BY[a.org];
+      var on = state.agent === a.id;
+      return '<tr data-agent="' + a.id + '" tabindex="0" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '">' +
+        '<td><span class="who"><span class="av" style="--c:' + o.c + '">' + esc(a.name.charAt(0)) + '</span>' + esc(a.name) + '</span></td>' +
+        '<td>' + esc(o.name) + '</td>' +
+        '<td class="hide-s">' + esc(H.DEPT_BY[a.dept].name) + '</td>' +
+        '<td>' + stHtml(a.status) + '</td>' +
+        '<td class="hide-s">' + esc(a.task) + '</td></tr>';
+    }).join('');
+    $('emptyRows').hidden = list.length > 0;
+  }
+
+  function renderDetail(){
+    var a = H.AGENT_BY[state.agent];
+    var el = $('detail');
+    if (!a) {
+      el.innerHTML = '<h3>Chi tiết agent</h3><p class="muted">Chọn một agent trong bảng để xem chi tiết.</p>';
+      return;
+    }
+    el.innerHTML = '<h3>' + esc(a.name) + '</h3>' + stHtml(a.status) +
+      '<dl><dt>Tổ chức</dt><dd>' + esc(H.ORG_BY[a.org].name) + '</dd>' +
+      '<dt>Phòng ban</dt><dd>' + esc(H.DEPT_BY[a.dept].name) + '</dd>' +
+      '<dt>Vai trò</dt><dd>' + esc(a.role) + '</dd></dl>' +
+      '<p class="task"><b>Nhiệm vụ:</b> ' + esc(a.task) + '</p>';
+  }
+
+  function render(){
+    $('heroCount').textContent = H.AGENTS.length;
+    renderPills();
+    renderBrandProg();
+    renderKpis();
+    renderOrgs();
+    renderDonut();
+    renderHbars();
+    renderStPills();
+    renderRows();
+    renderDetail();
+  }
+
+  // ----- Giao diện -----
+  function setTheme(light){
+    body.classList.toggle('light', light);
+    $('themeBtn').textContent = light ? 'Tối' : 'Sáng';
+    showTokens();
+  }
+  function showTokens(){
+    var cs = getComputedStyle(document.documentElement);
+    var names = ['--bg','--card','--line','--ink','--mut','--acc'];
+    $('tokenView').textContent = names.map(function(n){ return n + ': ' + cs.getPropertyValue(n).trim(); }).join('\n');
+  }
+
+  // ----- Sự kiện -----
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var org = t.closest('[data-org]');
+    if (org) {
+      var id = org.getAttribute('data-org');
+      setState({org: id && state.org !== id ? id : null, dept: null, agent: null});
+      return;
+    }
+    var st = t.closest('[data-status]');
+    if (st) { setState({status: st.getAttribute('data-status')}); return; }
+    var ag = t.closest('tr[data-agent]');
+    if (ag) {
+      var aid = ag.getAttribute('data-agent');
+      setState({agent: state.agent === aid ? null : aid});
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if (t.matches && t.matches('.oc[role=button], tr[data-agent]')) { e.preventDefault(); t.click(); }
+  });
+  $('q').addEventListener('input', function(e){ setState({q: e.target.value}); });
+  $('themeBtn').addEventListener('click', function(){ setTheme(!body.classList.contains('light')); });
+
+  // Tùy chọn hiển thị
+  $('setAcc').addEventListener('input', function(e){
+    document.documentElement.style.setProperty('--acc', e.target.value);
+    showTokens();
+  });
+  $('setScale').addEventListener('input', function(e){
+    document.documentElement.style.fontSize = e.target.value + '%';
+    $('scaleVal').textContent = e.target.value;
+  });
+  $('setStars').addEventListener('change', function(e){ body.classList.toggle('no-stars', !e.target.checked); });
+  $('setMotion').addEventListener('change', function(e){ body.classList.toggle('reduce-motion', e.target.checked); });
+
+  // ----- Khởi tạo -----
+  var P = new URLSearchParams(window.location.search);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('setMotion').checked = true; body.classList.add('reduce-motion');
+  }
+  setTheme(P.get('theme') === 'light');
+  if (P.get('org') || P.get('status') || P.get('agent')){
+    state = H.reduce(state, {org: P.get('org') || null, status: P.get('status') || 'all'});
+    if (P.get('agent')) state = H.reduce(state, {agent: P.get('agent')});
+  }
+  if (P.get('settings') === '1') $('settings').open = true;
+  render();
+  showTokens();
+  window.HAO.ready = true;
+})();
+</script>
+</body>
+</html>
