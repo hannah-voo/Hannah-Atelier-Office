@@ -1,0 +1,81 @@
+// Nội dung và tùy chọn thông báo đẩy (dùng trong sw.js qua importScripts và trong tests),
+// và nội dung toast trong app. Tiêu đề dạng "<agent> - Claude finished", có dòng việc (chu_de),
+// đoạn đầu câu trả lời (tra_loi), icon, giữ trên màn hình (requireInteraction). Không có nút hành động:
+// thông báo hệ thống đóng bằng nút X của hệ điều hành.
+// Hàm thuần, không gọi mạng.
+(function (root) {
+  const TITLE_MAC_DINH = 'Hannah Atelier';
+  const BODY = 'Có tin mới từ agent 💬';
+  const MAX_CHU_DE = 80;
+  const MAX_TRA_LOI = 160;
+
+  // Rút gọn khoảng trắng, cắt theo số ký tự và thêm "…" nếu bị cắt.
+  function tomTat(s, max) {
+    const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > max ? t.slice(0, max - 1) + '…' : t;
+  }
+
+  // Tiêu đề: "<tên> - Claude finished"; không có tên thì dùng mã agent; không có cả hai thì tên app.
+  function tieuDe(id, ten) {
+    const nhan = ten || id;
+    return nhan ? nhan + ' - Claude finished' : TITLE_MAC_DINH;
+  }
+
+  // Nội dung thông báo: dòng 1 là việc (chu_de), dòng 2 là đoạn đầu câu trả lời.
+  // Web Notification không có trường phụ đề (subtitle), nên dòng việc nằm đầu phần body.
+  function noiDungThongBao(chu_de, tra_loi) {
+    const dong = [tomTat(chu_de, MAX_CHU_DE), tomTat(tra_loi, MAX_TRA_LOI)].filter(Boolean);
+    return dong.length ? dong.join('\n') : BODY;
+  }
+
+  // Tùy chọn showNotification: giữ thông báo trên màn hình tới khi người dùng đóng bằng X của hệ điều hành.
+  function tuyChonThongBao(noi) {
+    const n = noi || {};
+    return {
+      body: noiDungThongBao(n.chu_de, n.tra_loi),
+      icon: 'icon-192.png',
+      badge: 'icon-192.png',
+      tag: 'atelier-msg',
+      renotify: true,
+      requireInteraction: true
+    };
+  }
+
+  // Nội dung toast trong app: tiêu đề "<tên> vừa trả lời", thân gồm việc và đoạn đầu câu trả lời.
+  function noiDungToast(ten, chu_de, tra_loi) {
+    const nhan = ten || 'Agent';
+    return { title: nhan + ' vừa trả lời', body: noiDungThongBao(chu_de, tra_loi) };
+  }
+
+  // Agent của tin có ms lớn nhất trong danh sách /inbox, hoặc null.
+  function chonAgentMoiNhat(items) {
+    const ds = Array.isArray(items) ? items : [];
+    let best = null;
+    ds.forEach((x) => {
+      if (x && x.agent && (!best || (x.ms || 0) > (best.ms || 0))) best = x;
+    });
+    return best ? best.agent : null;
+  }
+
+  // Tên hiển thị của agent theo id trong danh sách agents.json, hoặc null.
+  function timTenAgent(list, id) {
+    if (!id) return null;
+    const ds = Array.isArray(list) ? list : [];
+    const a = ds.find((q) => q && q.id === id);
+    return a && a.name ? a.name : null;
+  }
+
+  // Dữ liệu push do Worker gửi (JSON): {agent, chu_de, tra_loi}. Trả về null nếu không đúng dạng.
+  function docDuLieuPush(data) {
+    if (!data || typeof data !== 'object' || !data.agent) return null;
+    return { agent: String(data.agent), chu_de: data.chu_de || '', tra_loi: data.tra_loi || '' };
+  }
+
+  const api = {
+    TITLE_MAC_DINH, BODY,
+    tomTat, tieuDe, noiDungThongBao, tuyChonThongBao, noiDungToast,
+    chonAgentMoiNhat, timTenAgent, docDuLieuPush
+  };
+  root.ThongBao = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof self !== 'undefined' ? self : globalThis);
