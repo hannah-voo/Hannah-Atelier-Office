@@ -1021,6 +1021,8 @@ html body .pill-f:not(.on):active,html body .pill-f.on:active{transform:translat
   html body #chat,html body #chat *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html body #chat .m,html body #chat .m.u,html body #chat .m.b,html body #chat form,html body #chat #chatIn{opacity:1!important}
   html body #chat .m.u{background-color:#5b3fc0!important}
+  /* Ô nhập trên iPhone: co giãn theo nội dung, tối thiểu 1 dòng, tối đa 5 dòng (5×22.4px + 20px padding + 2px viền), sau đó cuộn trong ô. Bo góc 15px để dòng đầu không bị khuất ở góc. */
+  html body #chat #chatIn{box-sizing:border-box!important;min-height:44px!important;max-height:134px!important;height:auto;overflow-y:auto!important;border-radius:15px!important;padding:10px 16px!important;line-height:1.4!important;font-size:16px!important;resize:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 /* Bảng trong chat trên điện thoại (≤640px): Safari iOS bỏ qua min-width ở ô và co cột về vài ký tự,
    nên cột đặt width cố định 120px; bảng rộng hơn khung thì cuộn ngang trong .tw, trang không tràn.
@@ -2613,7 +2615,7 @@ $('chatIn').addEventListener('keydown',e=>{
 // Trên điện thoại (iPhone/Android), Enter = xuống dòng; gửi bằng nút Gửi. Trên máy tính, Enter = gửi, Shift+Enter = xuống dòng.
 const CHAT_TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!CHAT_TOUCH){e.preventDefault();$('chatForm').requestSubmit();}if(e.key==='Escape'&&replyTo){e.preventDefault();replyTo=null;showReply();}});
-let resizeQ=0;$('chatIn').addEventListener('input',()=>{typingAt=performance.now();document.documentElement.classList.add('typing');clearTimeout(typingT);typingT=setTimeout(()=>document.documentElement.classList.remove('typing'),1200);const t=$('chatIn');if(chatA)drafts[chatA.id]=t.value;if(!resizeQ)resizeQ=requestAnimationFrame(()=>{resizeQ=0;t.style.height='auto';const vien=t.offsetHeight-t.clientHeight;const hh=Math.min(t.scrollHeight+vien,120);t.style.height=hh+'px';t.style.overflowY=(t.scrollHeight+vien)>hh+1?'auto':'hidden';});});
+let resizeQ=0;$('chatIn').addEventListener('input',()=>{typingAt=performance.now();document.documentElement.classList.add('typing');clearTimeout(typingT);typingT=setTimeout(()=>document.documentElement.classList.remove('typing'),1200);const t=$('chatIn');if(chatA)drafts[chatA.id]=t.value;if(!resizeQ)resizeQ=requestAnimationFrame(()=>{resizeQ=0;t.style.height='auto';const vien=t.offsetHeight-t.clientHeight;const mx=parseFloat(getComputedStyle(t).maxHeight)||120;const hh=Math.min(t.scrollHeight+vien,mx);t.style.height=hh+'px';t.style.overflowY=(t.scrollHeight+vien)>hh+1?'auto':'hidden';});});
 $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name}:null;const dungChat=()=>!guiCho||(chatA&&chatA.id===guiCho.id);
   e.preventDefault();
   const mention=findMention($('chatIn').value.trim());
