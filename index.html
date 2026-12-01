@@ -325,6 +325,20 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .kchip{border-radius:20px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
 .kchip b{display:block;font:800 30px var(--f-d)}
 .kchip i{font-style:normal;font-size:13px;opacity:.8}
+.ovh-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center;padding:24px;border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:0 10px 30px rgba(10,20,60,.12);overflow:hidden;margin-bottom:12px}
+@media(min-width:760px){.ovh-hero{grid-template-columns:minmax(0,1fr) auto;padding:32px}}
+.ovh-title{margin:8px 0 6px;font:700 clamp(22px,3.4vw,34px)/1.15 var(--f-d);color:var(--ink)}
+.ovh-desc{margin:0 0 16px;color:var(--mut);max-width:60ch;font-size:14px}
+.ovh-planet{justify-self:center;width:min(220px,60vw);height:auto;aspect-ratio:1;object-fit:contain;animation:ovhBob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(167,139,250,.55))}
+@keyframes ovhBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.ovh-planet{animation:none}}
+.ovh-brands{display:grid;gap:12px;margin:0}
+.ovh-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.ovh-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovh-num{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovh-track{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(127,127,160,.22);overflow:hidden}
+.ovh-fill{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.ovh-fill{transition:none}}
 .dcard{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(10,20,60,.12)}
 .ct{font:800 15px var(--f-d);margin-bottom:10px}
 .ringw{position:relative;margin:4px auto}
@@ -1703,8 +1717,6 @@ function renderCols(){
   const all=state.agents,tasks=state.tasks||[];
   const orgOf=t=>{if(t.dept)return t.dept;const a=all.find(x=>x.id===t.agent);return a?a.dept:null;};
   const scoped=all.filter(a=>!listOrg||a.dept===listOrg);
-  const rdy=scoped.filter(a=>a.status==='ready').length;
-  const offN=scoped.filter(a=>a.status==='idle'||a.status==='off').length;
   const tasksOf=(oid,st)=>tasks.filter(t=>orgOf(t)===oid&&(!st||t.status===st));
   const sTasks=tasks.filter(t=>!listOrg||orgOf(t)===listOrg);
   const done=sTasks.filter(t=>t.status==='done').length,doing=sTasks.filter(t=>t.status==='doing').length,late=sTasks.filter(t=>t.status==='late').length;
@@ -1712,15 +1724,26 @@ function renderCols(){
   const C_OK='#35d6a0',C_LATE='#ff6b7a',C_DO='#ffd25e';
   const org=listOrg?ORGS.find(o=>o.id===listOrg):null;
 
-  const hd=ce('div','dhead');
-  const ht=ce('div');ht.append(ce('div','eyebrow','Tổng quan văn phòng'),ce('div','bigno',String(scoped.length)),ce('div','mut',org?org.name:'Tất cả tổ chức'));
-  hd.append(ht);c.appendChild(hd);
+  const hero=ce('section','ovh-hero');hero.setAttribute('aria-labelledby','ovhTitle');
+  const hi=ce('div');
+  const hT=ce('h2','ovh-title',scoped.length+' agent đã vào ca, sẵn sàng nhận việc');hT.id='ovhTitle';
+  hi.append(ce('p','eyebrow','Tổng quan văn phòng'),hT,ce('p','ovh-desc','Theo dõi trạng thái '+scoped.length+' agent của '+(org?'tổ chức '+org.name:ORGS.length+' tổ chức')+'. Bấm một tổ chức để lọc, hoặc chọn một agent trong bảng để xem chi tiết.'));
+  const hPl=ce('img','ovh-planet');hPl.src='planet.png';hPl.alt='';hPl.setAttribute('aria-hidden','true');
+  hero.append(hi,hPl);c.appendChild(hero);
 
   const g=ce('div','dgrid');
   const L=ce('div','dcol');
-  const k1=ce('div','kchip');k1.append(ce('b',null,String(rdy)),ce('i',null,'Sẵn sàng'));
-  const k2=ce('div','kchip');k2.append(ce('b',null,String(offN)),ce('i',null,'Nghỉ / tắt'));
-  L.append(k1,k2);
+  const bp=ce('div','ovh-brands');bp.setAttribute('aria-label','Tiến độ sẵn sàng theo tổ chức');
+  ORGS.forEach(o=>{
+    const l=all.filter(a=>a.dept===o.id),r=l.filter(a=>a.status==='ready').length;
+    const row=ce('div','ovh-row');row.style.setProperty('--c',o.c);
+    const trk=ce('div','ovh-track');trk.setAttribute('role','img');trk.setAttribute('aria-label',o.name+': '+r+' trên '+l.length+' agent sẵn sàng');
+    const fill=ce('span','ovh-fill');fill.style.setProperty('--w',(l.length?(r/l.length*100).toFixed(1):'0')+'%');trk.appendChild(fill);
+    row.append(ce('span','ovh-name',o.name),ce('span','ovh-num',r+'/'+l.length+' sẵn sàng'),trk);
+    bp.appendChild(row);
+  });
+  const bpc=ce('div','dcard');bpc.append(ce('div','ct','Tiến độ theo brand'),bp);
+  L.appendChild(bpc);
   const tc=ce('div','dcard');tc.appendChild(ce('div','ct','Tiến độ công việc'));
   if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào trong agents.json.'));}
   else{tc.appendChild(ringBox([{v:done,col:C_OK},{v:doing,col:C_DO},{v:late,col:C_LATE}],130,14,donePct+'%'));const lg=ce('div');lg.style.marginTop='10px';lg.append(legendRow('Hoàn thành',done,C_OK),legendRow('Đang xử lý',doing,C_DO),legendRow('Trễ hạn',late,C_LATE));tc.appendChild(lg);}
@@ -1866,7 +1889,7 @@ function renderCols(){
   tp.appendChild(tb);
   const tlist=ce('div','tlist');Array.from(tp.children).forEach(ch=>{if(!ch.classList.contains('tphead'))tlist.appendChild(ch);});tp.appendChild(tlist);
   c.appendChild(tp);
-  c.querySelectorAll('.dhead,.kchip,.dcard,.ocard,.rcard,.bcol,.cal').forEach(el=>el.classList.add('reveal'));revealAll(c);
+  c.querySelectorAll('.dhead,.ovh-hero,.kchip,.dcard,.ocard,.rcard,.bcol,.cal').forEach(el=>el.classList.add('reveal'));revealAll(c);
   tp.scrollTop=keepTop;window.scrollTo({top:keepWin,behavior:'instant'});
 }
 function setMode3d(on){
