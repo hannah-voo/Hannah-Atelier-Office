@@ -1,7 +1,7 @@
 // Chạy: node --test prototype/hannah-atelier-office/test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
@@ -122,16 +122,17 @@ test('contrast: chữ chính và chữ phụ đạt 4,5:1 trên nền và thẻ 
   }
 });
 
-test('an toàn: không gọi CDN ngoài ngoài Google Fonts, có importmap tới file cục bộ', () => {
+test('an toàn: không gọi CDN ngoài ngoài Google Fonts, không gọi API, không có three.js', () => {
   const scripts = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(scripts, [], 'không được có script src ngoài');
   const externals = [...html.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
   for (const u of externals) assert.ok(u.startsWith('https://fonts.'), 'liên kết ngoài lạ: ' + u);
-  assert.match(html, /"three":\s*"\.\/three\.module\.js"/);
+  assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+  assert.doesNotMatch(html, /importmap|three|WebGL/i, 'không còn cảnh 3D');
+  assert.doesNotMatch(html, /chatFab|id="chat"|pinBar|replyBar|imgViewer|passModal/, 'không còn trợ lý Hannah');
 });
 
-test('có fallback khi three.js lỗi và chữ ký tệp chat không gọi API', () => {
-  assert.match(html, /id="fallback"/);
-  assert.match(html, /catch \(err\) \{[\s\S]*?no-3d/);
-  assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+test('dashboard dùng planet.png có sẵn trong repo', () => {
+  assert.match(html, /<img class="planet" src="planet\.png"/);
+  assert.ok(existsSync(new URL('./planet.png', import.meta.url)), 'thiếu planet.png');
 });
