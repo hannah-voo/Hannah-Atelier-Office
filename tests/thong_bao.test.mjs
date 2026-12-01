@@ -1,4 +1,4 @@
-// Kiểm tra thông báo đẩy: tiêu đề "<agent> - Claude finished", nút "Đóng", requireInteraction (thong_bao.js và sw.js).
+// Kiểm tra thông báo đẩy: tiêu đề "<agent> - Claude finished", requireInteraction, không có nút hành động (thong_bao.js và sw.js).
 // Chỉ đọc file trong repo này, không gọi mạng (fetch được giả lập).
 // Chạy từ thư mục gốc repo: node --test tests/*.mjs
 import { test } from 'node:test';
@@ -23,19 +23,14 @@ test('không có tên thì dùng mã agent; không có cả hai thì dùng tên 
   assert.equal(TB.tieuDe(null, null), 'Hannah Atelier');
 });
 
-test('tùy chọn: requireInteraction bật và có đúng một nút "Đóng" (action dong)', () => {
+test('tùy chọn: requireInteraction bật, có icon, không có nút hành động', () => {
   const o = TB.tuyChonThongBao();
   assert.equal(o.requireInteraction, true);
-  assert.deepEqual(o.actions, [{ action: 'dong', title: 'Đóng' }]);
+  assert.equal(o.actions, undefined);
+  assert.equal(o.icon, 'icon-192.png');
   assert.equal(o.tag, 'atelier-msg');
   assert.equal(o.renotify, true);
   assert.equal(o.body, 'Có tin mới từ agent 💬');
-});
-
-test('chỉ nút dong được coi là nút Đóng', () => {
-  assert.equal(TB.laNutDong('dong'), true);
-  assert.equal(TB.laNutDong(''), false);
-  assert.equal(TB.laNutDong(undefined), false);
 });
 
 test('chọn agent có ms lớn nhất trong /inbox; danh sách rỗng hoặc hỏng thì null', () => {
@@ -91,7 +86,7 @@ function chayServiceWorker(fetchJsonData) {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-test('sw.js thật: push hiện "<agent> - Claude finished" kèm nút Đóng và requireInteraction', async () => {
+test('sw.js thật: push hiện "<agent> - Claude finished", requireInteraction, không có nút hành động', async () => {
   const sw = chayServiceWorker({
     inbox: { items: [{ agent: 'cmd-01', ms: 5 }] },
     agents: { agents: AGENTS },
@@ -104,7 +99,7 @@ test('sw.js thật: push hiện "<agent> - Claude finished" kèm nút Đóng và
   assert.equal(sw.shown[0].title, 'Nova - Claude finished');
   assert.equal(sw.shown[0].opts.requireInteraction, true);
   // JSON để so sánh mảng tạo trong sandbox (khác realm) với mảng trong test.
-  assert.deepEqual(JSON.parse(JSON.stringify(sw.shown[0].opts.actions)), [{ action: 'dong', title: 'Đóng' }]);
+  assert.equal(sw.shown[0].opts.actions, undefined);
 });
 
 test('sw.js thật: inbox và agents.json lỗi thì vẫn hiện tiêu đề mặc định', async () => {
@@ -114,21 +109,6 @@ test('sw.js thật: inbox và agents.json lỗi thì vẫn hiện tiêu đề m�
   await waited;
   assert.equal(sw.shown[0].title, 'Hannah Atelier');
   assert.equal(sw.shown[0].opts.requireInteraction, true);
-});
-
-test('sw.js thật: bấm nút Đóng chỉ đóng, không mở hay focus cửa sổ', async () => {
-  const sw = chayServiceWorker({ inbox: undefined, agents: undefined });
-  let closed = false;
-  let waited;
-  sw.listeners.notificationclick({
-    action: 'dong',
-    notification: { close: () => { closed = true; } },
-    waitUntil: (p) => { waited = p; },
-  });
-  assert.equal(closed, true);
-  assert.equal(waited, undefined);
-  assert.deepEqual(sw.opened, []);
-  assert.deepEqual(sw.focused, []);
 });
 
 test('sw.js thật: bấm thân thông báo thì focus cửa sổ có sẵn', async () => {

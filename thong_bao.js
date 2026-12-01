@@ -1,10 +1,19 @@
-// Nội dung và tùy chọn thông báo đẩy (dùng trong sw.js qua importScripts và trong tests).
-// Tiêu đề dạng "<tên agent> - Claude finished", có nút "Đóng" và giữ trên màn hình tới khi bấm.
-// Hàm thuần, không gọi mạng: lấy agent và tên từ dữ liệu truyền vào.
+// Nội dung và tùy chọn thông báo đẩy (dùng trong sw.js qua importScripts và trong tests),
+// và nội dung toast trong app. Tiêu đề dạng "<agent> - Claude finished", có dòng việc (chu_de),
+// đoạn đầu câu trả lời (tra_loi), icon, giữ trên màn hình (requireInteraction). Không có nút hành động:
+// thông báo hệ thống đóng bằng nút X của hệ điều hành.
+// Hàm thuần, không gọi mạng.
 (function (root) {
   const TITLE_MAC_DINH = 'Hannah Atelier';
   const BODY = 'Có tin mới từ agent 💬';
-  const HANH_DONG_DONG = 'dong';
+  const MAX_CHU_DE = 80;
+  const MAX_TRA_LOI = 160;
+
+  // Rút gọn khoảng trắng, cắt theo số ký tự và thêm "…" nếu bị cắt.
+  function tomTat(s, max) {
+    const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > max ? t.slice(0, max - 1) + '…' : t;
+  }
 
   // Tiêu đề: "<tên> - Claude finished"; không có tên thì dùng mã agent; không có cả hai thì tên app.
   function tieuDe(id, ten) {
@@ -12,17 +21,30 @@
     return nhan ? nhan + ' - Claude finished' : TITLE_MAC_DINH;
   }
 
-  // Tùy chọn showNotification: giữ thông báo tới khi bấm, có nút "Đóng".
-  function tuyChonThongBao() {
+  // Nội dung thông báo: dòng 1 là việc (chu_de), dòng 2 là đoạn đầu câu trả lời.
+  // Web Notification không có trường phụ đề (subtitle), nên dòng việc nằm đầu phần body.
+  function noiDungThongBao(chu_de, tra_loi) {
+    const dong = [tomTat(chu_de, MAX_CHU_DE), tomTat(tra_loi, MAX_TRA_LOI)].filter(Boolean);
+    return dong.length ? dong.join('\n') : BODY;
+  }
+
+  // Tùy chọn showNotification: giữ thông báo trên màn hình tới khi người dùng đóng bằng X của hệ điều hành.
+  function tuyChonThongBao(noi) {
+    const n = noi || {};
     return {
-      body: BODY,
+      body: noiDungThongBao(n.chu_de, n.tra_loi),
       icon: 'icon-192.png',
       badge: 'icon-192.png',
       tag: 'atelier-msg',
       renotify: true,
-      requireInteraction: true,
-      actions: [{ action: HANH_DONG_DONG, title: 'Đóng' }]
+      requireInteraction: true
     };
+  }
+
+  // Nội dung toast trong app: tiêu đề "<tên> vừa trả lời", thân gồm việc và đoạn đầu câu trả lời.
+  function noiDungToast(ten, chu_de, tra_loi) {
+    const nhan = ten || 'Agent';
+    return { title: nhan + ' vừa trả lời', body: noiDungThongBao(chu_de, tra_loi) };
   }
 
   // Agent của tin có ms lớn nhất trong danh sách /inbox, hoặc null.
@@ -43,12 +65,17 @@
     return a && a.name ? a.name : null;
   }
 
-  // Nút "Đóng" chỉ đóng thông báo, không mở hay focus cửa sổ.
-  function laNutDong(action) {
-    return action === HANH_DONG_DONG;
+  // Dữ liệu push do Worker gửi (JSON): {agent, chu_de, tra_loi}. Trả về null nếu không đúng dạng.
+  function docDuLieuPush(data) {
+    if (!data || typeof data !== 'object' || !data.agent) return null;
+    return { agent: String(data.agent), chu_de: data.chu_de || '', tra_loi: data.tra_loi || '' };
   }
 
-  const api = { TITLE_MAC_DINH, BODY, HANH_DONG_DONG, tieuDe, tuyChonThongBao, chonAgentMoiNhat, timTenAgent, laNutDong };
+  const api = {
+    TITLE_MAC_DINH, BODY,
+    tomTat, tieuDe, noiDungThongBao, tuyChonThongBao, noiDungToast,
+    chonAgentMoiNhat, timTenAgent, docDuLieuPush
+  };
   root.ThongBao = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);
