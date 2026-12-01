@@ -895,22 +895,19 @@ html{scroll-behavior:smooth}
 body:not(.light) .bg-drift{background:radial-gradient(40% 35% at 18% 22%,rgba(155,77,255,.28),transparent 70%),radial-gradient(38% 34% at 84% 30%,rgba(60,140,255,.22),transparent 70%)}
 html.mo .reveal{opacity:0;transform:translate3d(0,16px,0);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
 html.mo .reveal.in{opacity:1;transform:none}
-.ocard{position:relative}
-/* Chừa chỗ cho ô vuông ở góc phải để tên tổ chức không chồng lên ô */
-.ocard .on2{padding-right:22px}
-/* Thẻ tổ chức: tên brand và dòng trạng thái nhỏ hơn; dòng số agent đã bỏ */
+/* Thẻ tổ chức: tên brand và dòng trạng thái nhỏ hơn */
 html body .ocard .on2{font:800 13px var(--f-d)!important}
 html body .ocard .ot{font-size:11px!important}
-/* Ô vuông bo góc, nền kem đặc, viền sáng nhẹ và phát sáng theo màu tổ chức (mẫu 04 Glow effect / 06 Outer glow) */
-.ocard::after{content:"";position:absolute;right:12px;top:12px;width:16px;height:16px;border-radius:5px;background:linear-gradient(160deg,#fffaf2 0%,#f3e9da 100%);border:1px solid var(--c,#a78bfa);box-shadow:0 0 8px 1px var(--c,#a78bfa),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none;animation:drift 9s ease-in-out infinite}
-.ocard:nth-child(2)::after{animation-delay:-3s}
-.ocard:nth-child(3)::after{animation-delay:-6s}
-.ocard:nth-child(4)::after{animation-delay:-4.5s}
+/* Thẻ tổ chức theo kiểu ô vuông phát sáng (mẫu 04 Glow effect / 06 Outer glow): nền kem đặc, viền và phát sáng theo màu tổ chức.
+   Chữ trên nền kem đậm (≥4,5:1). */
+html body .ocard{background:linear-gradient(160deg,#fffaf2 0%,#f3e9da 100%)!important;border:1px solid var(--c,#a78bfa)!important;border-top:4px solid var(--c,#a78bfa)!important;box-shadow:0 0 10px 1px var(--c,#a78bfa),inset 0 0 0 1px rgba(255,255,255,.7)!important;color:#1b2433!important;--ink:#1b2433;--mut:#4a4468;--ok-ink:#0b6e4f;--late-ink:#b4233f}
+html body .ocard.on{box-shadow:0 0 0 2px var(--c,#a78bfa),0 0 12px 2px var(--c,#a78bfa)!important}
+html body .ocard .ot b.late{color:#b4233f!important}
 @keyframes drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-5px,-9px,0)}}
 .wrap.back{animation:veFade .5s ease}
 html.paused *,html.paused *::before,html.paused *::after{animation-play-state:paused!important}
 html.lowpower .bg-drift{transform:none!important}
-html.lowpower .ocard::after,html.lowpower .dcard.sphere::before{animation:none}
+html.lowpower .dcard.sphere::before{animation:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
