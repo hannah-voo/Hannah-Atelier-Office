@@ -898,6 +898,9 @@ html.mo .reveal.in{opacity:1;transform:none}
 .ocard{position:relative}
 /* Chừa chỗ cho ô vuông ở góc phải để tên tổ chức không chồng lên ô */
 .ocard .on2{padding-right:22px}
+/* Thẻ tổ chức: tên brand và dòng trạng thái nhỏ hơn; dòng số agent đã bỏ */
+html body .ocard .on2{font:800 13px var(--f-d)!important}
+html body .ocard .ot{font-size:11px!important}
 /* Ô vuông bo góc, nền kem đặc, viền sáng nhẹ và phát sáng theo màu tổ chức (mẫu 04 Glow effect / 06 Outer glow) */
 .ocard::after{content:"";position:absolute;right:12px;top:12px;width:16px;height:16px;border-radius:5px;background:linear-gradient(160deg,#fffaf2 0%,#f3e9da 100%);border:1px solid var(--c,#a78bfa);box-shadow:0 0 8px 1px var(--c,#a78bfa),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none;animation:drift 9s ease-in-out infinite}
 .ocard:nth-child(2)::after{animation-delay:-3s}
@@ -1742,7 +1745,7 @@ function renderCols(){
     const ot=tasksOf(o.id);
     const dn=ot.filter(t=>t.status==='done').length,dg=ot.filter(t=>t.status==='doing').length,lt=ot.filter(t=>t.status==='late').length;
     const card=ce('div','ocard'+(listOrg===o.id?' on':''));card.style.setProperty('--c',o.c);
-    card.append(ce('div','on2',o.name),ce('div','om',l.length+' agent · '+rd+' sẵn sàng'));
+    card.append(ce('div','on2',o.name));
     const sp=((state.syncPending||{})[o.id])||0;
     const sh=(state.sheets||{})[o.id];
     const sy=ce('div','ot '+(sp?'late':'ok'));sy.textContent=sp?('Sheet: chưa khớp · '+sp+' việc chờ đồng bộ'):'Sheet: đã khớp';
