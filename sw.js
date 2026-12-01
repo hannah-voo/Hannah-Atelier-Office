@@ -1,10 +1,12 @@
 // Service worker: nhận web push và hiện thông báo kiểu "<agent> - Claude finished".
 // Worker không gửi nội dung trong push, nên SW tự lấy agent mới nhất từ /inbox và tên từ agents.json.
+// Nội dung và tùy chọn thông báo nằm trong thong_bao.js (có test).
+importScripts('thong_bao.js');
+const { tieuDe, tuyChonThongBao, chonAgentMoiNhat, timTenAgent, laNutDong } = self.ThongBao;
+
 const WORKER_URL = 'https://hannahatheier.hannahvo-contact.workers.dev';
 const AGENTS_URL = 'https://hannah-voo.github.io/Hannah-Atelier-Office/agents.json';
 const TIMEOUT_MS = 3000;
-const TITLE_MAC_DINH = 'Hannah Atelier';
-const BODY = 'Có tin mới từ agent 💬';
 
 // fetch có thời gian chờ ngắn; lỗi hoặc quá hạn thì trả về null.
 function fetchJson(url) {
@@ -16,32 +18,15 @@ function fetchJson(url) {
     .finally(() => clearTimeout(timer));
 }
 
-// Agent có tin mới nhất (ms lớn nhất) trong /inbox, hoặc null.
+// Agent có tin mới nhất trong /inbox, hoặc null.
 function agentMoiNhat() {
-  return fetchJson(WORKER_URL + '/inbox?after=0').then((d) => {
-    const items = d && Array.isArray(d.items) ? d.items : [];
-    let best = null;
-    items.forEach((x) => {
-      if (x && x.agent && (!best || (x.ms || 0) > (best.ms || 0))) best = x;
-    });
-    return best ? best.agent : null;
-  });
+  return fetchJson(WORKER_URL + '/inbox?after=0').then((d) => chonAgentMoiNhat(d && d.items));
 }
 
 // Tên hiển thị của agent theo id trong agents.json, hoặc null.
 function tenAgent(id) {
   if (!id) return Promise.resolve(null);
-  return fetchJson(AGENTS_URL).then((d) => {
-    const list = d && Array.isArray(d.agents) ? d.agents : [];
-    const a = list.find((q) => q && q.id === id);
-    return a && a.name ? a.name : null;
-  });
-}
-
-// Tiêu đề: "<tên> - Claude finished"; không có tên thì dùng mã agent; không có cả hai thì tên app.
-function tieuDe(id, ten) {
-  const nhan = ten || id;
-  return nhan ? nhan + ' - Claude finished' : TITLE_MAC_DINH;
+  return fetchJson(AGENTS_URL).then((d) => timTenAgent(d && d.agents, id));
 }
 
 self.addEventListener('install', (e) => self.skipWaiting());
@@ -51,21 +36,12 @@ self.addEventListener('push', (e) => {
     agentMoiNhat()
       .then((id) => tenAgent(id).then((ten) => ({ id, ten })))
       .catch(() => ({ id: null, ten: null }))
-      .then(({ id, ten }) => self.registration.showNotification(tieuDe(id, ten), {
-        body: BODY,
-        icon: 'icon-192.png',
-        badge: 'icon-192.png',
-        tag: 'atelier-msg',
-        renotify: true,
-        requireInteraction: true,
-        actions: [{ action: 'dong', title: 'Đóng' }]
-      }))
+      .then(({ id, ten }) => self.registration.showNotification(tieuDe(id, ten), tuyChonThongBao()))
   );
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  // Nút "Đóng": chỉ đóng thông báo, không mở hay focus cửa sổ.
-  if (e.action === 'dong') return;
+  if (laNutDong(e.action)) return;
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then((cs) => {
     if (cs.length) return cs[0].focus();
     return self.clients.openWindow(self.registration.scope);
