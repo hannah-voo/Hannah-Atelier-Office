@@ -1061,6 +1061,13 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
   #chat .m .tw table{width:auto!important;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse}
   #chat .m .tw th,#chat .m .tw td{width:120px;min-width:120px;max-width:none;white-space:normal;word-break:normal;overflow-wrap:break-word;vertical-align:top;padding:6px 8px}
   #chat .m .tw th{background:var(--chat-surface-2,#261d4d)!important}
+  /* Bong bóng tin của agent là flex item trong hàng có avatar; min-width:auto khiến nó rộng bằng bảng (Safari không co),
+     nên cột thứ ba bị đẩy ra ngoài mép. min-width:0 buộc bong bóng co theo hàng để khung .tw cuộn ngang bên trong. */
+  #chat .row .m{min-width:0}
+  /* Gợi ý cuộn: khi bảng còn phần ẩn bên phải thì có dải mờ ở mép phải (class .more, do markTw gắn).
+     iOS Safari không hiện thanh cuộn khi đứng yên nên cần dải này. */
+  #chat .m .tw.more{background:linear-gradient(to left,rgba(60,40,110,.24),rgba(60,40,110,0) 28px) no-repeat right center/100% 100%}
+  body:not(.light) #chat .m .tw.more{background:linear-gradient(to left,rgba(8,5,25,.6),rgba(8,5,25,0) 28px) no-repeat right center/100% 100%}
 }
 </style>
 </head>
@@ -2169,9 +2176,14 @@ const fmtInline=t=>esc(t).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/https?:\
 const IMG_RE=/^\s*(https?:\/\/\S+?\.(?:png|jpe?g|webp|gif)(?:\?\S*)?|https?:\/\/\S+\/img\/[\w-]+)\s*$/i;
 const fmt=s=>{const L=String(s).split('\n');let out=[],i=0;while(i<L.length){const ln=L[i];const im=ln.match(IMG_RE);if(im){out.push('<img class="cimg" loading="lazy" alt="" src="'+im[1].replace(/"/g,'%22')+'">');i++;continue;}if(/^\s*\|/.test(ln)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){if(!/^\s*\|?\s*:?-{3,}/.test(L[i]))rows.push(L[i]);i++;}const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());out.push('<div class="tw"><table>'+rows.map((r,k)=>'<tr>'+cells(r).map(c=>k===0?'<th>'+fmtInline(c)+'</th>':'<td>'+fmtInline(c)+'</td>').join('')+'</tr>').join('')+'</table></div>');continue;}const h=ln.match(/^\s*#{1,3}\s+(.*)$/);if(h){out.push('<div class="mh">'+fmtInline(h[1])+'</div>');i++;continue;}out.push(fmtInline(ln));i++;}return out.join('<br>').replace(/(<\/div>)<br>/g,'$1');};
 // Vuốt trái một tin của agent trên điện thoại để trả lời tin đó
+// Bảng trong tin (điện thoại): dải mờ ở mép phải khi còn phần bảng bị ẩn; hết cuộn thì bỏ dải
+function markTw(t){t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>2);}
+function bindTw(d){d.querySelectorAll('.tw').forEach(t=>{requestAnimationFrame(()=>markTw(t));t.addEventListener('scroll',()=>markTw(t),{passive:true});});}
+window.addEventListener('resize',()=>document.querySelectorAll('#chat .m .tw').forEach(markTw));
 function attachSwipe(d,text,mine){
   let sx=0,sy=0,on=false;const sg=mine?-1:1; // agent: vuốt phải→trái; tin của Hannah: vuốt trái→phải
-  d.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;on=true;},{passive:true});
+  // Vuốt bên trong bảng là để cuộn ngang bảng, không phải vuốt để trả lời
+  d.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.tw')){on=false;return;}const t=e.touches[0];sx=t.clientX;sy=t.clientY;on=true;},{passive:true});
   d.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];const dx=sg*(sx-t.clientX),dy=Math.abs(t.clientY-sy);if(dy>24){on=false;d.style.transform='';return;}d.style.transform='translateX('+(-sg*Math.min(Math.max(dx,0),80))+'px)';},{passive:true});
   d.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0];const dx=sg*(sx-t.clientX);d.style.transition='transform .15s';d.style.transform='';setTimeout(()=>{d.style.transition='';},160);if(dx>=60){replyTo={name:mine?'Hannah':((chatA&&chatA.name)||''),text:String(text).replace(/^\[\[tra_loi\|[^\]]*\]\]\n?/,'').replace(/^\[đính kèm: [^\]]+\]\s*/,'')};showReply();$('chatIn').focus();}});
 }
@@ -2307,7 +2319,7 @@ $('pinListClose').onclick=e=>{e.stopPropagation();pinListOpen=false;renderGhim()
 $('pinMore').onclick=e=>{e.stopPropagation();const mo=$('pinMenu').hidden;dongGmenu();$('pinMenu').hidden=!mo;};
 $('pinUnpin').onclick=e=>{e.stopPropagation();const c=GHIM.ghimGanNhat(ghimHienTai());dongGmenu();if(c)doiGhim(c.i,'');};
 const NHA_TEN={vertex:'Vertex AI',ai_studio:'AI Studio',deepseek:'DeepSeek',anthropic:'Anthropic',gemini:'Gemini'};
-function bubble(text,mine,idx,isRead,model,backup,nha){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else d.innerHTML=fmt(text);if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(!mine&&model){const ml=document.createElement('div');ml.className='mdl';ml.textContent='🤖 '+(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':'');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
+function bubble(text,mine,idx,isRead,model,backup,nha){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(!mine&&model){const ml=document.createElement('div');ml.className='mdl';ml.textContent='🤖 '+(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':'');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
   attachSwipe(d,text,false);
   if(isRead)addPlanet(d);d.ondblclick=()=>{if(!d.querySelector('.gl')){addPlanet(d);markRead(chatA.id,idx);}};d.title='Nhấp đúp để đánh dấu đã đọc';
     // Tin giao việc: thêm nút Duyệt / Không duyệt. Bấm là gửi lệnh rõ mã việc cho agent.
