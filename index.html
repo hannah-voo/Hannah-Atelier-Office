@@ -639,7 +639,8 @@ body:not(.light) .tbl thead th:last-child{box-shadow:40px 0 0 #1a1238}
   .m.u .mtb,.m.b .mtb{top:100%;bottom:auto;transform:none;margin-top:4px}
   .m.u .mtb{right:4px;left:auto}
   .m.b .mtb{left:4px;right:auto}
-  .m.tb{margin-bottom:40px}
+  /* Tin đang mở toolbar hoặc menu ···: chừa 40px dưới bong bóng cho nút và menu (web cũng vậy, không bị rút còn 30px) */
+  #chat .m.tb,#chat .m:has(.gmenu:not([hidden])){margin-bottom:40px}
   .m.u::before,.m.u .mtb::after,.m.b .mtb::after{display:none}
 }
 /* Lật icon trả lời cho chiều mũi tên như bản trước */
