@@ -2840,11 +2840,13 @@ async function grpApi(path,payload){
   return d;
 }
 function grpListMo(){return !$('grpList').hidden;}
+// Icon thiên hà (SVG inline, dùng currentColor + --c nên theo màu nút ở cả theme sáng/tối)
+const GRP_ICON_GALAXY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="display:block;margin:auto;color:var(--c)"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><path d="M12 12c2.5-3.5 6.5-2.5 7 .5s-2.5 4-4.5 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 12c-2.5 3.5-6.5 2.5-7-.5s2.5-4 4.5-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19.5" cy="5" r=".8" fill="currentColor"/><circle cx="4.5" cy="18.5" r=".7" fill="currentColor"/></svg>';
 // Nút "Nhóm" đầu danh sách hội thoại (trên dải avatar); số trên nút là số nhóm đang làm
 function grpVeNutDau(box){
   const b=document.createElement('button');b.type='button';b.className='tav grpBtn'+(grpListMo()?' on':'');
   b.title='Nhóm trao đổi';b.setAttribute('aria-label','Nhóm trao đổi');b.style.setProperty('--c','#6a4cff');
-  b.textContent='👥';
+  b.innerHTML=GRP_ICON_GALAXY;
   const tn=document.createElement('span');tn.className='tn';const tnb=document.createElement('b');tnb.textContent='Nhóm';tn.appendChild(tnb);b.appendChild(tn);
   const n=(GRP.list||[]).filter(g=>g.trang_thai==='mo').length;
   if(n>0){const i=document.createElement('i');i.className='unr';i.textContent=String(n);b.appendChild(i);}
