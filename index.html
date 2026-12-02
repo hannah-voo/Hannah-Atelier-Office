@@ -612,6 +612,7 @@ body:not(.light) .tbl thead th:last-child{box-shadow:40px 0 0 #1a1238}
 .m:hover .mtb,.m.tb .mtb{display:flex}
 .mtb button{border:0;background:transparent;color:#5b3fc0;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;cursor:pointer;padding:0}
 .mtb button:hover{background:rgba(138,111,214,.14)}
+.mtb button.pinb.on{color:#e0457b;background:rgba(224,69,123,.12)}
 .mtb button.ok{color:#2e9d5b}
 .m.u .mtb{top:50%;right:auto;left:-112px;transform:translateY(-50%)}
 .m.b .mtb{top:-34px;left:0;right:auto;transform:none}
@@ -2212,18 +2213,13 @@ function addMsgTools(d,text,mine,idx){
   rp.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 5 5v5"/></svg>';
   rp.onclick=e=>{e.stopPropagation();replyTo={name:mine?'Hannah':((chatA&&chatA.name)||''),text:raw};showReply();$('chatIn').focus();};
   bar.append(cp,rp);
-  // Menu ··· của tin: Ghim / Bỏ ghim. Chỉ tin đã có trong lịch sử (có vị trí idx) mới ghim được; tin đang chờ gửi thì không có menu.
+  // Nút 📌 trên thanh hành động: Ghim / Bỏ ghim tin này (cùng doiGhim với thanh ghim). Chỉ tin đã có trong lịch sử (có vị trí idx) mới ghim được; tin đang chờ gửi thì không có nút.
+  // Trạng thái đã ghim và nhãn được cập nhật trong ghimDauTin.
   if(idx!=null){
-    const more=document.createElement('button');more.type='button';more.title='Thêm';more.setAttribute('aria-label','Thêm');
-    more.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
-    const menu=document.createElement('div');menu.className='gmenu';menu.hidden=true;
-    const gh=document.createElement('button');gh.type='button';
-    menu.appendChild(gh);
-    more.onclick=e=>{e.stopPropagation();const mo=menu.hidden;dongGmenu();if(!mo)return;const dang=GHIM.laGhim(ghimHienTai(),idx);gh.textContent=dang?'Bỏ ghim':'Ghim';gh.className=dang?'unpin':'';menu.hidden=false;};
-    gh.onclick=e=>{e.stopPropagation();menu.hidden=true;doiGhim(idx,text,mine?'Hannah':((chatA&&chatA.name)||''));};
-    menu.addEventListener('click',e=>e.stopPropagation());
-    bar.appendChild(more);
-    d.appendChild(menu);
+    const pb=document.createElement('button');pb.type='button';pb.className='pinb';pb.title='Ghim';pb.setAttribute('aria-label','Ghim');
+    pb.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>';
+    pb.onclick=e=>{e.stopPropagation();doiGhim(idx,text,mine?'Hannah':((chatA&&chatA.name)||''));};
+    bar.appendChild(pb);
   }
   d.appendChild(bar);
   // Rời chuột khỏi tin: giữ nút thêm 1,5 giây để kịp bấm; rê sang tin khác thì ẩn nút của tin cũ ngay
@@ -2241,7 +2237,8 @@ const luuGhimCho=()=>{try{localStorage.setItem(GHIM_CHO_KEY,JSON.stringify(ghimC
 // Ghim của agent đang mở, đã đối chiếu với lịch sử hiện tại (i là vị trí đúng trong lịch sử)
 function ghimHienTai(){if(!chatA)return [];const h=lastHistArr[chatA.id];if(!h)return [];return GHIM.giaiQuyet(ghimAll[chatA.id]||[],h);}
 // Đánh dấu tin đã ghim trong khung chat (class .ghim để hiện 📌)
-function ghimDauTin(ds){document.querySelectorAll('#chatLog .m[data-idx]').forEach(el=>el.classList.toggle('ghim',GHIM.laGhim(ds,Number(el.dataset.idx))));}
+// Cũng đổi trạng thái nút 📌 trên thanh hành động của tin (đang ghim thì nút sáng, nhãn là "Bỏ ghim")
+function ghimDauTin(ds){document.querySelectorAll('#chatLog .m[data-idx]').forEach(el=>{const dang=GHIM.laGhim(ds,Number(el.dataset.idx));el.classList.toggle('ghim',dang);const pb=el.querySelector('.mtb .pinb');if(pb){const nhan=dang?'Bỏ ghim':'Ghim';pb.classList.toggle('on',dang);pb.title=nhan;pb.setAttribute('aria-label',nhan);}});}
 // Vẽ lại thanh "Tin nhắn ghim" và dấu ghim trên tin
 // Khung "Danh sách ghim" đang mở hay không (đặt lại khi mở chat khác)
 let pinListOpen=false;
