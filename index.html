@@ -139,6 +139,13 @@ body.list-mode.light td{color:#1b2433}
 #imgViewer{position:fixed;inset:0;z-index:9999;background:rgba(10,10,20,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 #imgViewer img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);-webkit-user-select:none;user-select:none}
 #imgViewer[hidden]{display:none}
+/* Xem ảnh đính kèm trước khi gửi: nền mờ hơn và blur nhẹ; nút đóng tròn trắng góc trên phải */
+#imgViewer.nen-mo{background:rgba(10,10,20,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#imgViewer.nen-mo img{width:auto;height:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);object-fit:contain}
+
+#imgViewerClose{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;line-height:0;z-index:1}
+#imgViewerClose svg{display:block;width:12px;height:12px}
+#chat .note .pimg img{cursor:zoom-in}
 .cimgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cimgs .cimg{margin:0;max-width:200px;max-height:260px;object-fit:cover;border-radius:12px;cursor:zoom-in}.fchip{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;max-width:100%;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.85);border:1px solid rgba(150,130,220,.45);color:#2b2f45;font-size:13px;line-height:1.3;overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(120,100,200,.18)}
 #chatLog .tw td{color:#2b2f45}
 body.list-mode.light .pill-f{background:rgba(255,255,255,.7);color:#1b2433;border-color:rgba(255,255,255,.95)}
@@ -2512,7 +2519,7 @@ const showPending=()=>{const n=$('chatNote');n.textContent='';
   const anh=[],khac=[];pendingFiles.forEach((f,i)=>(/^image\//.test(f.type||'')?anh:khac).push({f,i}));
   if(anh.length){const hop=document.createElement('div');hop.className='pimgs';
     anh.forEach(({f,i})=>{const o=document.createElement('div');o.className='pimg';
-      const im=document.createElement('img');im.src='data:'+f.type+';base64,'+f.data;im.alt=f.name||'ảnh';
+      const im=document.createElement('img');im.src='data:'+f.type+';base64,'+f.data;im.alt=f.name||'ảnh';im.onclick=()=>{if(!sending&&window.xemAnhLon)window.xemAnhLon(im.src,im.alt);};
       const x=document.createElement('button');x.type='button';x.className='pimg-x';x.title='Bỏ ảnh này';x.setAttribute('aria-label','Bỏ ảnh '+(f.name||''));
       x.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>';
       x.onclick=()=>{if(sending)return;pendingFiles.splice(i,1);showPending();};
@@ -2741,12 +2748,19 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
 (function(){
   const v=document.createElement('div');v.id='imgViewer';v.hidden=true;
   const vi=document.createElement('img');v.appendChild(vi);document.body.appendChild(v);
+  const dong=document.createElement('button');dong.type='button';dong.id='imgViewerClose';dong.title='Đóng';dong.setAttribute('aria-label','Đóng ảnh');
+  dong.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  v.appendChild(dong);
+  const dongXem=()=>{v.hidden=true;v.classList.remove('nen-mo');vi.src='';};
+  // Ảnh đính kèm chưa gửi (ô 72px trong chatNote): mở to với nền mờ
+  window.xemAnhLon=(src,alt)=>{vi.src=src;vi.alt=alt||'';v.classList.add('nen-mo');v.hidden=false;};
+  dong.addEventListener('click',e=>{e.stopPropagation();dongXem();});
   document.addEventListener('click',e=>{
     const t=e.target;
-    if(t&&t.classList&&t.classList.contains('cimg')&&t.src){vi.src=t.src;vi.alt=t.alt||'';v.hidden=false;return;}
-    if(t===v||t===vi){v.hidden=true;vi.src='';}
+    if(t&&t.classList&&t.classList.contains('cimg')&&t.src){v.classList.remove('nen-mo');vi.src=t.src;vi.alt=t.alt||'';v.hidden=false;return;}
+    if(t===v||t===vi){dongXem();}
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!v.hidden){v.hidden=true;vi.src='';}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!v.hidden){dongXem();}});
 })();
 const VAPID_PUBLIC='BM82I49MsHuWUanWdm-cj-gi1PbiUaVXNgYM-zU1mvnb-572xLLNqpwokdbYfz1VRb2slX8wKQr96sby-AyextU';
 function urlB64ToU8(sv){const pad='='.repeat((4-sv.length%4)%4);const b=(sv+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
