@@ -1123,7 +1123,26 @@ body.light .gm{background:#fff}
 body.light .gmTag{background:rgba(53,214,160,.3)}
 body.light #grpSum{border-bottom-color:rgba(150,130,220,.4)}
 body.light .grpNoteBar{border-top-color:rgba(150,130,220,.4)}
-@media (max-width:640px){#grpList{left:8px;right:8px;bottom:8px;width:auto;max-height:70vh}#grpView{left:8px;right:8px;bottom:8px;width:auto;height:min(600px,80vh)}}
+/* Ô gửi tin vào nhóm (chỉ hiện khi nhóm đang làm) + gợi ý @ agent trong nhóm */
+#grpForm{flex:none;position:relative;padding:8px 10px 0;border-top:1px solid rgba(255,255,255,.15)}
+#grpForm[hidden]{display:none}
+#grpForm .grpIrow{display:flex;gap:8px;align-items:flex-end}
+#grpIn{flex:1;min-width:0;resize:none;max-height:96px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding:8px 10px;font:14px/1.35 var(--f)}
+#grpIn:focus{outline:2px solid #b9a5f0;outline-offset:-1px}
+#grpIn:disabled{opacity:.55}
+#grpGuiBtn{flex:none;border:0;border-radius:12px;padding:9px 14px;background:#6a4cff;color:#fff;font:700 13px var(--f);cursor:pointer}
+#grpGuiBtn:disabled{opacity:.45;cursor:default}
+#grpForm .grpNoteBar{border-top:0;padding:4px 0 6px;min-height:0}
+#grpMention{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:6px;max-height:180px;overflow:auto;background:rgba(8,8,12,.98);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:2}
+#grpMention[hidden]{display:none}
+#grpMention button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+#grpMention button:hover,#grpMention button.on{background:rgba(255,255,255,.14)}
+body.light #grpIn{background:#fff;border-color:rgba(150,130,220,.4);color:#2b2f45}
+body.light #grpForm{border-top-color:rgba(150,130,220,.4)}
+body.light #grpMention{background:#fff;color:#2b2f45;border-color:rgba(150,130,220,.4)}
+body.light #grpMention button:hover,body.light #grpMention button.on{background:rgba(150,130,220,.16)}
+body.light #grpGuiBtn{background:#8a6fd6}
+@media (max-width:640px){#grpList{left:8px;right:8px;bottom:8px;width:auto;max-height:70vh}#grpView{left:8px;right:8px;bottom:8px;width:auto;height:min(600px,80vh)}#grpIn{font-size:16px}}
 </style>
 </head>
 <body>
@@ -1191,7 +1210,7 @@ body.light .grpNoteBar{border-top-color:rgba(150,130,220,.4)}
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
 <div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatWipe" type="button" title="Xoá lịch sử" aria-label="Xoá lịch sử" style="padding:0 6px;margin-left:4px;line-height:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="chatMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" style="font-size:20px;line-height:1;padding:0 6px;margin-left:4px">−</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="pinMenu" class="gmenu" hidden><button id="pinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
 <div id="grpList" hidden role="dialog" aria-label="Nhóm trao đổi"><header><span>Nhóm</span><button id="grpListClose" type="button">Đóng</button></header><div id="grpRows"></div><div class="grpNoteBar" id="grpNote"></div><div class="grpNoteBar" id="grpSheets"></div></div>
-<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><span id="grpTitle"></span><button id="grpClose" type="button">Đóng</button></header><div id="grpSum"></div><div id="grpLog"></div><div class="grpNoteBar" id="grpXemNote"></div></div>
+<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><span id="grpTitle"></span><button id="grpClose" type="button">Đóng</button></header><div id="grpSum"></div><div id="grpLog"></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpMention" hidden></div><div class="grpIrow"><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
 <script src="lenh.js"></script>
 <script src="loai-file.js"></script>
 <script src="ghim.js"></script>
@@ -2820,14 +2839,15 @@ async function batThongBao(){
 
 window.batThongBao=batThongBao;
 
-/* ---------- Nhóm trao đổi: mục "Nhóm" trong danh sách hội thoại (chỉ xem, không gửi tin) ----------
+/* ---------- Nhóm trao đổi: mục "Nhóm" trong danh sách hội thoại + khung lịch sử nhóm (gửi tin vào nhóm khi đang làm) ----------
    Đọc qua máy chủ, cần mật khẩu chat (pass). Endpoint đề xuất, CHƯA có trên worker:
      POST /nhom_danh_sach  {pass}      -> {nhom:[{ma, ma_viec, thanh_vien[], ten_thanh_vien[], tom_tat, tom_tat_ra, trang_thai:'mo'|'da_ra', tao_ms, ra_ms, ket_thuc_viec}]}
      POST /nhom_xem        {pass, ma}  -> {nhom:{...như trên}, lich_su:[{at, by, ten, noi_dung, tom_tat}]}
+     POST /nhom_gui        {pass, ma, noi_dung} -> tin vào nhóm (route do worker hannah-atelier cung cấp)
    Khi máy chủ trả lỗi (ví dụ 404 chưa có endpoint), mục Nhóm hiện thông báo và vẫn có liên kết tới sổ Sheet. */
-const GRP_API={danhSach:'/nhom_danh_sach',xem:'/nhom_xem'};
+const GRP_API={danhSach:'/nhom_danh_sach',xem:'/nhom_xem',gui:'/nhom_gui'};
 const GRP={list:null,loi:'',dangTai:false};
-let grpMo=null,grpTimer=null;
+let grpMo=null,grpTimer=null,grpNhom=null,grpDangGui=false;
 const grpTen=g=>(g.ma||'')+(g.ma_viec?' · việc '+g.ma_viec:'');
 const grpGio=ms=>{if(!ms)return '';const d=new Date(typeof ms==='number'?ms:Date.parse(ms));return isNaN(d)?'':d.toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});};
 const grpLoiMo=(e,path)=>/không có đường dẫn/.test(e.message)?'Máy chủ chưa có endpoint '+path+' nên Office chưa đọc được nhóm. Tab Nhóm trên Sheet vẫn xem được.':'Chưa đọc được nhóm: '+e.message+'.';
@@ -2900,25 +2920,84 @@ function grpMoNhom(ma){
   grpDongXem();
   grpMo=ma;$('grpList').hidden=true;
   const g=(GRP.list||[]).find(x=>x.ma===ma)||{ma};
+  grpNhom=g;
   $('grpTitle').textContent=grpTen(g)||ma;
   $('grpSum').textContent='';$('grpLog').textContent='';$('grpXemNote').textContent='Đang tải lịch sử…';
+  $('grpIn').value='';$('grpGuiNote').textContent='';grpAnMention();grpVeForm();
   $('grpView').hidden=false;renderThreads();
   grpTaiNhom(ma);
   grpTimer=setInterval(()=>{if(!document.hidden&&grpMo===ma)grpTaiNhom(ma);},POLL.chat);
 }
-function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpMo=null;$('grpView').hidden=true;}
+function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpMo=null;grpNhom=null;grpAnMention();$('grpView').hidden=true;}
 async function grpTaiNhom(ma){
-  if(!pass){if(grpMo===ma)$('grpXemNote').textContent='Chưa có mật khẩu chat. Nhập mật khẩu để xem lịch sử nhóm.';return;}
+  if(!pass){if(grpMo===ma)$('grpXemNote').textContent='Chưa có mật khẩu chat. Nhập mật khẩu để xem lịch sử nhóm.';grpVeForm();return;}
   try{
     const d=await grpApi(GRP_API.xem,{ma});
     if(grpMo!==ma)return;
     const ho=d.nhom||{};
+    grpNhom=ho;
     grpVeTom(ho);grpVeLog(Array.isArray(d.lich_su)?d.lich_su:[]);
     const mo=ho.trang_thai==='mo';
     $('grpXemNote').textContent=mo?'Đang trao đổi. Tin mới hiện tự động.':'Đã rã. Chỉ xem lịch sử.';
     if(!mo){clearInterval(grpTimer);grpTimer=null;}
+    grpVeForm();
   }catch(e){if(grpMo===ma)$('grpXemNote').textContent=grpLoiMo(e,GRP_API.xem);}
 }
+// Ô gửi chỉ hiện khi nhóm đang làm; thiếu mật khẩu thì khóa ô
+function grpVeForm(){
+  const mo=!!grpNhom&&grpNhom.trang_thai==='mo';
+  const f=$('grpForm');f.hidden=!mo;
+  const coPass=!!pass;
+  $('grpIn').disabled=!coPass;
+  $('grpGuiBtn').disabled=!coPass||grpDangGui;
+  if(!coPass&&mo)$('grpGuiNote').textContent='Nhập mật khẩu chat để gửi tin vào nhóm.';
+}
+// Gợi ý @ chỉ liệt kê agent đang ở trong nhóm này
+const grpNhanAgent=a=>a.dept?a.name+' - '+orgNameOf(a.dept):a.name;
+function grpAnMention(){const b=$('grpMention');b.hidden=true;b.textContent='';}
+let grpMIdx=0;
+function grpMHighlight(i){const bs=[...$('grpMention').children];if(!bs.length)return;grpMIdx=(i+bs.length)%bs.length;bs.forEach((b,k)=>{b.classList.toggle('on',k===grpMIdx);if(k===grpMIdx)b.scrollIntoView({block:'nearest'});});}
+function grpVeMention(){
+  const v=$('grpIn').value;const m=v.match(/@([^@]*)$/);
+  const box=$('grpMention');
+  if(!m||!grpNhom){grpAnMention();return;}
+  const q=m[1].trim().toLowerCase();
+  const list=grpAgentsOf(grpNhom).filter(a=>grpNhanAgent(a).toLowerCase().includes(q)||a.name.toLowerCase().includes(q)).slice(0,8);
+  if(!list.length){grpAnMention();return;}
+  box.textContent='';
+  list.forEach(a=>{const b=document.createElement('button');b.type='button';b.textContent=grpNhanAgent(a);
+    b.onclick=()=>{const t=$('grpIn');t.value=t.value.replace(/@([^@]*)$/,'@'+grpNhanAgent(a)+' ');grpAnMention();t.focus();};
+    box.appendChild(b);});
+  box.hidden=false;grpMHighlight(0);
+}
+$('grpIn').addEventListener('input',grpVeMention);
+$('grpIn').addEventListener('keydown',e=>{
+  const box=$('grpMention');
+  if(!box.hidden){
+    if(e.key==='ArrowDown'){e.preventDefault();grpMHighlight(grpMIdx+1);return;}
+    if(e.key==='ArrowUp'){e.preventDefault();grpMHighlight(grpMIdx-1);return;}
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){const b=box.children[grpMIdx];if(b){e.preventDefault();b.click();return;}}
+    if(e.key==='Escape'){e.preventDefault();grpAnMention();return;}
+  }
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('grpForm').requestSubmit();}
+});
+// Gửi tin vào nhóm đang mở; gửi xong thì xóa ô và tải lại lịch sử
+$('grpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const t=$('grpIn');const noi=t.value.trim();
+  if(!noi||!grpMo||!pass||grpDangGui||!grpNhom||grpNhom.trang_thai!=='mo')return;
+  const ma=grpMo;
+  grpDangGui=true;grpVeForm();$('grpGuiNote').textContent='Đang gửi…';
+  try{
+    await grpApi(GRP_API.gui,{ma,noi_dung:noi});
+    if(grpMo===ma){t.value='';grpAnMention();$('grpGuiNote').textContent='';}
+  }catch(err){
+    if(grpMo===ma)$('grpGuiNote').textContent=/không có đường dẫn/.test(err.message)?'Máy chủ chưa có endpoint '+GRP_API.gui+' nên chưa gửi được. Tin vẫn còn trong ô.':'Chưa gửi được: '+err.message+'. Tin vẫn còn trong ô.';
+  }finally{
+    grpDangGui=false;grpVeForm();
+    if(grpMo===ma)grpTaiNhom(ma);
+  }
+});
 // Đầu khung: danh sách agent tham gia, rồi việc, trạng thái, thời gian, tóm tắt
 function grpVeTom(ho){
   const s=$('grpSum');s.textContent='';
