@@ -17,14 +17,28 @@ test('mục Nhóm có trong dải hội thoại (renderThreads gọi grpVeNutDau
   assert.match(HTML, /<div id="grpList"[^>]*><header><span>Nhóm<\/span>/);
 });
 
-test('chỉ gọi hai endpoint đọc nhóm, không gọi endpoint ghi', () => {
+test('chỉ gọi ba endpoint nhóm (hai đọc, một gửi tin), không gọi endpoint ghi khác', () => {
   const duong = [...GRP_JS.matchAll(/'(\/nhom[a-z_]*)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(duong)].sort(), ['/nhom_danh_sach', '/nhom_xem']);
+  assert.deepEqual([...new Set(duong)].sort(), ['/nhom_danh_sach', '/nhom_gui', '/nhom_xem']);
   assert.doesNotMatch(GRP_JS, /\/nhom_noi|\/nhom_ghi|method:'PUT'|method:'DELETE'/);
 });
 
+test('ô gửi vào nhóm: POST /nhom_gui gửi {ma, noi_dung} kèm pass, chỉ khi nhóm đang làm', () => {
+  assert.match(HTML, /<form id="grpForm" hidden[^>]*>[\s\S]*<textarea id="grpIn"[\s\S]*<button id="grpGuiBtn" type="submit">Gửi<\/button>/);
+  assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:noi\}\)/);
+  assert.match(GRP_JS, /function grpVeForm\(\)\{[\s\S]*?f\.hidden=!mo;/);
+  assert.match(GRP_JS, /if\(!noi\|\|!grpMo\|\|!pass\|\|grpDangGui\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
+});
+
+test('@ gợi ý agent trong nhóm, lấy từ thành viên nhóm và đưa tên vào bằng textContent', () => {
+  assert.match(GRP_JS, /grpAgentsOf\(grpNhom\)\.filter/);
+  assert.match(GRP_JS, /b\.textContent=grpNhanAgent\(a\)/);
+  assert.match(HTML, /<div id="grpMention" hidden><\/div>|<div id="grpMention" hidden>/);
+});
+
 test('nội dung từ máy chủ (tên, tin, tóm tắt) chỉ đưa vào bằng textContent', () => {
-  assert.doesNotMatch(GRP_JS, /innerHTML/);
+  // Chỉ được innerHTML cho icon SVG cố định (GRP_ICON_GALAXY), không cho dữ liệu từ máy chủ
+  assert.doesNotMatch(GRP_JS.replace('b.innerHTML=GRP_ICON_GALAXY;', ''), /innerHTML/);
   assert.match(GRP_JS, /x\.textContent=m\.noi_dung/);
   assert.match(GRP_JS, /who\.textContent=m\.ten/);
 });
