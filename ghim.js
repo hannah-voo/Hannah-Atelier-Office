@@ -141,6 +141,12 @@
     return n >= 1 ? '+' + n + ' ghim' : '';
   }
 
+  // Tiêu đề thanh ghim: "Tin nhắn ghim", từ 2 ghim trở lên thêm số lượng: "Tin nhắn ghim · 2"
+  function nhanThanhGhim(ds) {
+    const n = Array.isArray(ds) ? ds.length : 0;
+    return n >= 2 ? 'Tin nhắn ghim · ' + n : 'Tin nhắn ghim';
+  }
+
   // Tiêu đề khung danh sách: "Danh sách ghim (K)" với K là tổng số ghim
   function nhanDanhSach(ds) {
     return 'Danh sách ghim (' + (Array.isArray(ds) ? ds.length : 0) + ')';
@@ -151,7 +157,7 @@
     return /^\[đính kèm: /.test(String(text == null ? '' : text)) ? '📎' : '💬';
   }
 
-  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim, sapXepGhim, tachGhim, nhanNutNhieu, nhanDanhSach, bieuTuong };
+  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim, sapXepGhim, tachGhim, nhanNutNhieu, nhanThanhGhim, nhanDanhSach, bieuTuong };
   root.GHIM = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
