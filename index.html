@@ -2239,7 +2239,11 @@ function readSet(id){try{return new Set((JSON.parse(localStorage.getItem(READ_KE
 function markRead(id,i){try{const o=JSON.parse(localStorage.getItem(READ_KEY)||'{}');const arr=new Set(o[id]||[]);arr.add(i);o[id]=[...arr].slice(-300);localStorage.setItem(READ_KEY,JSON.stringify(o));}catch(_){}}
 function addPlanet(d){const gl=document.createElement('span');gl.className='gl on';const pl=document.createElement('img');pl.src='planet.png';pl.alt='';pl.width=14;pl.height=14;gl.appendChild(pl);d.appendChild(gl);}
 let replyTo=null;
-const showReply=()=>{const b=$('replyBar');b.textContent='';b.hidden=!replyTo;if(!replyTo)return;const info=document.createElement('div');info.style.minWidth='0';const bb=document.createElement('b');bb.textContent='Đang trả lời '+(replyTo.name||'');const ss=document.createElement('span');ss.textContent=String(replyTo.text||'').slice(0,140);info.append(bb,ss);const x=document.createElement('button');x.type='button';x.textContent='Huỷ trả lời';x.title='Bỏ trả lời (Esc)';x.onclick=()=>{replyTo=null;showReply();};b.append(info,x);};
+// Điện thoại (≤640px): thanh ghim và thanh trả lời hiện/ẩn làm khung tin co lại. Nếu đang ở cuối thì giữ cuối,
+// để tin mới nhất không bị thanh che. Trên máy tính không đổi.
+const DIEN_THOAI=window.matchMedia('(max-width:640px)');
+function doiThanhGiuCuoi(doi){const log=$('chatLog');const oCuoi=log.scrollHeight-log.scrollTop-log.clientHeight<40;doi();if(oCuoi&&DIEN_THOAI.matches)log.scrollTop=log.scrollHeight;}
+const showReply=()=>doiThanhGiuCuoi(()=>{const b=$('replyBar');b.textContent='';b.hidden=!replyTo;if(!replyTo)return;const info=document.createElement('div');info.style.minWidth='0';const bb=document.createElement('b');bb.textContent='Đang trả lời '+(replyTo.name||'');const ss=document.createElement('span');ss.textContent=String(replyTo.text||'').slice(0,140);info.append(bb,ss);const x=document.createElement('button');x.type='button';x.textContent='Huỷ trả lời';x.title='Bỏ trả lời (Esc)';x.onclick=()=>{replyTo=null;showReply();};b.append(info,x);});
 const encodeReply=(r,t)=>`[[tra_loi|${String(r.name||'').replace(/[|\]\n]/g,' ').slice(0,60)}|${String(r.text||'').replace(/[|\]\n]+/g,' ').slice(0,3000)}]]\n${t}`;
 const addLinked=(d,t)=>{const re=/https?:\/\/[^\s<"]+/g;let i=0,m;t=String(t);while((m=re.exec(t))){const mm=m[0].match(/^(.*?)([.,;:!?)]*)$/);if(m.index>i)d.appendChild(document.createTextNode(t.slice(i,m.index)));const a=document.createElement('a');a.href=mm[1];a.target='_blank';a.rel='noopener';a.textContent=mm[1];a.className='ulk';d.appendChild(a);if(mm[2])d.appendChild(document.createTextNode(mm[2]));i=m.index+m[0].length;}if(i<t.length)d.appendChild(document.createTextNode(t.slice(i)));};
 const renderMine=(d,text)=>{const mm=String(text).match(/^\[\[tra_loi\|([^|]*)\|([\s\S]*?)\]\]\n?([\s\S]*)$/);if(!mm){addLinked(d,text);return;}const q=document.createElement('div');q.className='q';const bq=document.createElement('b');bq.textContent=mm[1]||'';const sq=document.createElement('span');sq.textContent=mm[2];q.append(bq,sq);q.onclick=()=>jumpTo(mm[2]);d.appendChild(q);addLinked(d,mm[3]);};
@@ -2308,12 +2312,14 @@ function renderGhim(){
   $('pinMenu').hidden=true;
   const bar=$('pinBar');
   const nhieu=ds.length>1;
-  if(!cuoi||!chatA){bar.hidden=true;}
-  else{
-    const m=(lastHistArr[chatA.id]||[])[cuoi.i];
-    $('pinText').textContent=GHIM.nhanDe(m?m.content:cuoi.k);
-    bar.hidden=false;
-  }
+  doiThanhGiuCuoi(()=>{
+    if(!cuoi||!chatA){bar.hidden=true;}
+    else{
+      const m=(lastHistArr[chatA.id]||[])[cuoi.i];
+      $('pinText').textContent=GHIM.nhanDe(m?m.content:cuoi.k);
+      bar.hidden=false;
+    }
+  });
   // Tiêu đề có số lượng từ 2 ghim trở lên; mục "Xem danh sách ghim" trong menu ⋯ chỉ có khi từ 2 ghim
   $('pinTitle').textContent=GHIM.nhanThanhGhim(ds);
   $('pinXemDS').hidden=!nhieu;
@@ -2437,7 +2443,7 @@ async function loadHist(){
     if(JSON.stringify(moi)!==JSON.stringify(cu)){ghimAll[chatA.id]=moi;luuGhimAll();}
     if(cho)ghimDongBo(chatA.id);
   }
-  const sig=JSON.stringify(d.history);
+  const sig=JSON.stringify([d.history,d.nut||null]);
   // Dọn tin chờ đã có trong lịch sử ngay cả khi lịch sử không đổi, để thẻ chờ kẹt lại tự mất
   const pendTruoc=(pendOut[chatA.id]||[]).length;pendPrune(chatA.id,d.history);const pendDoi=(pendOut[chatA.id]||[]).length!==pendTruoc;
   if(lastSig[chatA.id]===sig&&!pendDoi)return;
@@ -2455,6 +2461,9 @@ async function loadHist(){
   const rs=readSet(chatA.id);
   d.history.forEach((m,i)=>bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha));
   pendPrune(chatA.id,d.history);pendRender(chatA.id);
+  // Nút còn hiệu lực trong /history (trên từng tin, hoặc nut ở đầu trả về thì gắn vào tin cuối): hiện lại thẻ
+  d.history.forEach((m,i)=>{if(m&&m.nut)nutThem(chatA.id,m.nut,i);});
+  if(d.nut)nutThem(chatA.id,d.nut,d.history.length?d.history.length-1:null);
   nutVe(chatA.id);
   renderGhim();
   // Mở lại chat: về vị trí đã xem trước đó (nếu đang không ở cuối); còn lại thì xuống tin mới nhất
@@ -2657,13 +2666,25 @@ async function pumpQueue(){
   if(sendQueue.length)pumpQueue();
   else if(onIt)$('chatNote').textContent='🔥 Xong';
 }
-// Nút Yes/No (answer.nut của /chat, ví dụ đề nghị lập nhóm): hiện câu hỏi và hai nút. Bấm thì gửi body.nut { ma, chon } tới đúng agent, rồi hiện kết quả. Giữ trong bộ nhớ theo agent để tải lại lịch sử vẫn còn thẻ.
+// Nút Yes/No (answer.nut của /chat, hoặc nut trong /history khi còn hiệu lực): hiện câu hỏi và hai nút. Bấm thì gửi body.nut { ma, chon } tới đúng agent, rồi hiện kết quả.
+// Thẻ chỉ mất sau khi bấm. Tải lại trang thì /history trả lại nut còn hiệu lực; kết quả đã bấm nhớ trên máy (localStorage) để không hiện lại nút.
 const nutTheo={};
-function nutThem(agentId,nut){
+const NUT_KEY='office.nutDaBam';
+function nutDaBam(){try{return JSON.parse(localStorage.getItem(NUT_KEY)||'{}')||{};}catch(_){return {};}}
+function nutLuuBam(ma,kq){try{const o=nutDaBam();o[ma]=kq;const ks=Object.keys(o);if(ks.length>200)ks.slice(0,ks.length-200).forEach(k=>delete o[k]);localStorage.setItem(NUT_KEY,JSON.stringify(o));}catch(_){}}
+// Thêm hoặc cập nhật thẻ theo mã nút (không nhân đôi). idx là vị trí tin trong lịch sử, để đặt thẻ ngay sau tin đó
+function nutThem(agentId,nut,idx){
   if(!agentId||!nut||!nut.ma||!Array.isArray(nut.nut))return;
   const ds=(nutTheo[agentId]=nutTheo[agentId]||[]);
-  if(ds.some(x=>x.ma===String(nut.ma)))return;
-  ds.push({agent:agentId,ma:String(nut.ma),cau_hoi:String(nut.cau_hoi||''),mo_ta:String(nut.mo_ta||''),lua:nut.nut.map(b=>({nhan:String(b.nhan||b.chon||''),chon:String(b.chon||'')})),dang:false,ket_qua:''});
+  const ma=String(nut.ma);
+  let n=ds.find(x=>x.ma===ma);
+  if(!n){
+    n={agent:agentId,ma,cau_hoi:String(nut.cau_hoi||''),mo_ta:String(nut.mo_ta||''),lua:nut.nut.map(b=>({nhan:String(b.nhan||b.chon||''),chon:String(b.chon||'')})),dang:false,ket_qua:'',idx:null};
+    ds.push(n);
+  }
+  if(idx!=null)n.idx=idx;
+  const kq=nutDaBam()[ma];
+  if(kq&&!n.ket_qua)n.ket_qua=String(kq);
 }
 function nutVeThe(n,w){
   const d=w.querySelector('.m');
@@ -2689,9 +2710,10 @@ async function nutBam(n,chon){
     if(dangXem())$('chatNote').textContent='😱 Lỗi khi bấm nút';
   }
   n.dang=false;
+  if(n.ket_qua)nutLuuBam(n.ma,n.ket_qua);
   if(dangXem())nutVe(n.agent);
 }
-// Vẽ lại các thẻ nút của agent đang mở (bỏ thẻ cũ trước để không trùng)
+// Vẽ lại các thẻ nút của agent đang mở (bỏ thẻ cũ trước để không trùng). Thẻ có idx thì đặt ngay sau tin đó, không có thì xuống cuối
 function nutVe(agentId){
   const log=$('chatLog');
   log.querySelectorAll('.nutHoi').forEach(x=>x.remove());
@@ -2701,7 +2723,9 @@ function nutVe(agentId){
     const d=document.createElement('div');d.className='m b';
     const tieu=document.createElement('b');tieu.textContent=n.cau_hoi||'Hannah quyết định nhé?';d.appendChild(tieu);
     if(n.mo_ta){const mt=document.createElement('div');mt.style.fontSize='13px';mt.textContent=n.mo_ta;d.appendChild(mt);}
-    w.append(im,d);log.appendChild(w);
+    w.append(im,d);
+    const goc=n.idx!=null?log.querySelector('.m[data-idx="'+n.idx+'"]'):null;
+    if(goc)(goc.closest('.row')||goc).after(w);else log.appendChild(w);
     nutVeThe(n,w);
   });
 }

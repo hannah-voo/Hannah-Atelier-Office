@@ -26,9 +26,24 @@ test('/chat trả answer.nut thì được ghi nhận ở cả đường gửi t
   assert.match(HTML, /nutThem\(it\.agent,d&&d\.nut\);/);
 });
 
-test('lịch sử tải lại thì vẽ lại thẻ nút của agent đang mở', () => {
-  assert.match(HTML, /pendRender\(chatA\.id\);\s*nutVe\(chatA\.id\);/);
+test('lịch sử tải lại thì đọc nut còn hiệu lực trong /history rồi vẽ lại thẻ', () => {
+  assert.match(HTML, /d\.history\.forEach\(\(m,i\)=>\{if\(m&&m\.nut\)nutThem\(chatA\.id,m\.nut,i\);\}\);/);
+  assert.match(HTML, /pendRender\(chatA\.id\);[\s\S]*?nutVe\(chatA\.id\);/);
   assert.match(HTML, /if\(dungChat\(\)\)nutVe\(guiCho\?guiCho\.id:chatA\.id\);/);
+  // Chữ ký lịch sử phải gồm nut, để nút mới xuất hiện không bị bỏ qua khi lịch sử không đổi
+  assert.match(HTML, /const sig=JSON\.stringify\(\[d\.history,d\.nut\|\|null\]\);/);
+});
+
+test('thẻ chỉ mất sau khi bấm: kết quả bấm được nhớ trên máy, tải lại không hiện lại nút', () => {
+  assert.match(NUT_JS, /localStorage\.setItem\(NUT_KEY,/);
+  assert.match(NUT_JS, /if\(n\.ket_qua\)nutLuuBam\(n\.ma,n\.ket_qua\);/);
+  assert.match(NUT_JS, /if\(kq&&!n\.ket_qua\)n\.ket_qua=String\(kq\);/);
+  assert.match(NUT_JS, /if\(!n\)\{[\s\S]*?ds\.push\(n\);/);
+});
+
+test('thẻ có vị trí tin thì đặt ngay sau tin đó, không có thì xuống cuối', () => {
+  assert.match(NUT_JS, /querySelector\('\.m\[data-idx="'\+n\.idx\+'"\]'\)/);
+  assert.match(NUT_JS, /\(goc\.closest\('\.row'\)\|\|goc\)\.after\(w\)/);
 });
 
 test('nút dùng lớp có sẵn của Duyệt, và câu hỏi, mô tả, kết quả đều đưa vào bằng textContent', () => {
