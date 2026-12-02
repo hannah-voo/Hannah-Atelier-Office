@@ -442,6 +442,7 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .tbtn.no{background:#eef0f6;color:#444}
 .tbtn.on{opacity:.6}
 .tbtn:disabled{cursor:default}
+.nutKq{margin-top:8px;font-size:13px;line-height:1.45}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes tavHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
 .tav.hop{animation:tavHop .9s ease-out 1}
@@ -2454,6 +2455,7 @@ async function loadHist(){
   const rs=readSet(chatA.id);
   d.history.forEach((m,i)=>bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha));
   pendPrune(chatA.id,d.history);pendRender(chatA.id);
+  nutVe(chatA.id);
   renderGhim();
   // Mở lại chat: về vị trí đã xem trước đó (nếu đang không ở cuối); còn lại thì xuống tin mới nhất
   if(first){const vt=chatPos[chatA.id];log.scrollTop=(vt&&!vt.bottom)?vt.top:1e9;}
@@ -2643,16 +2645,65 @@ async function pumpQueue(){
   const onIt=!!(chatA&&chatA.id===it.agent);
   if(onIt)$('chatNote').textContent='👾 Đang gửi tin xếp hàng ('+sendQueue.length+' tin còn lại)';
   try{
-    await Promise.race([api('/chat',{agent:it.agent,message:it.txt,files:it.files}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu')),60000))]);
+    const d=await Promise.race([api('/chat',{agent:it.agent,message:it.txt,files:it.files}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu')),60000))]);
+    nutThem(it.agent,d&&d.nut);
   }catch(err){
     pendDrop(it.agent,it.txt||('📎 '+(it.files||[]).map(f=>f.name).join(', ')));
     if(onIt)$('chatNote').textContent='😱 Tin xếp hàng lỗi: '+err.message+'. Tin chưa vào lịch sử thì Hannah gửi lại nhé.';
   }
   queueBusy=false;
-  if(onIt){await loadHist().catch(()=>{});}
+  if(onIt){await loadHist().catch(()=>{});nutVe(it.agent);}
   else{pollThreads().catch(()=>{});}
   if(sendQueue.length)pumpQueue();
   else if(onIt)$('chatNote').textContent='🔥 Xong';
+}
+// Nút Yes/No (answer.nut của /chat, ví dụ đề nghị lập nhóm): hiện câu hỏi và hai nút. Bấm thì gửi body.nut { ma, chon } tới đúng agent, rồi hiện kết quả. Giữ trong bộ nhớ theo agent để tải lại lịch sử vẫn còn thẻ.
+const nutTheo={};
+function nutThem(agentId,nut){
+  if(!agentId||!nut||!nut.ma||!Array.isArray(nut.nut))return;
+  const ds=(nutTheo[agentId]=nutTheo[agentId]||[]);
+  if(ds.some(x=>x.ma===String(nut.ma)))return;
+  ds.push({agent:agentId,ma:String(nut.ma),cau_hoi:String(nut.cau_hoi||''),mo_ta:String(nut.mo_ta||''),lua:nut.nut.map(b=>({nhan:String(b.nhan||b.chon||''),chon:String(b.chon||'')})),dang:false,ket_qua:''});
+}
+function nutVeThe(n,w){
+  const d=w.querySelector('.m');
+  let bar=d.querySelector('.tduyet');
+  if(!bar){bar=document.createElement('div');bar.className='tduyet';d.appendChild(bar);}
+  bar.textContent='';
+  if(n.ket_qua){const kq=document.createElement('div');kq.className='nutKq';kq.textContent=n.ket_qua;d.insertBefore(kq,bar);bar.remove();return;}
+  n.lua.forEach(l=>{const b=document.createElement('button');b.type='button';b.className='tbtn '+(l.chon==='yes'?'ok':'no');b.textContent=l.nhan;b.disabled=n.dang;b.onclick=()=>nutBam(n,l.chon);bar.appendChild(b);});
+}
+async function nutBam(n,chon){
+  if(n.dang)return;
+  n.dang=true;
+  const dangXem=()=>chatA&&chatA.id===n.agent;
+  if(dangXem()){nutVe(n.agent);$('chatNote').textContent='👾 Đang xử lý nút…';}
+  try{
+    // Gửi đúng cấu trúc worker đọc (laNutNhom): body.nut = { ma, chon }, gửi tới agent của thẻ này
+    const d=await api('/chat',{agent:n.agent,nut:{ma:n.ma,chon}});
+    n.ket_qua=String((d&&d.answer)||'Xong.');
+    if(dangXem())$('chatNote').textContent='🔥 Xong';
+  }catch(err){
+    // Nút có thể đã bị máy chủ dùng trước khi lỗi, nên không cho bấm lại
+    n.ket_qua='😱 Lỗi: '+err.message+'. Chưa chắc nhóm đã lập; xem mục Nhóm trước khi thử lại.';
+    if(dangXem())$('chatNote').textContent='😱 Lỗi khi bấm nút';
+  }
+  n.dang=false;
+  if(dangXem())nutVe(n.agent);
+}
+// Vẽ lại các thẻ nút của agent đang mở (bỏ thẻ cũ trước để không trùng)
+function nutVe(agentId){
+  const log=$('chatLog');
+  log.querySelectorAll('.nutHoi').forEach(x=>x.remove());
+  (nutTheo[agentId]||[]).forEach(n=>{
+    const w=document.createElement('div');w.className='row nutHoi';
+    const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';
+    const d=document.createElement('div');d.className='m b';
+    const tieu=document.createElement('b');tieu.textContent=n.cau_hoi||'Hannah quyết định nhé?';d.appendChild(tieu);
+    if(n.mo_ta){const mt=document.createElement('div');mt.style.fontSize='13px';mt.textContent=n.mo_ta;d.appendChild(mt);}
+    w.append(im,d);log.appendChild(w);
+    nutVeThe(n,w);
+  });
 }
 // Gõ @ để chọn agent: gợi ý tên, chọn xong thì tin được gửi sang agent đó
 const mBox=document.createElement('div');mBox.id='mentionBox';mBox.hidden=true;
@@ -2771,7 +2822,10 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
   try{
     const sendTxt=encSend;replyTo=null;showReply();
     $('chatLog').scrollTop=1e9;
-    const d=await Promise.race([api('/chat',{message:sendTxt,files}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);await loadHist();
+    const d=await Promise.race([api('/chat',{message:sendTxt,files}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);
+    nutThem(guiCho?guiCho.id:chatA.id,d&&d.nut);
+    await loadHist();
+    if(dungChat())nutVe(guiCho?guiCho.id:chatA.id);
     $('chatLog').scrollTop=1e9;
     if(dungChat())$('chatNote').textContent=d.status==='cho_duyet'?'🤔 Chờ Hannah duyệt':'🔥 Xong';
   }
