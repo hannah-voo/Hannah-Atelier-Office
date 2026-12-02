@@ -775,7 +775,7 @@ html.lowpower{--blur:none}
 #pinBar{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;margin:10px 12px 0;border-radius:12px}
 #pinBar .pin-info b{color:var(--accent);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 #pinBar .pin-info span{color:var(--text)}
-#pinMore{color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+#pinMore{color:var(--muted);background:transparent;border:0}
 #pinList{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;margin:6px 12px 0;border-radius:12px}
 #pinList .pl-head b{color:var(--accent)}
 #pinListClose{color:var(--muted)}
@@ -886,7 +886,9 @@ body:not(.light) .tbl tr[style*="--ct"]{color:var(--c)}
 #cmdBox button:hover,#cmdBox button.on,#mentionBox button:hover,#mentionBox button.on,.gmenu button:hover,#chatMenu button:hover{background:var(--chat-surface-2)!important}
 #pinBar .pin-info b,#pinList .pl-head b,.pl-row .pl-who{color:var(--chat-acc)!important}
 #pinBar .pin-info span,.pl-row .pl-txt{color:var(--chat-ink)!important}
-#pinMore,#pinListClose,#replyBar button{color:var(--chat-ink)!important;background:var(--chat-surface-2)!important}
+#pinMore{color:var(--chat-ink)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#pinMore:hover{background:var(--chat-surface-2)!important}
+#pinListClose,#replyBar button{color:var(--chat-ink)!important;background:var(--chat-surface-2)!important}
 .gmenu button{color:var(--chat-ink)!important}
 .gmenu button.unpin,#chatMenu button{color:var(--late-ink)!important}
 #replyBar b{color:var(--chat-ink)!important}
@@ -2006,8 +2008,8 @@ function updateJump(){
   const atB=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   if(atB)unseenN[chatA.id]=0;
   const n=unseenN[chatA.id]||0;
-  b.hidden=atB||n<=0;
-  b.textContent='↓ '+(n>9?'9+':String(n))+' tin mới';
+  b.hidden=atB;
+  b.textContent=n>0?'↓ '+(n>9?'9+':String(n))+' tin mới':'↓ Xuống cuối';
 }
 $('chatLog').addEventListener('scroll',updateJump,{passive:true});
 $('jumpNew').onclick=()=>{const log=$('chatLog');log.scrollTop=log.scrollHeight;if(chatA)unseenN[chatA.id]=0;updateJump();};
