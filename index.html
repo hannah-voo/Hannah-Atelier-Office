@@ -2578,7 +2578,7 @@ $('chatWipe').onclick=async()=>{
     $('chatLog').textContent='';$('chatNote').textContent='Đã xoá lịch sử và file.';
   }catch(err){$('chatNote').textContent='😱 Lỗi: '+err.message;}
 };
-$('chatClose').onclick=()=>{replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();};
+$('chatClose').onclick=()=>{const cid=chatA&&chatA.id;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();if(cid)dropThread(cid);};
 // Gửi tin xếp hàng ngầm: không cần mở lại chat của agent đó, chạy tuần tự từng tin
 let queueBusy=false;
 async function pumpQueue(){
