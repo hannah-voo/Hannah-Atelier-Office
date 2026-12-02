@@ -44,3 +44,19 @@ test('file không phải ảnh vẫn hiện chip .pf và có thể bỏ như cũ
   assert.match(js, /className='pf'/);
   assert.match(js, /pendingFiles\.splice\(i,1\)/);
 });
+
+test('bấm ảnh đính kèm mở xem lớn với nền mờ, có nút đóng', () => {
+  const js = ham('showPending');
+  assert.match(js, /im\.onclick=\(\)=>\{[^}]*xemAnhLon\(im\.src,im\.alt\)/);
+  assert.match(HTML, /window\.xemAnhLon=\(src,alt\)=>/);
+  assert.match(HTML, /dong\.id='imgViewerClose'|id='imgViewerClose'/);
+  assert.match(HTML, /#imgViewer\.nen-mo\{[^}]*backdrop-filter:blur\(8px\)/);
+  assert.match(HTML, /dong\.addEventListener\('click',e=>\{e\.stopPropagation\(\);dongXem\(\);\}\)/);
+});
+
+test('nút X bỏ ảnh vẫn tách biệt với việc xem ảnh', () => {
+  const js = ham('showPending');
+  const x = js.indexOf("x.onclick=");
+  assert.ok(x > 0 && js.indexOf('xemAnhLon') < x, 'phải gắn xem ảnh trên ảnh, không gắn trên nút X');
+  assert.doesNotMatch(js.slice(js.indexOf("const x=document.createElement")), /xemAnhLon/);
+});
