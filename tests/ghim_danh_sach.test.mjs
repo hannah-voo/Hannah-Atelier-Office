@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { sapXepGhim, tachGhim, nhanNutNhieu, nhanDanhSach, bieuTuong } = require(fileURLToPath(new URL('../ghim.js', import.meta.url)));
+const { sapXepGhim, tachGhim, nhanNutNhieu, nhanThanhGhim, nhanDanhSach, bieuTuong } = require(fileURLToPath(new URL('../ghim.js', import.meta.url)));
 
 const ds3 = [
   { i: 1, k: 'cũ nhất', ts: 100 },
@@ -73,4 +73,12 @@ test('nhãn và số đếm khớp nhau sau khi bỏ một ghim', () => {
   assert.equal(nhanDanhSach(sau), 'Danh sách ghim (2)');
   assert.equal(nhanNutNhieu(sau), '+1 ghim');
   assert.equal(tachGhim(sau).hien.k, 'giữa');
+});
+
+test('nhanThanhGhim: tiêu đề thanh chỉ thêm số lượng từ 2 ghim trở lên', () => {
+  assert.equal(nhanThanhGhim([]), 'Tin nhắn ghim');
+  assert.equal(nhanThanhGhim(null), 'Tin nhắn ghim');
+  assert.equal(nhanThanhGhim([{ i: 0, k: 'a', ts: 1 }]), 'Tin nhắn ghim');
+  assert.equal(nhanThanhGhim([{ i: 0, k: 'a', ts: 1 }, { i: 1, k: 'b', ts: 2 }]), 'Tin nhắn ghim · 2');
+  assert.equal(nhanThanhGhim(ds3), 'Tin nhắn ghim · 3');
 });
