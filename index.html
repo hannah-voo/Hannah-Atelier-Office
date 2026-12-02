@@ -2238,7 +2238,11 @@ function readSet(id){try{return new Set((JSON.parse(localStorage.getItem(READ_KE
 function markRead(id,i){try{const o=JSON.parse(localStorage.getItem(READ_KEY)||'{}');const arr=new Set(o[id]||[]);arr.add(i);o[id]=[...arr].slice(-300);localStorage.setItem(READ_KEY,JSON.stringify(o));}catch(_){}}
 function addPlanet(d){const gl=document.createElement('span');gl.className='gl on';const pl=document.createElement('img');pl.src='planet.png';pl.alt='';pl.width=14;pl.height=14;gl.appendChild(pl);d.appendChild(gl);}
 let replyTo=null;
-const showReply=()=>{const b=$('replyBar');b.textContent='';b.hidden=!replyTo;if(!replyTo)return;const info=document.createElement('div');info.style.minWidth='0';const bb=document.createElement('b');bb.textContent='Đang trả lời '+(replyTo.name||'');const ss=document.createElement('span');ss.textContent=String(replyTo.text||'').slice(0,140);info.append(bb,ss);const x=document.createElement('button');x.type='button';x.textContent='Huỷ trả lời';x.title='Bỏ trả lời (Esc)';x.onclick=()=>{replyTo=null;showReply();};b.append(info,x);};
+// Điện thoại (≤640px): thanh ghim và thanh trả lời hiện/ẩn làm khung tin co lại. Nếu đang ở cuối thì giữ cuối,
+// để tin mới nhất không bị thanh che. Trên máy tính không đổi.
+const DIEN_THOAI=window.matchMedia('(max-width:640px)');
+function doiThanhGiuCuoi(doi){const log=$('chatLog');const oCuoi=log.scrollHeight-log.scrollTop-log.clientHeight<40;doi();if(oCuoi&&DIEN_THOAI.matches)log.scrollTop=log.scrollHeight;}
+const showReply=()=>doiThanhGiuCuoi(()=>{const b=$('replyBar');b.textContent='';b.hidden=!replyTo;if(!replyTo)return;const info=document.createElement('div');info.style.minWidth='0';const bb=document.createElement('b');bb.textContent='Đang trả lời '+(replyTo.name||'');const ss=document.createElement('span');ss.textContent=String(replyTo.text||'').slice(0,140);info.append(bb,ss);const x=document.createElement('button');x.type='button';x.textContent='Huỷ trả lời';x.title='Bỏ trả lời (Esc)';x.onclick=()=>{replyTo=null;showReply();};b.append(info,x);});
 const encodeReply=(r,t)=>`[[tra_loi|${String(r.name||'').replace(/[|\]\n]/g,' ').slice(0,60)}|${String(r.text||'').replace(/[|\]\n]+/g,' ').slice(0,3000)}]]\n${t}`;
 const addLinked=(d,t)=>{const re=/https?:\/\/[^\s<"]+/g;let i=0,m;t=String(t);while((m=re.exec(t))){const mm=m[0].match(/^(.*?)([.,;:!?)]*)$/);if(m.index>i)d.appendChild(document.createTextNode(t.slice(i,m.index)));const a=document.createElement('a');a.href=mm[1];a.target='_blank';a.rel='noopener';a.textContent=mm[1];a.className='ulk';d.appendChild(a);if(mm[2])d.appendChild(document.createTextNode(mm[2]));i=m.index+m[0].length;}if(i<t.length)d.appendChild(document.createTextNode(t.slice(i)));};
 const renderMine=(d,text)=>{const mm=String(text).match(/^\[\[tra_loi\|([^|]*)\|([\s\S]*?)\]\]\n?([\s\S]*)$/);if(!mm){addLinked(d,text);return;}const q=document.createElement('div');q.className='q';const bq=document.createElement('b');bq.textContent=mm[1]||'';const sq=document.createElement('span');sq.textContent=mm[2];q.append(bq,sq);q.onclick=()=>jumpTo(mm[2]);d.appendChild(q);addLinked(d,mm[3]);};
@@ -2307,12 +2311,14 @@ function renderGhim(){
   $('pinMenu').hidden=true;
   const bar=$('pinBar');
   const nhieu=ds.length>1;
-  if(!cuoi||!chatA){bar.hidden=true;}
-  else{
-    const m=(lastHistArr[chatA.id]||[])[cuoi.i];
-    $('pinText').textContent=GHIM.nhanDe(m?m.content:cuoi.k);
-    bar.hidden=false;
-  }
+  doiThanhGiuCuoi(()=>{
+    if(!cuoi||!chatA){bar.hidden=true;}
+    else{
+      const m=(lastHistArr[chatA.id]||[])[cuoi.i];
+      $('pinText').textContent=GHIM.nhanDe(m?m.content:cuoi.k);
+      bar.hidden=false;
+    }
+  });
   // Tiêu đề có số lượng từ 2 ghim trở lên; mục "Xem danh sách ghim" trong menu ⋯ chỉ có khi từ 2 ghim
   $('pinTitle').textContent=GHIM.nhanThanhGhim(ds);
   $('pinXemDS').hidden=!nhieu;
