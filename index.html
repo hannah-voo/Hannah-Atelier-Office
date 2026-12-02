@@ -1815,11 +1815,24 @@ function renderLich(tasks,orgOf){
   if(gom.khongCoHan)card.appendChild(ce('div','cal-foot',gom.khongCoHan+' việc chưa có hạn nên không hiện trên lịch.'));
   return card;
 }
+// Thẻ thay cho phần việc khi chưa xem được: chưa có mật khẩu, sai mật khẩu, đang tải hoặc lỗi
+function theKhoaViec(){
+  const c=ce('div','dcard');c.appendChild(ce('div','ct','Việc và tiến độ'));
+  let msg,nut=false;
+  if(!pass){msg='Trang công khai chỉ hiện trạng thái agent. Nhập mật khẩu chat để xem việc đến hạn, tiến độ từng văn phòng và liên kết sheet.';nut=true;}
+  else if(state.viecSai){msg='Mật khẩu chưa đúng nên chưa xem được việc. Nhập lại để xem.';nut=true;}
+  else if(state.viecLoi){msg='Chưa tải được việc, sẽ thử lại ở lần làm mới kế tiếp.';}
+  else msg='Đang tải việc…';
+  c.appendChild(ce('p','mut',msg));
+  if(nut){const b=ce('button',null,'Nhập mật khẩu');b.type='button';b.style.cssText='border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer';b.onclick=()=>{$('pmIn').value='';$('passModal').hidden=false;};c.appendChild(b);}
+  return c;
+}
 function renderCols(){
   const c=$('cols');
   const oldTp=c.querySelector('.tphead')?.parentElement;const keepTop=oldTp?oldTp.scrollTop:0;const keepWin=window.scrollY;
   c.textContent='';
   const all=state.agents,tasks=state.tasks||[];
+  const hienViec=!!pass&&!!state.viecOk;
   const orgOf=t=>{if(t.dept)return t.dept;const a=all.find(x=>x.id===t.agent);return a?a.dept:null;};
   const scoped=all.filter(a=>!listOrg||a.dept===listOrg);
   const rdy=scoped.filter(a=>a.status==='ready').length;
@@ -1840,10 +1853,13 @@ function renderCols(){
   const k1=ce('div','kchip');k1.append(ce('b',null,String(rdy)),ce('i',null,'Sẵn sàng'));
   const k2=ce('div','kchip');k2.append(ce('b',null,String(offN)),ce('i',null,'Nghỉ / tắt'));
   L.append(k1,k2);
+  if(!hienViec){L.appendChild(theKhoaViec());}
+  else{
   const tc=ce('div','dcard');tc.appendChild(ce('div','ct','Tiến độ công việc'));
   if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào trong agents.json.'));}
   else{tc.appendChild(ringBox([{v:done,col:C_OK},{v:doing,col:C_DO},{v:late,col:C_LATE}],130,14,donePct+'%'));const lg=ce('div');lg.style.marginTop='10px';lg.append(legendRow('Hoàn thành',done,C_OK),legendRow('Đang xử lý',doing,C_DO),legendRow('Trễ hạn',late,C_LATE));tc.appendChild(lg);}
   L.appendChild(tc);
+  }
 
   const M=ce('div','dcard sphere');
   const host=ce('div','planetbox');
@@ -1882,7 +1898,7 @@ function renderCols(){
   g.append(L,M);c.appendChild(g);
 
   const strip=ce('div','ostrip'+(org?' one':''));
-  (org?[org]:ORGS).forEach(o=>{
+  if(hienViec)(org?[org]:ORGS).forEach(o=>{
     const l=all.filter(a=>a.dept===o.id),rd=l.filter(a=>a.status==='ready').length;
     const ot=tasksOf(o.id);
     const dn=ot.filter(t=>t.status==='done').length,dg=ot.filter(t=>t.status==='doing').length,lt=ot.filter(t=>t.status==='late').length;
@@ -1897,9 +1913,9 @@ function renderCols(){
     card.onclick=()=>{listOrg=listOrg===o.id?null:o.id;renderCols()};
     strip.appendChild(card);
   });
-  hero.appendChild(strip);
+  if(hienViec)hero.appendChild(strip);
 
-  if(org){
+  if(org&&hienViec){
     const bd=ce('div','board');
     const boOpen=window.boOpen||(window.boOpen={});
     const fmtD=s=>{const p=String(s||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:'';};
@@ -1956,8 +1972,10 @@ function renderCols(){
     const sb=ce('div','rs2');sb.append(ce('span',null,dn+' xong · '+dg+' đang xử lý · '),ce('b','late',lt+' trễ hạn'));
     rb.appendChild(sb);rings.appendChild(rb);
   });
-  c.appendChild(rings);
-  c.appendChild(renderLich(tasks,orgOf));
+  if(hienViec){
+    c.appendChild(rings);
+    c.appendChild(renderLich(tasks,orgOf));
+  }
   const tb0=ce('div');
   const tp=ce('div','dcard tbl-card');tp.style.marginTop='16px';
   const tph=ce('div','tphead');const tgl=ce('button','tgl',listOpen?'▾':'▸');tgl.type='button';tgl.title=listOpen?'Thu gọn':'Mở ra';tgl.onclick=()=>{listOpen=!listOpen;renderCols();};const trow=ce('div','tphrow');trow.append(ce('div','ct','Danh sách agent'+(org?' · '+org.name:'')),tgl);tph.appendChild(trow);tp.appendChild(tph);tp.classList.toggle('closed',!listOpen);
@@ -2041,20 +2059,22 @@ fetch('agents.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 }).catch(()=>{
   $('list').innerHTML='<div class="empty">Không tải được agents.json.</div>';
 });
-// Số liệu việc từ Worker (chỉ đếm, không có tên việc)
+// Số liệu việc (tên việc, tiến độ, link sheet) chỉ tải khi đã có mật khẩu chat, và gửi kèm mật khẩu để Worker kiểm tra.
+// Chưa có mật khẩu thì không gọi Worker và không giữ dữ liệu việc trong trang.
 let viecSig='';
 let viecBusy=false;
-const loadViec=()=>{if(viecBusy)return;viecBusy=true;return fetch(WORKER_URL+'/viec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(performance.now()-typingAt<1200){setTimeout(loadViec,1300);return;}if(d&&Array.isArray(d.tasks)){const sig=JSON.stringify([d.tasks,d.syncPending||{},d.sheets||{}]);if(sig!==viecSig){viecSig=sig;state.viecOk=true;state.tasks=d.tasks;state.syncPending=d.syncPending||{};state.sheets=d.sheets||{};renderStats();renderCols();}}}).catch(()=>{state.viecLoi=true;}).finally(()=>{viecBusy=false;});};
+const xoaViec=()=>{const co=!!(state.viecOk||state.viecSai||state.viecLoi||(state.tasks||[]).length||Object.keys(state.sheets||{}).length);viecSig='';state.viecOk=false;state.viecLoi=false;state.viecSai=false;state.tasks=[];state.syncPending={};state.sheets={};return co;};
+const loadViec=()=>{if(viecBusy)return;if(!pass){if(xoaViec())renderCols();return;}viecBusy=true;return fetch(WORKER_URL+'/viec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass}),cache:'no-store'}).then(r=>{if(r.status===401||r.status===403){const e=new Error('sai mật khẩu');e.sai=true;throw e;}if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{if(!pass)return;if(performance.now()-typingAt<1200){setTimeout(loadViec,1300);return;}if(d&&Array.isArray(d.tasks)){const sig=JSON.stringify([d.tasks,d.syncPending||{},d.sheets||{}]);if(sig!==viecSig||!state.viecOk){viecSig=sig;state.viecOk=true;state.viecLoi=false;state.viecSai=false;state.tasks=d.tasks;state.syncPending=d.syncPending||{};state.sheets=d.sheets||{};renderCols();}}}).catch(e=>{if(e&&e.sai){xoaViec();state.viecSai=true;}else{state.viecLoi=true;}renderCols();}).finally(()=>{viecBusy=false;});};
 setTimeout(()=>{loadViec();setInterval(()=>{if(!document.hidden)loadViec();},POLL.viec);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadViec();});},0);
 
 /* ---------- chat qua Cloudflare Worker ---------- */
 const WORKER_URL='https://hannahatheier.hannahvo-contact.workers.dev';
 let pass='';try{pass=localStorage.getItem('vpd-pass')||sessionStorage.getItem('vpd-pass')||''}catch(_){}
 function setPass(v){pass=(v||'').trim();try{if(pass){localStorage.setItem('vpd-pass',pass);sessionStorage.removeItem('vpd-pass');}else{localStorage.removeItem('vpd-pass');sessionStorage.removeItem('vpd-pass');}}catch(_){}$('passState').textContent=pass?'Đã bật chat':'Chỉ xem';}
-$('passClear').onclick=()=>{setPass('');$('passModal').hidden=false;};
+$('passClear').onclick=()=>{setPass('');if(xoaViec())renderCols();$('passModal').hidden=false;};
 setPass(pass);
 function closePM(){$('passModal').hidden=true;}
-$('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';}};
+$('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';renderCols();loadViec();}};
 $('pmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmOk').click();});
 $('pmSkip').onclick=closePM;
 if(!pass)$('passModal').hidden=false;
