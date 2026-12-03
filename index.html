@@ -3010,8 +3010,9 @@ window.batThongBao=batThongBao;
 /* ---------- Nhóm trao đổi: mục "Nhóm" trong danh sách hội thoại + khung lịch sử nhóm (gửi tin vào nhóm khi đang làm) ----------
    Đọc qua máy chủ, cần mật khẩu chat (pass). Endpoint đề xuất, CHƯA có trên worker:
      POST /nhom_danh_sach  {pass}      -> {nhom:[{ma, ma_viec, thanh_vien[], ten_thanh_vien[], tom_tat, tom_tat_ra, trang_thai:'mo'|'da_ra', tao_ms, ra_ms, ket_thuc_viec}]}
-     POST /nhom_xem        {pass, ma}  -> {nhom:{...như trên}, lich_su:[{at, by, ten, noi_dung, tom_tat}]}
-     POST /nhom_gui        {pass, ma, noi_dung} -> tin vào nhóm (route do worker hannah-atelier cung cấp)
+     POST /nhom_xem        {pass, ma}  -> {nhom:{...như trên}, lich_su:[{at, by, ten, noi_dung, tom_tat}], nut_duyet, cho_hannah}
+     POST /nhom_gui        {pass, ma, noi_dung} -> tin vào nhóm; {pass, ma, nut:{ma, chon}} khi bấm Duyệt/Không duyệt
+   nut_duyet (khi nhóm đang chờ Hannah duyệt, không thì null): {ma, cau_hoi, nut:[{nhan, chon:'yes'|'no'}]}.
    Khi máy chủ trả lỗi (ví dụ 404 chưa có endpoint), mục Nhóm hiện thông báo và vẫn có liên kết tới sổ Sheet. */
 const GRP_API={danhSach:'/nhom_danh_sach',xem:'/nhom_xem',gui:'/nhom_gui'};
 const GRP={list:null,loi:'',dangTai:false};
@@ -3120,7 +3121,7 @@ async function grpTaiNhom(ma){
     if(grpMo!==ma)return;
     const ho=d.nhom||{};
     grpNhom=ho;
-    grpVeTom(ho);grpVeLog(Array.isArray(d.lich_su)?d.lich_su:[]);
+    grpVeTom(ho);grpVeLog(Array.isArray(d.lich_su)?d.lich_su:[]);grpVeNut(d.nut_duyet||null);
     const mo=ho.trang_thai==='mo';
     $('grpXemNote').textContent=mo?'Đang trao đổi. Tin mới hiện tự động.':'Đã rã. Chỉ xem lịch sử.';
     if(!mo){clearInterval(grpTimer);grpTimer=null;}
@@ -3212,6 +3213,44 @@ function grpVeLog(ls){
     d.append(h,x);log.appendChild(d);
   });
   if(giuDay)log.scrollTop=log.scrollHeight;
+}
+// Nút Duyệt/Không duyệt của nhóm đang chờ Hannah duyệt (nut_duyet của /nhom_xem). Vẽ cuối khung lịch sử, cùng kiểu nút Yes/No.
+// Bấm thì gửi POST /nhom_gui với nut { ma, chon }, rồi nút ẩn và hiện kết quả. Máy chủ bỏ nut_duyet sau khi bấm, nên kết quả nhớ trong phiên (grpNutTheo).
+const grpNutTheo={};
+function grpVeNut(nut){
+  const log=$('grpLog');
+  log.querySelectorAll('.grpNut').forEach(x=>x.remove());
+  if(nut&&nut.ma&&Array.isArray(nut.nut)&&!grpNutTheo[nut.ma])grpNutTheo[nut.ma]={ma:String(nut.ma),nhom:grpMo,cau_hoi:String(nut.cau_hoi||''),lua:nut.nut.map(b=>({nhan:String(b.nhan||b.chon||''),chon:String(b.chon||'')})),ket_qua:'',dang:false};
+  Object.values(grpNutTheo).forEach(n=>{
+    if(n.nhom!==grpMo)return;
+    const dangCho=!!(nut&&nut.ma===n.ma);
+    if(!dangCho&&!n.ket_qua&&!n.dang)return;
+    const w=document.createElement('div');w.className='gm grpNut';
+    const h=document.createElement('div');h.className='gmH';
+    const tieu=document.createElement('b');tieu.textContent=n.cau_hoi||'Hannah quyết định nhé?';h.appendChild(tieu);
+    w.appendChild(h);
+    if(n.ket_qua){const kq=document.createElement('div');kq.className='nutKq';kq.textContent=n.ket_qua;w.appendChild(kq);}
+    else{
+      const bar=document.createElement('div');bar.className='tduyet';
+      n.lua.forEach(l=>{const b=document.createElement('button');b.type='button';b.className='tbtn '+(l.chon==='yes'?'ok':'no');b.textContent=l.nhan;b.disabled=n.dang;b.onclick=()=>grpBamNut(n,l.chon);bar.appendChild(b);});
+      w.appendChild(bar);
+    }
+    log.appendChild(w);
+  });
+}
+async function grpBamNut(n,chon){
+  if(n.dang||!pass)return;
+  n.dang=true;grpVeNut(null);
+  try{
+    // Gửi đúng cấu trúc worker đọc (xuLyNhomGui -> xuLyDuyetNhom): body.nut = { ma, chon } kèm ma nhóm
+    const d=await grpApi(GRP_API.gui,{ma:n.nhom,nut:{ma:n.ma,chon}});
+    n.ket_qua=d.da_duyet?'Đã duyệt. Các thành viên trao đổi trong nhóm.':d.da_ra?'Đã không duyệt. Nhóm đã rã.':'Đã gửi lựa chọn.';
+  }catch(err){
+    // Nút có thể đã dùng trước khi lỗi, nên không cho bấm lại
+    n.ket_qua='Chưa gửi được: '+err.message+'. Xem khung nhóm trước khi thử lại.';
+  }
+  n.dang=false;
+  if(grpMo===n.nhom){grpVeNut(null);grpTaiNhom(n.nhom);}
 }
 $('grpListClose').onclick=()=>{$('grpList').hidden=true;renderThreads();};
 $('grpBack').onclick=()=>grpVeDanhSach();
