@@ -51,9 +51,9 @@ test('renderCols chỉ vẽ tiến độ, dải văn phòng, bảng việc, vòn
 });
 
 test('xoá mật khẩu trong Cài đặt thì xoá dữ liệu việc đang giữ', () => {
-  assert.match(HTML, /\$\('passClear'\)\.onclick=\(\)=>\{setPass\(''\);xoaViec\(\);loadAgents\(\);/);
+  assert.match(HTML, /\$\('passClear'\)\.onclick=\(\)=>\{setPass\(''\);loadAgents\(\);if\(xoaViec\(\)\)renderCols\(\);/);
 });
 
 test('nhập mật khẩu xong thì vẽ lại và tải việc ngay', () => {
-  assert.match(HTML, /\$\('pmOk'\)\.onclick=\(\)=>\{const v=\$\('pmIn'\)\.value\.trim\(\);if\(v\)\{setPass\(v\);closePM\(\);\$\('pmIn'\)\.value='';renderCols\(\);loadViec\(\);loadAgents\(\);\}\};/);
+  assert.match(HTML, /\$\('pmOk'\)\.onclick=\(\)=>\{const v=\$\('pmIn'\)\.value\.trim\(\);if\(v\)\{setPass\(v\);closePM\(\);\$\('pmIn'\)\.value='';renderCols\(\);loadAgents\(\);loadViec\(\);\}\};/);
 });
