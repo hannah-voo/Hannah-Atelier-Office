@@ -1118,13 +1118,16 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
 .grpSec{font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin:4px 4px 8px}
 .grpSec.sep{margin-top:18px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.22)}
 .grpRow{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:9px 10px;margin:0 0 8px;cursor:pointer;font:inherit}
-/* Nhóm đã rã: làm mờ nhẹ, viền nét đứt; nhãn "đã rã" nằm ở góc phải dòng */
-.grpRow.ra{opacity:.6;border-style:dashed;background:rgba(255,255,255,.03)}
-.grpRow.ra:hover{opacity:.8}
+/* Nhóm đã rã: làm mờ nhẹ phần chữ và avatar (nhãn trạng thái giữ rõ), viền nét đứt */
+.grpRow.ra{border-style:dashed;background:rgba(255,255,255,.03)}
+.grpRow.ra .grpTop b,.grpRow.ra .grpAvs,.grpRow.ra .grpSub{opacity:.6}
 .grpTop{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}
 .grpTop b{font:800 13px var(--f-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.grpChip{flex:none;font:700 10px var(--f);padding:2px 8px;border-radius:999px;background:rgba(53,214,160,.22)}
-.grpRow.ra .grpChip{background:rgba(255,255,255,.12)}
+/* Nhãn trạng thái dạng nút: chữ trắng, nền riêng theo trạng thái (đủ tương phản ở cả sáng và tối) */
+.grpChip{flex:none;font:800 10px var(--f);letter-spacing:.04em;color:#fff;padding:3px 9px;border-radius:999px;line-height:1.2}
+.grpChip.st-process{background:#1e7a58}
+.grpChip.st-complete{background:#3556c9}
+.grpChip.st-cancel{background:#b42318}
 .grpAvs{display:flex;gap:4px;margin:6px 0 2px;flex-wrap:wrap}
 .gAva{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;border:2px solid var(--c,#8fb3ff);color:#2b2f45;font:800 10px var(--f-d)}
 .grpSub{display:block;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1154,7 +1157,6 @@ body.light #grpView header .gIc:hover:not(:disabled){background:rgba(150,130,220
 body.light .grpRow{background:#fff;border-color:rgba(150,130,220,.3);color:#2b2f45}
 body.light .grpRow.ra{background:rgba(255,255,255,.7)}
 body.light .grpSec.sep{border-top-color:rgba(150,130,220,.4)}
-body.light .grpChip{background:rgba(53,214,160,.25)}
 body.light .gm{background:#fff}
 body.light .gmTag{background:rgba(53,214,160,.3)}
 body.light #grpSum{border-bottom-color:rgba(150,130,220,.4)}
@@ -3063,13 +3065,19 @@ function renderGrpList(){
   const f=$('grpSheets');f.textContent='';
   Object.entries(state.sheets||{}).forEach(([dept,url])=>{const o=ORGS.find(z=>z.id===dept);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Sổ '+(o?o.name:dept)+' (tab Nhóm)';f.append(a,' ');});
 }
+// Nhãn trạng thái trên dòng nhóm: PROCESS (đang làm), CANCEL (đóng bằng lệnh Cancel), COMPLETE (đã xong)
+function grpNhanTrangThai(g){
+  if(g.trang_thai==='mo')return 'PROCESS';
+  return /cancel/i.test(String(g.ket_thuc_viec||''))?'CANCEL':'COMPLETE';
+}
 function grpDong(g){
   const mo=g.trang_thai==='mo';
   const b=document.createElement('button');b.type='button';b.className='grpRow '+(mo?'mo':'ra');
-  if(!mo)b.setAttribute('aria-label',(grpTen(g)||'Nhóm')+' (đã rã)');
+  const nhan=grpNhanTrangThai(g);
+  b.setAttribute('aria-label',(grpTen(g)||'Nhóm')+' ('+nhan+')');
   const top=document.createElement('div');top.className='grpTop';
   const t=document.createElement('b');t.textContent=grpTen(g);
-  const c=document.createElement('span');c.className='grpChip';c.textContent=mo?'đang làm':'đã rã';
+  const c=document.createElement('span');c.className='grpChip st-'+nhan.toLowerCase();c.textContent=nhan;
   top.append(t,c);
   const av=document.createElement('div');av.className='grpAvs';grpAgentsOf(g).forEach(a=>av.appendChild(grpAva(a)));
   const sub=document.createElement('small');sub.className='grpSub';sub.textContent=(mo?g.tom_tat:(g.tom_tat_ra||g.tom_tat))||'';

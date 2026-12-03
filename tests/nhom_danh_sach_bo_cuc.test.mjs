@@ -15,10 +15,19 @@ test('danh sách nhóm: "Đang làm" đứng trước "Đã rã", mục sau có 
   assert.match(HTML, /\.grpSec\.sep\{margin-top:18px;padding-top:12px;border-top:1px dashed/);
 });
 
-test('nhóm đã rã làm mờ nhẹ, có viền nét đứt và nhãn "đã rã" trên chip', () => {
-  assert.match(HTML, /\.grpRow\.ra\{opacity:\.6;border-style:dashed;/);
-  assert.match(HTML, /c\.textContent=mo\?'đang làm':'đã rã'/);
-  assert.match(HTML, /if\(!mo\)b\.setAttribute\('aria-label',\(grpTen\(g\)\|\|'Nhóm'\)\+' \(đã rã\)'\);/);
+test('nhãn trạng thái dạng nút: PROCESS / COMPLETE / CANCEL, chữ trắng, nền riêng cho từng nhãn; không còn "đã rã" trên nhãn', () => {
+  assert.match(HTML, /function grpNhanTrangThai\(g\)\{\s*if\(g\.trang_thai==='mo'\)return 'PROCESS';\s*return \/cancel\/i\.test\(String\(g\.ket_thuc_viec\|\|''\)\)\?'CANCEL':'COMPLETE';\s*\}/);
+  assert.match(HTML, /c\.className='grpChip st-'\+nhan\.toLowerCase\(\);c\.textContent=nhan;/);
+  assert.match(HTML, /\.grpChip\{[^}]*color:#fff;/);
+  assert.match(HTML, /\.grpChip\.st-process\{background:#1e7a58\}/);
+  assert.match(HTML, /\.grpChip\.st-complete\{background:#3556c9\}/);
+  assert.match(HTML, /\.grpChip\.st-cancel\{background:#b42318\}/);
+  assert.doesNotMatch(HTML, /'đã rã'|'đang làm'/);
+});
+
+test('nhóm đã rã có viền nét đứt, nền dịu và làm mờ chữ, avatar (nhãn giữ rõ)', () => {
+  assert.match(HTML, /\.grpRow\.ra\{border-style:dashed;/);
+  assert.match(HTML, /\.grpRow\.ra \.grpTop b,\.grpRow\.ra \.grpAvs,\.grpRow\.ra \.grpSub\{opacity:\.6\}/);
 });
 
 test('trên điện thoại khung danh sách chừa đáy bằng safe-area và padding, không sát mép', () => {
