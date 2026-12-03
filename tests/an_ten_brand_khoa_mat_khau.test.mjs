@@ -18,3 +18,20 @@ test('setPass đưa giao diện về quả cầu toàn cảnh khi xoá mật kh�
   assert.match(SETPASS, /document\.body\.classList\.toggle\('khoa-agent',!pass\);/);
   assert.match(SETPASS, /if\(!pass\)\{if\(\$\('stage'\)\.hidden\)setMode3d\(true\);if\(state\.org\)zoomAll\(\);\}/);
 });
+
+test('ẩn tên brand trên đầu trang khi chưa có mật khẩu', () => {
+  assert.match(HTML, /body\.khoa-agent header h1\{display:none!important\}/);
+});
+
+test('thẻ nhập mật khẩu nằm ngoài #cols và hiện khi chưa có mật khẩu', () => {
+  assert.match(HTML, /<div class="card" id="khoaCard"><\/div>/);
+  assert.match(HTML, /#khoaCard\{display:none\}\s*body\.khoa-agent #khoaCard\{display:block\}/);
+  assert.match(HTML, /setPass\(pass\);\s*renderKhoaCard\(\);/);
+});
+
+test('nút Nhập mật khẩu trong thẻ mở hộp nhập mật khẩu', () => {
+  const fn = HTML.slice(HTML.indexOf('function renderKhoaCard('), HTML.indexOf('function renderCols('));
+  assert.match(fn, /\$\('khoaCard'\)/);
+  assert.match(fn, /ce\('button',null,'Nhập mật khẩu'\)/);
+  assert.match(fn, /b\.onclick=\(\)=>\{\$\('pmIn'\)\.value='';\$\('passModal'\)\.hidden=false;\};/);
+});

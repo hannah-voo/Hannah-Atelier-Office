@@ -39,6 +39,10 @@ body:not(.light) .chip{background:rgba(10,14,24,.9)}
 body.khoa-agent .chip,body.khoa-agent .pin,body.khoa-agent .gcard,body.khoa-agent aside,body.khoa-agent .stats,body.khoa-agent .kchip,body.khoa-agent .hud.bl,body.khoa-agent #inG3{display:none!important}
 /* Chưa có mật khẩu: cũng ẩn lớp nhãn tổ chức/agent trên quả cầu (#lab), thẻ agent, dải lọc theo tổ chức (#subbar), nút quay lại, và cả khung danh sách/tổ chức (#cols) nếu còn sót từ lần trước; chỉ giữ quả cầu, thẻ nhập mật khẩu và phần mô tả */
 body.khoa-agent #lab,body.khoa-agent #subbar,body.khoa-agent #back,body.khoa-agent #card,body.khoa-agent #cols{display:none!important}
+/* Chưa có mật khẩu: ẩn tên brand trên đầu trang; thẻ nhập mật khẩu nằm ở #khoaCard (không nằm trong #cols) nên vẫn hiện */
+body.khoa-agent header h1{display:none!important}
+#khoaCard{display:none}
+body.khoa-agent #khoaCard{display:block}
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border-radius:10px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #back{position:absolute;left:12px;top:12px;z-index:3}
 .zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3}
@@ -1195,6 +1199,7 @@ body.light #grpGuiBtn{background:#8a6fd6}
     <div class="zoom"><button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">−</button></div>
     <div id="subbar" hidden></div>
     <div class="card" id="card" hidden></div>
+    <div class="card" id="khoaCard"></div>
   </main>
 
   <aside>
@@ -1831,6 +1836,15 @@ function theKhoaViec(){
   if(nut){const b=ce('button',null,'Nhập mật khẩu');b.type='button';b.style.cssText='border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer';b.onclick=()=>{$('pmIn').value='';$('passModal').hidden=false;};c.appendChild(b);}
   return c;
 }
+// Thẻ nhập mật khẩu hiện trên quả cầu khi chưa có mật khẩu (#khoaCard). Không đặt trong #cols vì #cols bị ẩn ở chế độ này.
+function renderKhoaCard(){
+  const k=$('khoaCard');k.textContent='';
+  k.appendChild(ce('h3',null,'Mật khẩu chat'));
+  k.appendChild(ce('p',null,'Trang công khai chỉ hiện trạng thái agent. Nhập mật khẩu chat để xem việc đến hạn, tiến độ từng văn phòng và liên kết sheet.'));
+  const b=ce('button',null,'Nhập mật khẩu');b.type='button';b.style.cssText='margin-top:10px;border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer';
+  b.onclick=()=>{$('pmIn').value='';$('passModal').hidden=false;};
+  k.appendChild(b);
+}
 function renderCols(){
   const c=$('cols');
   const oldTp=c.querySelector('.tphead')?.parentElement;const keepTop=oldTp?oldTp.scrollTop:0;const keepWin=window.scrollY;
@@ -2090,6 +2104,7 @@ function setPass(v){pass=(v||'').trim();try{if(pass){localStorage.setItem('vpd-p
   $('passState').textContent=pass?'Đã bật chat':'Chỉ xem';}
 $('passClear').onclick=()=>{setPass('');loadAgents();if(xoaViec())renderCols();$('passModal').hidden=false;};
 setPass(pass);
+renderKhoaCard();
 loadAgents();
 function closePM(){$('passModal').hidden=true;}
 $('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';renderCols();loadAgents();loadViec();}};
