@@ -15,12 +15,16 @@ function headerOf(id) {
   return m[1];
 }
 
-test('thanh xem nhóm có nút thu nhỏ (−) và đóng (×) dạng biểu tượng, không có chữ "Đóng" và không có nút xoá', () => {
+test('thanh xem nhóm giống thanh chat: có ⤢ mở rộng, − thu nhỏ và nút chữ "Đóng" theo đúng thứ tự, không có nút xoá', () => {
   const h = headerOf('grpView');
-  assert.match(h, /<button id="grpMin" type="button" class="gIc gMin" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button>/);
-  assert.doesNotMatch(h, /grpWipe|Xoá lịch sử/);
-  assert.match(h, /<button id="grpClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg/);
-  assert.doesNotMatch(h, />Đóng</);
+  assert.match(h, /<button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢<\/button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button><button id="grpClose" type="button">Đóng<\/button><\/header>/);
+  assert.doesNotMatch(h, /grpWipe|Xoá lịch sử|<svg/);
+});
+
+test('nút ⤢ bật/tắt class big của khung nhóm; đóng khung hoặc mở nhóm mới thì thu về kích thước thường', () => {
+  const js = HTML.slice(HTML.indexOf("$('grpZoom').onclick="), HTML.indexOf('\n', HTML.indexOf("$('grpZoom').onclick=")));
+  assert.match(js, /\$\('grpView'\)\.classList\.toggle\('big'\)/);
+  assert.match(HTML, /function grpDongXem\(\)\{[^\n]*\$\('grpView'\)\.classList\.remove\('big'\);/);
 });
 
 test('thanh danh sách nhóm dùng nút × dạng biểu tượng thay cho chữ "Đóng"', () => {
