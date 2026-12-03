@@ -704,6 +704,13 @@ html.typing *{animation-play-state:paused!important;transition:none!important;ba
 .mpItem:hover{background:rgba(155,120,255,.12)}
 .tav.more{font:800 12px var(--f-d);color:#4a3f8a}
 @media (min-width:641px){aside{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+/* Máy tính, chế độ danh sách: khung cao theo nội dung (không cố định 100vh) để thẻ tiến độ không tràn xuống;
+   mục Cài đặt nằm trong cùng cột nội dung, không dính mép trái và không bị thẻ đè. */
+@media (min-width:641px){
+  body.list-mode .wrap{height:auto;min-height:100vh}
+  body.list-mode > details.settings{position:relative;z-index:2;box-sizing:border-box;max-width:1280px;margin:8px auto 0;padding:0 16px 24px}
+}
+@media (max-width:640px){details.settings{box-sizing:border-box;padding-left:16px;padding-right:16px}}
 #chat,#chat .log{overscroll-behavior:contain}
 html:has(#chat:not([hidden])),body:has(#chat:not([hidden])){overflow:hidden}
 .bcol{overflow-x:hidden}
