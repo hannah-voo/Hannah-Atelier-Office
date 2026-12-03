@@ -1,5 +1,5 @@
 // Kiểm thử thanh tiêu đề khung Nhóm (index.html: #grpView header, #grpList header, #grpBack).
-// Kiểm tra tĩnh trên mã nguồn: nút trên thanh nhóm giống thanh chat (− , thùng rác, ×), không còn chữ "Đóng";
+// Kiểm tra tĩnh trên mã nguồn: nút trên thanh nhóm giống thanh chat (−, ×), không còn chữ "Đóng";
 // mũi tên quay lại chỉ hiện khi có từ hai nhóm; không thêm endpoint nhóm mới.
 // Chạy từ thư mục gốc repo: node --test tests/*.mjs
 import { test } from 'node:test';
@@ -15,17 +15,12 @@ function headerOf(id) {
   return m[1];
 }
 
-test('thanh xem nhóm có nút thu nhỏ (−), xoá (thùng rác) và đóng (×) dạng biểu tượng, không có chữ "Đóng"', () => {
+test('thanh xem nhóm có nút thu nhỏ (−) và đóng (×) dạng biểu tượng, không có chữ "Đóng" và không có nút xoá', () => {
   const h = headerOf('grpView');
   assert.match(h, /<button id="grpMin" type="button" class="gIc gMin" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button>/);
-  assert.match(h, /<button id="grpWipe"[^>]*aria-label="Xoá lịch sử"[^>]*><svg/);
+  assert.doesNotMatch(h, /grpWipe|Xoá lịch sử/);
   assert.match(h, /<button id="grpClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg/);
   assert.doesNotMatch(h, />Đóng</);
-});
-
-test('nút xoá của nhóm đang tắt vì không có endpoint xoá nhóm', () => {
-  const h = headerOf('grpView');
-  assert.match(h, /<button id="grpWipe" type="button" class="gIc" disabled/);
 });
 
 test('thanh danh sách nhóm dùng nút × dạng biểu tượng thay cho chữ "Đóng"', () => {
