@@ -1096,6 +1096,12 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
 /* ===== Nhóm trao đổi: mục Nhóm trong danh sách hội thoại + khung lịch sử nhóm (chỉ xem) ===== */
 #grpList,#grpView{position:fixed;z-index:22;display:flex;flex-direction:column;background:rgba(8,8,12,.94);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
 #grpList{right:70px;bottom:16px;width:min(320px,calc(100vw - 96px));max-height:min(480px,70vh)}
+/* Trên máy tính: khi đang mở chat Nova thì khung Nhóm dịch sang bên trái khung chat, không che ô nhập và nút gửi.
+   Khi chat được phóng to (.big) thì khung Nhóm neo lên phía trên, chừa đáy cho ô nhập. Điện thoại không đổi. */
+@media (min-width:641px){
+body:has(#chat:not([hidden])) #grpList{right:calc(84px + min(380px,100vw - 32px) + 12px);width:min(320px,calc(100vw - 84px - min(380px,100vw - 32px) - 28px))}
+body:has(#chat.big:not([hidden])) #grpList{right:132px;top:70px;bottom:auto;width:min(320px,calc(100vw - 148px));max-height:min(480px,calc(100vh - 240px))}
+}
 #grpView{right:84px;bottom:16px;width:min(380px,calc(100vw - 32px));height:min(540px,72vh)}
 #grpList[hidden],#grpView[hidden]{display:none!important}
 #grpList header,#grpView header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.15);font:800 15px var(--f-d);min-width:0}
