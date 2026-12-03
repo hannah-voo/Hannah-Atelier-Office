@@ -2,7 +2,7 @@ Hannah Atelier Office
 
 Trang tĩnh hiển thị trạng thái các agent: xem dạng văn phòng 3D hoặc dạng danh sách.
 
-Dữ liệu nằm trong agents.json. Sửa status để đổi trạng thái: ready, waiting, idle, off, planned. Trường sub là phòng ban (dùng cho Bách Quang).
+Danh sách agent không nằm trong repo: trang lấy từ Worker (POST /agents_danh_sach, gửi kèm mật khẩu chat) sau khi nhập mật khẩu. Trạng thái: ready, waiting, idle, off, planned. Trường sub là phòng ban (dùng cho Bách Quang).
 
 Chạy thử trên máy:
 
