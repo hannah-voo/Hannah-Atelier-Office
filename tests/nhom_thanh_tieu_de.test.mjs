@@ -1,0 +1,60 @@
+// Kiểm thử thanh tiêu đề khung Nhóm (index.html: #grpView header, #grpList header, #grpBack).
+// Kiểm tra tĩnh trên mã nguồn: nút trên thanh nhóm giống thanh chat (− , thùng rác, ×), không còn chữ "Đóng";
+// mũi tên quay lại chỉ hiện khi có từ hai nhóm; không thêm endpoint nhóm mới.
+// Chạy từ thư mục gốc repo: node --test tests/*.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const HTML = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
+
+function headerOf(id) {
+  const m = HTML.match(new RegExp(`<div id="${id}"[^>]*>(<header>[\\s\\S]*?<\\/header>)`));
+  assert.ok(m, `không tìm thấy header của #${id}`);
+  return m[1];
+}
+
+test('thanh xem nhóm có nút thu nhỏ (−), xoá (thùng rác) và đóng (×) dạng biểu tượng, không có chữ "Đóng"', () => {
+  const h = headerOf('grpView');
+  assert.match(h, /<button id="grpMin" type="button" class="gIc gMin" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button>/);
+  assert.match(h, /<button id="grpWipe"[^>]*aria-label="Xoá lịch sử"[^>]*><svg/);
+  assert.match(h, /<button id="grpClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg/);
+  assert.doesNotMatch(h, />Đóng</);
+});
+
+test('nút xoá của nhóm đang tắt vì không có endpoint xoá nhóm', () => {
+  const h = headerOf('grpView');
+  assert.match(h, /<button id="grpWipe" type="button" class="gIc" disabled/);
+});
+
+test('thanh danh sách nhóm dùng nút × dạng biểu tượng thay cho chữ "Đóng"', () => {
+  const h = headerOf('grpList');
+  assert.match(h, /<button id="grpListClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg/);
+  assert.doesNotMatch(h, />Đóng</);
+});
+
+test('mũi tên quay lại nằm đầu thanh xem nhóm, mặc định ẩn', () => {
+  const h = headerOf('grpView');
+  assert.match(h, /<header><button id="grpBack" type="button" class="gIc"[^>]*aria-label="Quay lại danh sách nhóm"[^>]*hidden>/);
+});
+
+test('grpVeNutLui chỉ hiện mũi tên khi có hơn một nhóm, và được gọi khi vẽ danh sách và mở nhóm', () => {
+  assert.match(HTML, /function grpVeNutLui\(\)\{const b=\$\('grpBack'\);if\(b\)b\.hidden=!\(GRP\.list&&GRP\.list\.length>1\);\}/);
+  assert.match(HTML, /function renderGrpList\(\)\{\s*const box=\$\('grpRows'\);box\.textContent='';grpVeNutLui\(\);/);
+  assert.match(HTML, /\$\('grpTitle'\)\.textContent=grpTen\(g\)\|\|ma;grpVeNutLui\(\);/);
+});
+
+test('mũi tên quay lại đưa về danh sách nhóm mà không gọi endpoint mới', () => {
+  assert.match(HTML, /\$\('grpBack'\)\.onclick=\(\)=>grpVeDanhSach\(\);/);
+  const bat = HTML.indexOf('function grpVeDanhSach(){');
+  assert.ok(bat >= 0);
+  const js = HTML.slice(bat, HTML.indexOf('\n}', bat));
+  assert.match(js, /grpDongXem\(\);/);
+  assert.match(js, /\$\('grpList'\)\.hidden=false;renderGrpList\(\);/);
+  assert.match(js, /if\(pass\)grpTaiDanhSach\(\);/);
+});
+
+test('nút − chỉ ẩn khung xem, không đổi danh sách nhóm và không gọi endpoint', () => {
+  assert.match(HTML, /\$\('grpMin'\)\.onclick=\(\)=>\{grpDongXem\(\);renderThreads\(\);\};/);
+});

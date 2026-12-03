@@ -1092,8 +1092,15 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
 #grpView{right:84px;bottom:16px;width:min(380px,calc(100vw - 32px));height:min(540px,72vh)}
 #grpList[hidden],#grpView[hidden]{display:none!important}
 #grpList header,#grpView header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.15);font:800 15px var(--f-d);min-width:0}
-#grpList header span,#grpView header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grpList header span,#grpList header span,#grpView header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #grpList header button,#grpView header button{flex:none;border:0;background:none;color:inherit;cursor:pointer;font:700 13px var(--f);opacity:.85}
+/* Nút biểu tượng trên thanh tiêu đề nhóm, cùng kiểu với thanh chat (⤢ / thùng rác / − / ×) */
+#grpList header .gIc,#grpView header .gIc{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;line-height:1}
+#grpView header .gMin{font-size:20px;opacity:.85}
+#grpView header .gIc:hover:not(:disabled){background:rgba(255,255,255,.14)}
+#grpView header .gIc:disabled{opacity:.35;cursor:default}
+#grpView header #grpTitle{flex:1;min-width:0;text-align:center}
+#grpView header #grpBack[hidden]{display:none}
 #grpRows{flex:1;min-height:0;overflow:auto;padding:8px 10px}
 .grpSec{font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin:10px 4px 4px}
 .grpRow{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:9px 10px;margin:0 0 8px;cursor:pointer;font:inherit}
@@ -1126,6 +1133,7 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
 body.light #grpList,body.light #grpView{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(238,232,255,.94));color:#2b2f45;border:2px solid #fff;box-shadow:0 18px 50px rgba(140,110,220,.28)}
 body.light #grpList header,body.light #grpView header{border-bottom:1px dashed rgba(150,130,220,.4);color:#4a3f8a}
 body.light #grpList header button,body.light #grpView header button{color:#8a6fd6;font-weight:700}
+body.light #grpView header .gIc:hover:not(:disabled){background:rgba(150,130,220,.16)}
 body.light .grpRow{background:#fff;border-color:rgba(150,130,220,.3);color:#2b2f45}
 body.light .grpChip{background:rgba(53,214,160,.25)}
 body.light .gm{background:#fff}
@@ -1219,8 +1227,8 @@ body.light #grpGuiBtn{background:#8a6fd6}
 <details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
 <div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatWipe" type="button" title="Xoá lịch sử" aria-label="Xoá lịch sử" style="padding:0 6px;margin-left:4px;line-height:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="chatMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" style="font-size:20px;line-height:1;padding:0 6px;margin-left:4px">−</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="pinMenu" class="gmenu" hidden><button id="pinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
-<div id="grpList" hidden role="dialog" aria-label="Nhóm trao đổi"><header><span>Nhóm</span><button id="grpListClose" type="button">Đóng</button></header><div id="grpRows"></div><div class="grpNoteBar" id="grpNote"></div><div class="grpNoteBar" id="grpSheets"></div></div>
-<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><span id="grpTitle"></span><button id="grpClose" type="button">Đóng</button></header><div id="grpSum"></div><div id="grpLog"></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpMention" hidden></div><div class="grpIrow"><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
+<div id="grpList" hidden role="dialog" aria-label="Nhóm trao đổi"><header><span>Nhóm</span><button id="grpListClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="grpRows"></div><div class="grpNoteBar" id="grpNote"></div><div class="grpNoteBar" id="grpSheets"></div></div>
+<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><button id="grpBack" type="button" class="gIc" title="Quay lại danh sách nhóm" aria-label="Quay lại danh sách nhóm" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><span id="grpTitle"></span><button id="grpWipe" type="button" class="gIc" disabled title="Chưa có lệnh xoá lịch sử nhóm" aria-label="Xoá lịch sử"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="grpMin" type="button" class="gIc gMin" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="grpClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="grpSum"></div><div id="grpLog"></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpMention" hidden></div><div class="grpIrow"><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
 <script src="lenh.js"></script>
 <script src="loai-file.js"></script>
 <script src="ghim.js"></script>
@@ -3019,8 +3027,10 @@ async function grpTaiDanhSach(){
   finally{GRP.dangTai=false;}
   renderGrpList();renderThreads();
 }
+// Mũi tên quay lại chỉ hiện khi có từ hai nhóm trở lên (có danh sách để quay về)
+function grpVeNutLui(){const b=$('grpBack');if(b)b.hidden=!(GRP.list&&GRP.list.length>1);}
 function renderGrpList(){
-  const box=$('grpRows');box.textContent='';
+  const box=$('grpRows');box.textContent='';grpVeNutLui();
   $('grpNote').textContent=GRP.loi||'';
   if(GRP.list){
     if(!GRP.list.length){const e=document.createElement('div');e.className='grpEmpty';e.textContent='Chưa có nhóm nào.';box.appendChild(e);}
@@ -3052,7 +3062,7 @@ function grpMoNhom(ma){
   grpMo=ma;$('grpList').hidden=true;
   const g=(GRP.list||[]).find(x=>x.ma===ma)||{ma};
   grpNhom=g;
-  $('grpTitle').textContent=grpTen(g)||ma;
+  $('grpTitle').textContent=grpTen(g)||ma;grpVeNutLui();
   $('grpSum').textContent='';$('grpLog').textContent='';$('grpXemNote').textContent='Đang tải lịch sử…';
   $('grpIn').value='';$('grpGuiNote').textContent='';grpAnMention();grpVeForm();
   $('grpView').hidden=false;renderThreads();
@@ -3060,6 +3070,13 @@ function grpMoNhom(ma){
   grpTimer=setInterval(()=>{if(!document.hidden&&grpMo===ma)grpTaiNhom(ma);},POLL.chat);
 }
 function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpMo=null;grpNhom=null;grpAnMention();$('grpView').hidden=true;}
+// Quay lại danh sách nhóm từ khung xem nhóm
+function grpVeDanhSach(){
+  grpDongXem();
+  $('grpList').hidden=false;renderGrpList();
+  if(pass)grpTaiDanhSach();
+  renderThreads();
+}
 async function grpTaiNhom(ma){
   if(!pass){if(grpMo===ma)$('grpXemNote').textContent='Chưa có mật khẩu chat. Nhập mật khẩu để xem lịch sử nhóm.';grpVeForm();return;}
   try{
@@ -3161,6 +3178,9 @@ function grpVeLog(ls){
   if(giuDay)log.scrollTop=log.scrollHeight;
 }
 $('grpListClose').onclick=()=>{$('grpList').hidden=true;renderThreads();};
+$('grpBack').onclick=()=>grpVeDanhSach();
+// Thu nhỏ (−): ẩn khung xem, nhóm vẫn nằm trong danh sách; bấm Nhóm trên dải để mở lại
+$('grpMin').onclick=()=>{grpDongXem();renderThreads();};
 $('grpClose').onclick=()=>{grpDongXem();renderThreads();};
 // Nạp danh sách nhóm khi đã có mật khẩu, rồi làm mới theo chu kỳ của dải hội thoại
 setTimeout(()=>{if(pass)grpTaiDanhSach();setInterval(()=>{if(!document.hidden&&pass)grpTaiDanhSach();},POLL.threads);},0);
