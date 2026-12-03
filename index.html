@@ -37,6 +37,8 @@ h1 .gx{font-style:normal}
 body:not(.light) .chip{background:rgba(10,14,24,.9)}
 /* Chưa có mật khẩu chat: ẩn mọi chỗ hiện số đếm hoặc tên team/agent (nút team trên quả cầu, cột Đội ngũ, số đếm đầu trang) */
 body.khoa-agent .chip,body.khoa-agent .pin,body.khoa-agent .gcard,body.khoa-agent aside,body.khoa-agent .stats,body.khoa-agent .kchip,body.khoa-agent .hud.bl,body.khoa-agent #inG3{display:none!important}
+/* Chưa có mật khẩu: cũng ẩn lớp nhãn tổ chức/agent trên quả cầu (#lab), thẻ agent, dải lọc theo tổ chức (#subbar), nút quay lại, và cả khung danh sách/tổ chức (#cols) nếu còn sót từ lần trước; chỉ giữ quả cầu, thẻ nhập mật khẩu và phần mô tả */
+body.khoa-agent #lab,body.khoa-agent #subbar,body.khoa-agent #back,body.khoa-agent #card,body.khoa-agent #cols{display:none!important}
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border-radius:10px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #back{position:absolute;left:12px;top:12px;z-index:3}
 .zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3}
@@ -2082,7 +2084,10 @@ setTimeout(()=>{loadViec();setInterval(()=>{if(!document.hidden)loadViec();},POL
 /* ---------- chat qua Cloudflare Worker ---------- */
 const WORKER_URL='https://hannahatheier.hannahvo-contact.workers.dev';
 let pass='';try{pass=localStorage.getItem('vpd-pass')||sessionStorage.getItem('vpd-pass')||''}catch(_){}
-function setPass(v){pass=(v||'').trim();try{if(pass){localStorage.setItem('vpd-pass',pass);sessionStorage.removeItem('vpd-pass');}else{localStorage.removeItem('vpd-pass');sessionStorage.removeItem('vpd-pass');}}catch(_){}document.body.classList.toggle('khoa-agent',!pass);$('passState').textContent=pass?'Đã bật chat':'Chỉ xem';}
+function setPass(v){pass=(v||'').trim();try{if(pass){localStorage.setItem('vpd-pass',pass);sessionStorage.removeItem('vpd-pass');}else{localStorage.removeItem('vpd-pass');sessionStorage.removeItem('vpd-pass');}}catch(_){}document.body.classList.toggle('khoa-agent',!pass);
+  // Chưa có mật khẩu: đưa giao diện về quả cầu toàn cảnh (không để lại danh sách tổ chức hay đang zoom vào một tổ chức từ lần đã nhập mật khẩu)
+  if(!pass){if($('stage').hidden)setMode3d(true);if(state.org)zoomAll();}
+  $('passState').textContent=pass?'Đã bật chat':'Chỉ xem';}
 $('passClear').onclick=()=>{setPass('');loadAgents();if(xoaViec())renderCols();$('passModal').hidden=false;};
 setPass(pass);
 loadAgents();
