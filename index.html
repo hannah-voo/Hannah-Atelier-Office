@@ -2372,7 +2372,8 @@ function addMsgTools(d,text,mine,idx){
   d.appendChild(bar);
   // Rời chuột khỏi tin: giữ nút thêm 1,5 giây để kịp bấm; rê sang tin khác thì ẩn nút của tin cũ ngay
   if(!CHAT_TOUCH){let tbT=null;d.addEventListener('mouseenter',()=>{clearTimeout(tbT);document.querySelectorAll('.m.tb').forEach(x=>{if(x!==d)x.classList.remove('tb');});d.classList.add('tb');});d.addEventListener('mouseleave',()=>{clearTimeout(tbT);tbT=setTimeout(()=>d.classList.remove('tb'),1500);});}
-  d.addEventListener('click',e=>{if(e.target.closest('.mtb'))return;if(CHAT_TOUCH){const was=d.classList.contains('tb');document.querySelectorAll('.m.tb').forEach(x=>x.classList.remove('tb'));if(!was)d.classList.add('tb');}});
+  // Chạm để mở thanh nút: đổi lớp qua doiThanhGiuCuoi, nên khi đang ở cuối khung thì khung cuộn theo và thanh nút (40px dưới bong bóng) không bị mép khung cắt hay đè lên tin kế bên.
+  d.addEventListener('click',e=>{if(e.target.closest('.mtb'))return;if(CHAT_TOUCH){doiThanhGiuCuoi(()=>{const was=d.classList.contains('tb');document.querySelectorAll('.m.tb').forEach(x=>x.classList.remove('tb'));if(!was)d.classList.add('tb');});}});
 }
 // ---------- ghim tin nhắn (lưu trong trình duyệt, theo từng agent; logic ở ghim.js) ----------
 const GHIM_KEY='vpd-ghim';
