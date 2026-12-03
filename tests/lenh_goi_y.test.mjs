@@ -78,9 +78,4 @@ test('menu "/" có model mặc định kèm tên model, theo mã của agent', (
   assert.equal(macDinh('bq-10').mo_ta, 'Model mặc định: DeepSeek deepseek-v4-flash (mã F)');
 });
 
-test('mọi agent trong agents.json đều có mã model', () => {
-  const agents = JSON.parse(readFileSync(fileURLToPath(new URL('../agents.json', import.meta.url)), 'utf8')).agents;
-  const thieu = agents.filter((a) => !MA_THEO_AGENT[a.id]).map((a) => a.id);
-  assert.deepEqual(thieu, []);
-});
 

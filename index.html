@@ -1504,11 +1504,11 @@ function showCard(ag){
 
 /* ---------- panels ---------- */
 function renderStats(){
-  const a=state.agents;
-  $('sAll').textContent=a.length;
-  $('sRd').textContent=a.filter(x=>x.status==='ready').length;
-  $('sWt').textContent=a.filter(x=>x.status==='waiting').length;
-  $('sPl').textContent=a.filter(x=>x.status==='planned').length;
+  const a=state.agents,so=n=>a.length?n:'–'; // chưa có danh sách (chưa nhập mật khẩu) thì hiện –, không hiện 0
+  $('sAll').textContent=so(a.length);
+  $('sRd').textContent=so(a.filter(x=>x.status==='ready').length);
+  $('sWt').textContent=so(a.filter(x=>x.status==='waiting').length);
+  $('sPl').textContent=so(a.filter(x=>x.status==='planned').length);
 }
 function renderList(){
   const L=$('list');L.textContent='';
@@ -1858,7 +1858,7 @@ function renderCols(){
   if(!hienViec){L.appendChild(theKhoaViec());}
   else{
   const tc=ce('div','dcard');tc.appendChild(ce('div','ct','Tiến độ công việc'));
-  if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào trong agents.json.'));}
+  if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào.'));}
   else{tc.appendChild(ringBox([{v:done,col:C_OK},{v:doing,col:C_DO},{v:late,col:C_LATE}],130,14,donePct+'%'));const lg=ce('div');lg.style.marginTop='10px';lg.append(legendRow('Hoàn thành',done,C_OK),legendRow('Đang xử lý',doing,C_DO),legendRow('Trễ hạn',late,C_LATE));tc.appendChild(lg);}
   L.appendChild(tc);
   }
