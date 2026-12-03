@@ -1204,7 +1204,7 @@ body.light #grpGuiBtn{background:#8a6fd6}
 
   <section class="dash" id="cols" hidden></section>
   
-  <div class="note">Trạng thái lấy từ agents.json (dữ liệu mẫu, sửa file để đổi). Kéo để xoay, cuộn để phóng to, bấm tổ chức để vào văn phòng, bấm robot để xem chi tiết.</div>
+  <div class="note">Trạng thái lấy từ máy chủ sau khi nhập mật khẩu chat. Kéo để xoay, cuộn để phóng to, bấm tổ chức để vào văn phòng, bấm robot để xem chi tiết.</div>
 </div>
 
 <details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
@@ -1502,11 +1502,11 @@ function showCard(ag){
 
 /* ---------- panels ---------- */
 function renderStats(){
-  const a=state.agents;
-  $('sAll').textContent=a.length;
-  $('sRd').textContent=a.filter(x=>x.status==='ready').length;
-  $('sWt').textContent=a.filter(x=>x.status==='waiting').length;
-  $('sPl').textContent=a.filter(x=>x.status==='planned').length;
+  const a=state.agents,so=n=>a.length?n:'–'; // chưa có danh sách (chưa nhập mật khẩu) thì hiện –, không hiện 0
+  $('sAll').textContent=so(a.length);
+  $('sRd').textContent=so(a.filter(x=>x.status==='ready').length);
+  $('sWt').textContent=so(a.filter(x=>x.status==='waiting').length);
+  $('sPl').textContent=so(a.filter(x=>x.status==='planned').length);
 }
 function renderList(){
   const L=$('list');L.textContent='';
@@ -1516,7 +1516,7 @@ function renderList(){
     return;
   }
   if(state.tab==='task'){L.innerHTML='<div class="empty">Chỉ xem. Việc được giao ở bản riêng.</div>';return}
-  if(!state.agents.length){L.innerHTML='<div class="empty">Chưa có dữ liệu agent.</div>';return}
+  if(!state.agents.length){L.innerHTML='<div class="empty">'+(!pass?'Nhập mật khẩu chat để xem danh sách agent.':state.agentsLoi?'Chưa tải được danh sách agent.':'Chưa có dữ liệu agent.')+'</div>';return}
   ORGS.forEach(o=>{
     const list=state.agents.filter(a=>a.dept===o.id&&visibleFor(a)).sort((x,y)=>(x.order||0)-(y.order||0));
     if(!list.length)return;
@@ -1856,7 +1856,7 @@ function renderCols(){
   if(!hienViec){L.appendChild(theKhoaViec());}
   else{
   const tc=ce('div','dcard');tc.appendChild(ce('div','ct','Tiến độ công việc'));
-  if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào trong agents.json.'));}
+  if(!tTot){tc.appendChild(ce('div','mut','Chưa có việc nào.'));}
   else{tc.appendChild(ringBox([{v:done,col:C_OK},{v:doing,col:C_DO},{v:late,col:C_LATE}],130,14,donePct+'%'));const lg=ce('div');lg.style.marginTop='10px';lg.append(legendRow('Hoàn thành',done,C_OK),legendRow('Đang xử lý',doing,C_DO),legendRow('Trễ hạn',late,C_LATE));tc.appendChild(lg);}
   L.appendChild(tc);
   }
@@ -2053,13 +2053,7 @@ function tick(){$('clock').textContent=new Date().toLocaleTimeString('vi-VN',{ti
 {const rb=$('reloadBtn');if(rb)rb.onclick=async()=>{rb.classList.add('spin');try{if(window.caches&&caches.keys){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}}catch(_){}
   const u=new URL(location.href);u.searchParams.set('_r',Date.now().toString(36));setTimeout(()=>location.replace(u.toString()),350);};}
 tick();setInterval(tick,1000);
-fetch('agents.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  state.agents=d.agents||[];state.activity=d.activity||[];state.tasks=d.tasks||[];
-  placeRobots();renderStats();renderList();setMode3d(g3d.checked);
-  renderThreads();if(pass)pollThreads().catch(()=>{});
-}).catch(()=>{
-  $('list').innerHTML='<div class="empty">Không tải được agents.json.</div>';
-});
+// Danh sách agent không còn tải công khai: chỉ lấy từ Worker sau khi có mật khẩu chat (xem loadAgents trong phần chat).
 // Số liệu việc (tên việc, tiến độ, link sheet) chỉ tải khi đã có mật khẩu chat, và gửi kèm mật khẩu để Worker kiểm tra.
 // Chưa có mật khẩu thì không gọi Worker và không giữ dữ liệu việc trong trang.
 let viecSig='';
@@ -2072,13 +2066,25 @@ setTimeout(()=>{loadViec();setInterval(()=>{if(!document.hidden)loadViec();},POL
 const WORKER_URL='https://hannahatheier.hannahvo-contact.workers.dev';
 let pass='';try{pass=localStorage.getItem('vpd-pass')||sessionStorage.getItem('vpd-pass')||''}catch(_){}
 function setPass(v){pass=(v||'').trim();try{if(pass){localStorage.setItem('vpd-pass',pass);sessionStorage.removeItem('vpd-pass');}else{localStorage.removeItem('vpd-pass');sessionStorage.removeItem('vpd-pass');}}catch(_){}$('passState').textContent=pass?'Đã bật chat':'Chỉ xem';}
-$('passClear').onclick=()=>{setPass('');if(xoaViec())renderCols();$('passModal').hidden=false;};
+$('passClear').onclick=()=>{setPass('');xoaViec();loadAgents();$('passModal').hidden=false;};
 setPass(pass);
 function closePM(){$('passModal').hidden=true;}
-$('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';renderCols();loadViec();}};
+$('pmOk').onclick=()=>{const v=$('pmIn').value.trim();if(v){setPass(v);closePM();$('pmIn').value='';renderCols();loadViec();loadAgents();}};
 $('pmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmOk').click();});
 $('pmSkip').onclick=closePM;
+// Danh sách agent: chỉ lấy từ Worker khi đã có mật khẩu chat (POST /agents_danh_sach, gửi kèm { pass }). Chưa có mật khẩu thì xoá danh sách đang giữ trên trang.
+const xoaAgents=()=>{const co=state.agents.length>0||state.activity.length>0;state.agents=[];state.activity=[];return co;};
+function veLaiAgents(){placeRobots();renderStats();renderList();setMode3d(g3d.checked);}
+const loadAgents=()=>{
+  if(!pass){xoaAgents();state.agentsLoi=false;veLaiAgents();renderThreads();return Promise.resolve();}
+  return fetch(WORKER_URL+'/agents_danh_sach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass}),cache:'no-store'})
+    .then(r=>{if(r.status===401||r.status===403)throw new Error('sai mật khẩu');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(d=>{if(!pass)return;state.agents=Array.isArray(d.agents)?d.agents:[];state.activity=Array.isArray(d.activity)?d.activity:[];state.agentsLoi=false;veLaiAgents();renderThreads();pollThreads().catch(()=>{});})
+    .catch(()=>{if(!pass)return;xoaAgents();state.agentsLoi=true;veLaiAgents();});
+};
 if(!pass)$('passModal').hidden=false;
+// Chạy sau khi toàn bộ script khai báo xong (POLL, GRP_ICON_GALAXY, ...), giống loadViec
+setTimeout(loadAgents,0);
 let chatA=null,chatTimer=null,threadTimer=null;
 /* ---------- khung chat: nhớ vị trí cuộn, nút "↓ n tin mới", thông tin agent (chỉ trong bộ nhớ trang) ---------- */
 const chatPos={},unseenN={},asstN={};

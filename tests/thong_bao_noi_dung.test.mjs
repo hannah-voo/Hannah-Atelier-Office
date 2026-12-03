@@ -14,7 +14,8 @@ const TB = require(fileURLToPath(new URL('../thong_bao.js', import.meta.url)));
 const SRC_TB = readFileSync(fileURLToPath(new URL('../thong_bao.js', import.meta.url)), 'utf8');
 const SRC_SW = readFileSync(fileURLToPath(new URL('../sw.js', import.meta.url)), 'utf8');
 const HTML = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
-const AGENTS = JSON.parse(readFileSync(fileURLToPath(new URL('../agents.json', import.meta.url)), 'utf8')).agents;
+// Danh sách agent không còn nằm trong repo; test chỉ cần một agent mẫu cho các giả lập bên dưới.
+const AGENTS = [{ id: 'cmd-01', name: 'Nova' }];
 
 // --- Tiêu đề, dòng việc, đoạn đầu câu trả lời ---
 
@@ -114,10 +115,11 @@ test('toast dùng hình robot (robot.png) làm avatar, không còn chữ cái đ
 
 // --- Dữ liệu payload do Worker gửi ---
 
-test('payload hợp lệ cần có agent; thiếu agent hoặc hỏng thì null', () => {
+test('payload hợp lệ cần có agent; ten không bắt buộc; thiếu agent hoặc hỏng thì null', () => {
   assert.deepEqual(TB.docDuLieuPush({ agent: 'cmd-01', chu_de: 'Migration', tra_loi: 'Xong' }), {
-    agent: 'cmd-01', chu_de: 'Migration', tra_loi: 'Xong',
+    agent: 'cmd-01', ten: '', chu_de: 'Migration', tra_loi: 'Xong',
   });
+  assert.equal(TB.docDuLieuPush({ agent: 'cmd-01', ten: 'Nova' }).ten, 'Nova');
   assert.equal(TB.docDuLieuPush({ chu_de: 'x' }), null);
   assert.equal(TB.docDuLieuPush(null), null);
   assert.equal(TB.docDuLieuPush('chuỗi'), null);
@@ -158,9 +160,9 @@ function chayServiceWorker({ data, inbox, agents }) {
   return { event, shown, fetched };
 }
 
-test('sw.js thật: push có payload thì dùng agent và nội dung trong payload, không gọi /inbox', async () => {
+test('sw.js thật: push có payload thì dùng ten và nội dung trong payload, không gọi mạng', async () => {
   const sw = chayServiceWorker({
-    data: { agent: 'cmd-01', chu_de: 'Migration', tra_loi: '`20261130_093121_phase4_collections` đã chạy trên Neon dev.' },
+    data: { agent: 'cmd-01', ten: 'Nova', chu_de: 'Migration', tra_loi: '`20261130_093121_phase4_collections` đã chạy trên Neon dev.' },
     agents: { agents: AGENTS },
   });
   await sw.event.waited;
@@ -168,17 +170,18 @@ test('sw.js thật: push có payload thì dùng agent và nội dung trong paylo
   assert.equal(sw.shown[0].title, 'Nova - Claude finished');
   assert.equal(sw.shown[0].opts.body, 'Migration\n`20261130_093121_phase4_collections` đã chạy trên Neon dev.');
   assert.equal(sw.shown[0].opts.requireInteraction, true);
-  assert.ok(!sw.fetched.some((u) => u.includes('/inbox')), 'không được gọi /inbox khi đã có payload');
+  assert.deepEqual(sw.fetched, [], 'không gọi /inbox hay danh sách agent công khai');
 });
 
-test('sw.js thật: push không có payload thì vẫn lấy agent từ /inbox như trước', async () => {
+test('sw.js thật: push không có payload thì hiện tiêu đề mặc định, không gọi mạng', async () => {
   const sw = chayServiceWorker({
     data: undefined,
     inbox: { items: [{ agent: 'cmd-01', ms: 5 }] },
     agents: { agents: AGENTS },
   });
   await sw.event.waited;
-  assert.equal(sw.shown[0].title, 'Nova - Claude finished');
+  assert.equal(sw.shown[0].title, 'Hannah Atelier');
+  assert.deepEqual(sw.fetched, []);
   assert.equal(sw.shown[0].opts.body, 'Có tin mới từ agent 💬');
 });
 

@@ -12,7 +12,8 @@ const require = createRequire(import.meta.url);
 const TB = require(fileURLToPath(new URL('../thong_bao.js', import.meta.url)));
 const SRC_TB = readFileSync(fileURLToPath(new URL('../thong_bao.js', import.meta.url)), 'utf8');
 const SRC_SW = readFileSync(fileURLToPath(new URL('../sw.js', import.meta.url)), 'utf8');
-const AGENTS = JSON.parse(readFileSync(fileURLToPath(new URL('../agents.json', import.meta.url)), 'utf8')).agents;
+// Danh sách agent không còn nằm trong repo (lấy từ Worker sau mật khẩu), nên test dùng vài mẫu cố định.
+const AGENTS = [{ id: 'cmd-01', name: 'Nova' }, { id: 'bq-10', name: 'Sol' }];
 
 test('tiêu đề có dạng "<tên> - Claude finished"', () => {
   assert.equal(TB.tieuDe('cmd-01', 'Nova'), 'Nova - Claude finished');
@@ -45,7 +46,7 @@ test('chọn agent có ms lớn nhất trong /inbox; danh sách rỗng hoặc h�
   assert.equal(TB.chonAgentMoiNhat([null, { ms: 5 }]), null);
 });
 
-test('tên agent lấy đúng từ agents.json; id lạ thì null', () => {
+test('tên agent tra đúng trong danh sách truyền vào; id lạ thì null', () => {
   assert.equal(TB.timTenAgent(AGENTS, 'cmd-01'), 'Nova');
   assert.equal(TB.timTenAgent(AGENTS, 'khong-co'), null);
   assert.equal(TB.timTenAgent(AGENTS, null), null);
@@ -87,14 +88,15 @@ function chayServiceWorker(fetchJsonData) {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-test('sw.js thật: push hiện "<agent> - Claude finished", requireInteraction, không có nút hành động', async () => {
-  const sw = chayServiceWorker({
-    inbox: { items: [{ agent: 'cmd-01', ms: 5 }] },
-    agents: { agents: AGENTS },
-  });
+function chayPush(sw, data) {
   let waited;
-  sw.listeners.push({ waitUntil: (p) => { waited = p; } });
-  await waited;
+  sw.listeners.push({ data: data === undefined ? undefined : { json: () => data }, waitUntil: (p) => { waited = p; } });
+  return waited;
+}
+
+test('sw.js thật: push có ten trong payload thì hiện "<ten> - Claude finished", requireInteraction, không có nút hành động', async () => {
+  const sw = chayServiceWorker({ inbox: undefined, agents: undefined });
+  await chayPush(sw, { agent: 'cmd-01', ten: 'Nova', chu_de: '', tra_loi: '' });
   await flush();
   assert.equal(sw.shown.length, 1);
   assert.equal(sw.shown[0].title, 'Nova - Claude finished');
@@ -103,11 +105,10 @@ test('sw.js thật: push hiện "<agent> - Claude finished", requireInteraction,
   assert.equal(sw.shown[0].opts.actions, undefined);
 });
 
-test('sw.js thật: inbox và agents.json lỗi thì vẫn hiện tiêu đề mặc định', async () => {
-  const sw = chayServiceWorker({ inbox: undefined, agents: undefined });
-  let waited;
-  sw.listeners.push({ waitUntil: (p) => { waited = p; } });
-  await waited;
+test('sw.js thật: push không có ten (không có payload) thì hiện tiêu đề mặc định, không gọi mạng', async () => {
+  const sw = chayServiceWorker({ inbox: { items: [{ agent: 'cmd-01', ms: 5 }] }, agents: { agents: AGENTS } });
+  await chayPush(sw, undefined);
+  await flush();
   assert.equal(sw.shown[0].title, 'Hannah Atelier');
   assert.equal(sw.shown[0].opts.requireInteraction, true);
 });

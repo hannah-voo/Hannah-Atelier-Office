@@ -71,7 +71,7 @@
     return best ? best.agent : null;
   }
 
-  // Tên hiển thị của agent theo id trong danh sách agents.json, hoặc null.
+  // Tên hiển thị của agent theo id trong danh sách truyền vào, hoặc null.
   function timTenAgent(list, id) {
     if (!id) return null;
     const ds = Array.isArray(list) ? list : [];
@@ -79,10 +79,10 @@
     return a && a.name ? a.name : null;
   }
 
-  // Dữ liệu push do Worker gửi (JSON): {agent, chu_de, tra_loi}. Trả về null nếu không đúng dạng.
+  // Dữ liệu push do Worker gửi (JSON): {agent, ten, chu_de, tra_loi}; ten là tên hiển thị của agent (không bắt buộc). Trả về null nếu không đúng dạng.
   function docDuLieuPush(data) {
     if (!data || typeof data !== 'object' || !data.agent) return null;
-    return { agent: String(data.agent), chu_de: data.chu_de || '', tra_loi: data.tra_loi || '' };
+    return { agent: String(data.agent), ten: data.ten ? String(data.ten) : '', chu_de: data.chu_de || '', tra_loi: data.tra_loi || '' };
   }
 
   const api = {
