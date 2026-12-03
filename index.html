@@ -2002,7 +2002,8 @@ function renderCols(){
   });
   tp.appendChild(tb);
   const tlist=ce('div','tlist');Array.from(tp.children).forEach(ch=>{if(!ch.classList.contains('tphead'))tlist.appendChild(ch);});tp.appendChild(tlist);
-  c.appendChild(tp);
+  // Chưa có mật khẩu chat thì không vẽ bảng agent và bộ lọc team (tp); chỉ còn thẻ nhập mật khẩu và phần mô tả
+  if(pass)c.appendChild(tp);
   c.querySelectorAll('.dhead,.ovh-hero,.kchip,.dcard,.ocard,.rcard,.bcol,.cal').forEach(el=>el.classList.add('reveal'));revealAll(c);
   tp.scrollTop=keepTop;window.scrollTo({top:keepWin,behavior:'instant'});
 }
