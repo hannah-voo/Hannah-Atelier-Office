@@ -1114,8 +1114,13 @@ body:not(.light) #toastBox .toast .toast-x{background:rgba(255,255,255,.16);bord
 #grpView.big{right:16px;left:auto;bottom:20px;width:calc(100vw - 130px);height:calc(100vh - 40px)}
 @media (max-width:640px){#grpZoom{display:none!important}}
 #grpRows{flex:1;min-height:0;overflow:auto;padding:8px 10px}
-.grpSec{font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin:10px 4px 4px}
+/* Tiêu đề mục (Đang làm / Đã rã): tách hẳn bằng khoảng trống và vạch kẻ, mục đầu không cần vạch */
+.grpSec{font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin:4px 4px 8px}
+.grpSec.sep{margin-top:18px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.22)}
 .grpRow{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:9px 10px;margin:0 0 8px;cursor:pointer;font:inherit}
+/* Nhóm đã rã: làm mờ nhẹ, viền nét đứt; nhãn "đã rã" nằm ở góc phải dòng */
+.grpRow.ra{opacity:.6;border-style:dashed;background:rgba(255,255,255,.03)}
+.grpRow.ra:hover{opacity:.8}
 .grpTop{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}
 .grpTop b{font:800 13px var(--f-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grpChip{flex:none;font:700 10px var(--f);padding:2px 8px;border-radius:999px;background:rgba(53,214,160,.22)}
@@ -1147,6 +1152,8 @@ body.light #grpList header,body.light #grpView header{border-bottom:1px dashed r
 body.light #grpList header button,body.light #grpView header button{color:#8a6fd6;font-weight:700}
 body.light #grpView header .gIc:hover:not(:disabled){background:rgba(150,130,220,.16)}
 body.light .grpRow{background:#fff;border-color:rgba(150,130,220,.3);color:#2b2f45}
+body.light .grpRow.ra{background:rgba(255,255,255,.7)}
+body.light .grpSec.sep{border-top-color:rgba(150,130,220,.4)}
 body.light .grpChip{background:rgba(53,214,160,.25)}
 body.light .gm{background:#fff}
 body.light .gmTag{background:rgba(53,214,160,.3)}
@@ -1171,7 +1178,8 @@ body.light #grpForm{border-top-color:rgba(150,130,220,.4)}
 body.light #grpMention{background:#fff;color:#2b2f45;border-color:rgba(150,130,220,.4)}
 body.light #grpMention button:hover,body.light #grpMention button.on{background:rgba(150,130,220,.16)}
 body.light #grpGuiBtn{background:#8a6fd6}
-@media (max-width:640px){#grpList{left:8px;right:8px;bottom:8px;width:auto;max-height:70vh}#grpView{left:8px;right:8px;bottom:8px;width:auto;height:min(600px,80vh)}#grpIn{font-size:16px}}
+/* Trên điện thoại: khung danh sách nhóm chừa đáy (safe-area + 72px) để không sát mép và không che thanh chat ở dưới */
+@media (max-width:640px){#grpList{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);width:auto;max-height:min(70vh,calc(100vh - 120px - env(safe-area-inset-bottom,0px)))}#grpList #grpRows{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#grpView{left:8px;right:8px;bottom:8px;width:auto;height:min(600px,80vh)}#grpIn{font-size:16px}}
 </style>
 </head>
 <body class="khoa-agent">
@@ -3048,7 +3056,7 @@ function renderGrpList(){
     if(!GRP.list.length){const e=document.createElement('div');e.className='grpEmpty';e.textContent='Chưa có nhóm nào.';box.appendChild(e);}
     [['Đang làm',g=>g.trang_thai==='mo'],['Đã rã',g=>g.trang_thai!=='mo']].forEach(([nhan,ok])=>{
       const ds=GRP.list.filter(ok);if(!ds.length)return;
-      const h=document.createElement('div');h.className='grpSec';h.textContent=nhan+' · '+ds.length;box.appendChild(h);
+      const h=document.createElement('div');h.className='grpSec'+(box.childElementCount?' sep':'');h.textContent=nhan+' · '+ds.length;box.appendChild(h);
       ds.forEach(g=>box.appendChild(grpDong(g)));
     });
   }
@@ -3058,6 +3066,7 @@ function renderGrpList(){
 function grpDong(g){
   const mo=g.trang_thai==='mo';
   const b=document.createElement('button');b.type='button';b.className='grpRow '+(mo?'mo':'ra');
+  if(!mo)b.setAttribute('aria-label',(grpTen(g)||'Nhóm')+' (đã rã)');
   const top=document.createElement('div');top.className='grpTop';
   const t=document.createElement('b');t.textContent=grpTen(g);
   const c=document.createElement('span');c.className='grpChip';c.textContent=mo?'đang làm':'đã rã';
