@@ -34,9 +34,10 @@ test('thanh danh sách nhóm dùng nút × dạng biểu tượng thay cho chữ
   assert.doesNotMatch(h, />Đóng</);
 });
 
-test('mũi tên quay lại nằm đầu thanh xem nhóm, mặc định ẩn', () => {
+test('nút quay lại là dấu < (ký tự <) nằm đầu thanh xem nhóm, mặc định ẩn', () => {
   const h = headerOf('grpView');
-  assert.match(h, /<header><button id="grpBack" type="button" class="gIc"[^>]*aria-label="Quay lại danh sách nhóm"[^>]*hidden>/);
+  assert.match(h, /<header><button id="grpBack" type="button" class="gIc"[^>]*aria-label="Quay lại danh sách nhóm"[^>]*hidden>&lt;<\/button>/);
+  assert.doesNotMatch(h, /←/);
 });
 
 test('grpVeNutLui chỉ hiện mũi tên khi có hơn một nhóm, và được gọi khi vẽ danh sách và mở nhóm', () => {
