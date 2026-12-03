@@ -1,0 +1,166 @@
+// Kiểm thử nút Duyệt/Không duyệt của nhóm trên Office (index.html: grpVeNut, grpBamNut, grpTaiNhom).
+// Phần tĩnh: /nhom_xem trả nut_duyet và khung nhóm vẽ nó; bấm thì gửi POST /nhom_gui với nut { ma, chon }, không kèm noi_dung.
+// Phần chạy: lấy đúng khối hàm từ index.html, chạy với DOM giả, kiểm tra nút ẩn sau khi bấm và hiện trạng thái đã chọn.
+// Chạy từ thư mục gốc repo: node --test tests/*.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const HTML = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
+const NUT_START = HTML.indexOf('// Nút Duyệt/Không duyệt của nhóm đang chờ Hannah duyệt');
+const NUT_END = HTML.indexOf("$('grpListClose').onclick", NUT_START);
+const NUT_JS = HTML.slice(NUT_START, NUT_END);
+
+test('khối nút Duyệt nằm trong index.html và có đủ hàm vẽ, bấm', () => {
+  assert.ok(NUT_START > 0 && NUT_END > NUT_START, 'không thấy khối nút Duyệt của nhóm');
+  assert.match(NUT_JS, /function grpVeNut\(nut\)\{/);
+  assert.match(NUT_JS, /async function grpBamNut\(n,chon\)\{/);
+});
+
+test('/nhom_xem có nut_duyet thì khung nhóm vẽ nút; khung nhóm đọc d.nut_duyet sau mỗi lần tải', () => {
+  assert.match(HTML, /grpVeLog\(Array\.isArray\(d\.lich_su\)\?d\.lich_su:\[\]\);grpVeNut\(d\.nut_duyet\|\|null\);/);
+});
+
+test('bấm gửi POST /nhom_gui với nut { ma, chon } kèm ma nhóm, không gửi noi_dung', () => {
+  assert.match(NUT_JS, /grpApi\(GRP_API\.gui,\{ma:n\.nhom,nut:\{ma:n\.ma,chon\}\}\)/);
+  assert.doesNotMatch(NUT_JS, /noi_dung/);
+});
+
+test('nút dùng lớp Yes/No có sẵn (tduyet, tbtn ok/no, nutKq); chữ từ máy chủ đưa vào bằng textContent', () => {
+  assert.match(NUT_JS, /bar\.className='tduyet'/);
+  assert.match(NUT_JS, /b\.className='tbtn '\+\(l\.chon==='yes'\?'ok':'no'\)/);
+  assert.match(NUT_JS, /kq\.className='nutKq';kq\.textContent=n\.ket_qua/);
+  assert.match(NUT_JS, /tieu\.textContent=n\.cau_hoi/);
+  assert.doesNotMatch(NUT_JS, /innerHTML/);
+});
+
+// ---- Chạy thật khối hàm với DOM giả ----
+
+function taoDom() {
+  const el = (tag) => {
+    const e = {
+      tag, className: '', textContent: '', type: '', disabled: false, onclick: null, children: [], _cha: null,
+      appendChild(c) { c._cha = this; this.children.push(c); return c; },
+      remove() { if (this._cha) this._cha.children = this._cha.children.filter((x) => x !== this); this._cha = null; },
+      querySelectorAll(sel) { const cls = sel.slice(1); return this.children.filter((c) => c.className.split(' ').includes(cls)); },
+      get childElementCount() { return this.children.length; },
+    };
+    return e;
+  };
+  return { el, log: el('div') };
+}
+
+// Dựng khối hàm trong một hàm, có DOM giả, biến nhóm và grpApi/grpTaiNhom ghi lại lời gọi
+function dungKhoi({ apiTraVe, apiLoi } = {}) {
+  const dom = taoDom();
+  const goi = [];
+  const body = `
+    const document = { createElement: (tag) => DOC.el(tag) };
+    let grpMo = 'NH-7', pass = 'mk';
+    const GRP_API = { gui: '/nhom_gui' };
+    const $ = (id) => (id === 'grpLog' ? LOG : null);
+    const grpApi = async (path, payload) => { CALLS.push([path, payload]); if (APILOI) throw new Error(APILOI); return APITRAVE; };
+    const grpTaiNhom = (ma) => { TAI.push(ma); };
+    ${NUT_JS}
+    return { grpVeNut, grpBamNut, grpNutTheo, setMo: (v) => { grpMo = v; }, setPass: (v) => { pass = v; } };
+  `;
+  const f = new Function('LOG', 'DOC', 'CALLS', 'TAI', 'APILOI', 'APITRAVE', body);
+  const TAI = [];
+  const api = f(dom.log, dom, goi, TAI, apiLoi || null, apiTraVe || {});
+  return { ...api, log: dom.log, goi, TAI, el: dom.el };
+}
+
+const NUT_SERVER = {
+  ma: 'ABC123', cau_hoi: 'Duyệt cho nhóm trao đổi tiếp tục?',
+  nut: [{ nhan: 'Duyệt', chon: 'yes' }, { nhan: 'Không duyệt', chon: 'no' }],
+};
+
+function theThe(log) {
+  return log.children.filter((c) => c.className.split(' ').includes('grpNut'));
+}
+function cacNut(the) {
+  const bar = the.children.find((c) => c.className === 'tduyet');
+  return bar ? bar.children : [];
+}
+
+test('nút đang chờ: hai nút Duyệt (ok) và Không duyệt (no), cùng kiểu với Yes/No', () => {
+  const k = dungKhoi();
+  k.grpVeNut(NUT_SERVER);
+  const the = theThe(k.log);
+  assert.equal(the.length, 1);
+  assert.equal(the[0].children[0].children[0].textContent, 'Duyệt cho nhóm trao đổi tiếp tục?');
+  const nut = cacNut(the[0]);
+  assert.deepEqual(nut.map((b) => b.textContent), ['Duyệt', 'Không duyệt']);
+  assert.deepEqual(nut.map((b) => b.className), ['tbtn ok', 'tbtn no']);
+  assert.ok(nut.every((b) => b.disabled === false));
+});
+
+test('bấm Duyệt: gửi nut { ma, chon } tới /nhom_gui; sau đó nút ẩn và hiện "Đã duyệt"', async () => {
+  const k = dungKhoi({ apiTraVe: { ok: true, ma: 'NH-7', da_duyet: true } });
+  k.grpVeNut(NUT_SERVER);
+  const n = k.grpNutTheo.ABC123;
+  await k.grpBamNut(n, 'yes');
+  assert.deepEqual(k.goi, [['/nhom_gui', { ma: 'NH-7', nut: { ma: 'ABC123', chon: 'yes' } }]]);
+  const the = theThe(k.log);
+  assert.equal(the.length, 1);
+  assert.equal(cacNut(the[0]).length, 0, 'nút phải ẩn sau khi bấm');
+  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã duyệt. Các thành viên trao đổi trong nhóm.');
+  assert.deepEqual(k.TAI, ['NH-7'], 'tải lại khung nhóm sau khi bấm');
+});
+
+test('bấm Không duyệt: gửi chon no; máy chủ báo nhóm rã thì hiện "Đã không duyệt"', async () => {
+  const k = dungKhoi({ apiTraVe: { ok: true, da_ra: true } });
+  k.grpVeNut(NUT_SERVER);
+  await k.grpBamNut(k.grpNutTheo.ABC123, 'no');
+  assert.deepEqual(k.goi[0][1].nut, { ma: 'ABC123', chon: 'no' });
+  const the = theThe(k.log);
+  assert.equal(cacNut(the[0]).length, 0);
+  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã không duyệt. Nhóm đã rã.');
+});
+
+test('sau khi bấm, lần tải lại không có nut_duyet nữa vẫn hiện kết quả đã chọn', async () => {
+  const k = dungKhoi({ apiTraVe: { ok: true, da_duyet: true } });
+  k.grpVeNut(NUT_SERVER);
+  await k.grpBamNut(k.grpNutTheo.ABC123, 'yes');
+  k.grpVeNut(null);
+  const the = theThe(k.log);
+  assert.equal(the.length, 1);
+  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã duyệt. Các thành viên trao đổi trong nhóm.');
+});
+
+test('lỗi khi gửi: không cho bấm lại, báo lỗi (tránh duyệt hai lần)', async () => {
+  const k = dungKhoi({ apiLoi: 'nút duyệt này đã dùng hoặc nhóm không còn chờ duyệt' });
+  k.grpVeNut(NUT_SERVER);
+  await k.grpBamNut(k.grpNutTheo.ABC123, 'yes');
+  const the = theThe(k.log);
+  assert.equal(cacNut(the[0]).length, 0);
+  assert.match(the[0].children.find((c) => c.className === 'nutKq').textContent, /^Chưa gửi được: nút duyệt này đã dùng/);
+});
+
+test('trong lúc đang gửi, nút bị khoá (không bấm được hai lần)', async () => {
+  const k = dungKhoi({ apiTraVe: { ok: true, da_duyet: true } });
+  k.grpVeNut(NUT_SERVER);
+  const n = k.grpNutTheo.ABC123;
+  n.dang = true;
+  k.grpVeNut(NUT_SERVER);
+  const nut = cacNut(theThe(k.log)[0]);
+  assert.ok(nut.every((b) => b.disabled === true));
+  await k.grpBamNut(n, 'yes');
+  assert.equal(k.goi.length, 0, 'bấm khi đang gửi không gửi thêm');
+});
+
+test('không có nut_duyet và chưa bấm gì thì không vẽ thẻ nào', () => {
+  const k = dungKhoi();
+  k.grpVeNut(null);
+  assert.equal(theThe(k.log).length, 0);
+});
+
+test('nút của nhóm khác không hiện khi đang xem nhóm này', async () => {
+  const k = dungKhoi({ apiTraVe: { ok: true, da_duyet: true } });
+  k.grpVeNut(NUT_SERVER);
+  await k.grpBamNut(k.grpNutTheo.ABC123, 'yes');
+  k.setMo('NH-8');
+  k.grpVeNut(null);
+  assert.equal(theThe(k.log).length, 0);
+});
