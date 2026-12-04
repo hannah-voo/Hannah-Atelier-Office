@@ -16,19 +16,20 @@ test('khối nút Yes/No nằm trong index.html và có đủ ba hàm', () => {
   assert.match(NUT_JS, /async function nutBam\(/);
 });
 
-test('bấm nút gửi đúng body.nut { ma, chon } kèm cid cố định và gắn agent của thẻ', () => {
-  assert.match(NUT_JS, /nutGuiCid\(c=>api\('\/chat',\{agent:n\.agent,nut:\{ma:n\.ma,chon\},cid:c\}\),'nut:'\+n\.agent\+':'\+n\.ma\+':'\+chon\)/);
+test('bấm nút gửi đúng body.nut { ma, chon } và gắn agent của thẻ', () => {
+  assert.match(NUT_JS, /api\('\/chat',\{agent:n\.agent,nut:\{ma:n\.ma,chon\}\}\)/);
   assert.doesNotMatch(NUT_JS, /api\('\/chat',\{[^}]*message:/);
 });
 
 test('/chat trả answer.nut thì được ghi nhận ở cả đường gửi thường và đường xếp hàng', () => {
-  assert.match(HTML, /nutThem\(id,d&&d\.nut\);/);
-  assert.match(HTML, /nutThem\(id,d&&d\.nut\);/);
+  assert.match(HTML, /nutThem\(guiCho\?guiCho\.id:chatA\.id,d&&d\.nut\);/);
+  assert.match(HTML, /nutThem\(it\.agent,d&&d\.nut\);/);
 });
 
 test('lịch sử tải lại thì đọc nut còn hiệu lực trong /history rồi vẽ lại thẻ', () => {
   assert.match(HTML, /d\.history\.forEach\(\(m,i\)=>\{if\(m&&m\.nut\)nutThem\(chatA\.id,m\.nut,i\);\}\);/);
   assert.match(HTML, /pendRender\(chatA\.id,pendQ\);[\s\S]*?nutVe\(chatA\.id\);/);
+  assert.match(HTML, /if\(dungChat\(\)\)nutVe\(guiCho\?guiCho\.id:chatA\.id\);/);
   // Chữ ký lịch sử phải gồm nut, để nút mới xuất hiện không bị bỏ qua khi lịch sử không đổi
   assert.match(HTML, /const sig=JSON\.stringify\(\[d\.history,d\.nut\|\|null\]\);/);
 });
