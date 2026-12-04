@@ -27,3 +27,9 @@ test('#chatWork đứng ngay trên ô nhập và là chỉ báo đang làm duy n
   assert.match(HTML, /<div class="work" id="chatWork" role="status" hidden>[\s\S]*?<\/div><form id="chatForm">/);
   assert.equal((HTML.match(/id="chatWork"/g) || []).length, 1);
 });
+
+test('tin chuyển sang Đã gửi khi agent bắt đầu trả lời (poll /status), không đợi POST /chat xong', () => {
+  assert.match(CHAT_JS, /if\(p\.s==='dang'\)pendSet\(id,p\.k,'da'\);/);
+  // Chỉ "Chưa gửi được" khi lỗi thật: nhánh lỗi là nhánh duy nhất đặt 'loi' cho lần gửi thường
+  assert.equal((CHAT_JS.match(/pendSet\(idGui,p\.k,'loi'/g) || []).length, 1);
+});
