@@ -2940,6 +2940,22 @@ async function theoDoiChat(id,p){
   if(chatA&&chatA.id===id){delete lastSig[id];await loadHist().catch(()=>{});}
 }
 function danhDauDaNhan(id,p){if(p.s==='dang')pendSet(id,p.k,'da');}
+// Nút Yes/No và Duyệt/Không duyệt của nhóm: cùng đường có cid. gui(cid) gửi nút kèm cid (cid cố định theo nút và lựa chọn,
+// nên bấm lại không chạy trùng). Sau khi máy chủ nhận, chờ kết quả qua /cid_trang: xong (ket_qua) hoặc loi (lý do).
+async function nutGuiCid(gui,cid){
+  try{await Promise.race([gui(cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),25000))]);}
+  catch(err){if(!laLoiMang(err.message))throw err;}   // mạng rớt hoặc hết giờ chờ: không biết máy chủ có nhận không, hỏi lại theo cid
+  const het=Date.now()+30*60*1000;let khongDem=0;
+  while(Date.now()<het){
+    await new Promise(r=>setTimeout(r,2000));
+    const t=await workerPost('/cid_trang',{cid}).catch(()=>null);
+    if(!t)continue;
+    if(t.trang==='loi')throw new Error(t.loi||'Lỗi không rõ');
+    if(t.trang==='xong')return String(t.ket_qua||'');
+    if(t.trang==='khong'){khongDem++;if(khongDem>=3)throw new Error('máy chủ không ghi nhận lựa chọn này, bấm lại để thử');}
+  }
+  throw new Error('chưa có kết quả từ máy chủ');
+}
 // Nút Yes/No (answer.nut của /chat, hoặc nut trong /history khi còn hiệu lực): hiện câu hỏi và hai nút. Bấm thì gửi body.nut { ma, chon } tới đúng agent, rồi hiện kết quả.
 // Thẻ chỉ mất sau khi bấm. Tải lại trang thì /history trả lại nut còn hiệu lực; kết quả đã bấm nhớ trên máy (localStorage) để không hiện lại nút.
 const nutTheo={};
@@ -2974,9 +2990,9 @@ async function nutBam(n,chon){
   const dangXem=()=>chatA&&chatA.id===n.agent;
   if(dangXem()){nutVe(n.agent);$('chatNote').textContent='👾 Đang xử lý nút…';}
   try{
-    // Gửi đúng cấu trúc worker đọc (laNutNhom): body.nut = { ma, chon }, gửi tới agent của thẻ này
-    const d=await api('/chat',{agent:n.agent,nut:{ma:n.ma,chon}});
-    n.ket_qua=String((d&&d.answer)||'Xong.');
+    // Cùng đường gửi có cid với tin chat: body.nut = { ma, chon } tới đúng agent, cid cố định theo nút và lựa chọn
+    const ket=await nutGuiCid(c=>api('/chat',{agent:n.agent,nut:{ma:n.ma,chon},cid:c}),'nut:'+n.agent+':'+n.ma+':'+chon);
+    n.ket_qua=ket||'Xong.';
     if(dangXem())$('chatNote').textContent='🔥 Xong';
   }catch(err){
     // Nút có thể đã bị máy chủ dùng trước khi lỗi, nên không cho bấm lại
@@ -3563,9 +3579,9 @@ async function grpBamNut(n,chon){
   if(n.dang||!pass)return;
   n.dang=true;grpVeNut(null);
   try{
-    // Gửi đúng cấu trúc worker đọc (xuLyNhomGui -> xuLyDuyetNhom): body.nut = { ma, chon } kèm ma nhóm
-    const d=await grpApi(GRP_API.gui,{ma:n.nhom,nut:{ma:n.ma,chon}});
-    n.ket_qua=d.da_duyet?'Đã duyệt. Các thành viên trao đổi trong nhóm.':d.da_ra?'Đã không duyệt. Nhóm đã rã.':'Đã gửi lựa chọn.';
+    // Cùng đường gửi có cid: body.nut = { ma, chon } kèm ma nhóm; kết quả (đã duyệt / đã rã) đọc qua /cid_trang
+    const ket=await nutGuiCid(c=>grpApi(GRP_API.gui,{ma:n.nhom,nut:{ma:n.ma,chon},cid:c}),'nhut:'+n.nhom+':'+n.ma+':'+chon);
+    n.ket_qua=ket||'Đã gửi lựa chọn.';
   }catch(err){
     // Nút có thể đã dùng trước khi lỗi, nên không cho bấm lại
     n.ket_qua='Chưa gửi được: '+err.message+'. Xem khung nhóm trước khi thử lại.';

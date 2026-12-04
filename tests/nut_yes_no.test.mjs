@@ -16,8 +16,8 @@ test('khối nút Yes/No nằm trong index.html và có đủ ba hàm', () => {
   assert.match(NUT_JS, /async function nutBam\(/);
 });
 
-test('bấm nút gửi đúng body.nut { ma, chon } và gắn agent của thẻ', () => {
-  assert.match(NUT_JS, /api\('\/chat',\{agent:n\.agent,nut:\{ma:n\.ma,chon\}\}\)/);
+test('bấm nút gửi đúng body.nut { ma, chon } kèm cid cố định và gắn agent của thẻ', () => {
+  assert.match(NUT_JS, /nutGuiCid\(c=>api\('\/chat',\{agent:n\.agent,nut:\{ma:n\.ma,chon\},cid:c\}\),'nut:'\+n\.agent\+':'\+n\.ma\+':'\+chon\)/);
   assert.doesNotMatch(NUT_JS, /api\('\/chat',\{[^}]*message:/);
 });
 
