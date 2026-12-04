@@ -40,8 +40,9 @@ test('@ gợi ý agent trong nhóm, lấy từ thành viên nhóm và đưa tên
 
 test('nội dung từ máy chủ (tên, tin, tóm tắt) chỉ đưa vào bằng textContent', () => {
   // Chỉ được innerHTML cho icon SVG cố định (GRP_ICON_GALAXY), không cho dữ liệu từ máy chủ
-  assert.doesNotMatch(GRP_JS.replace('b.innerHTML=GRP_ICON_GALAXY;', ''), /innerHTML/);
-  assert.match(GRP_JS, /x\.textContent=m\.noi_dung/);
+  // Tin của agent đi qua fmt (escape HTML trước rồi mới dựng bảng/đậm/code), giống chat riêng; chỉ đường này được innerHTML
+  assert.doesNotMatch(GRP_JS.replace('b.innerHTML=GRP_ICON_GALAXY;', '').replace('w.innerHTML=fmt(noi);', ''), /innerHTML/);
+  assert.match(GRP_JS, /grpVeNoi\(x,m\.noi_dung\|\|'',sys\|\|grpLaMinh\(m\)\)/);
   assert.match(GRP_JS, /who\.textContent=m\.ten/);
 });
 
