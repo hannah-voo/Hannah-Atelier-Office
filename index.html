@@ -2857,7 +2857,6 @@ async function pumpQueue(){
   const it=sendQueue.shift();
   const onIt=!!(chatA&&chatA.id===it.agent);
   dangLamTang(it.agent,1);
-  if(onIt)$('chatNote').textContent='👾 Đang gửi tin xếp hàng ('+sendQueue.length+' tin còn lại)';
   try{
     const d=await Promise.race([api('/chat',{agent:it.agent,message:it.txt,files:it.files}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);
     if(it.k)pendSet(it.agent,it.k,'da');
@@ -3051,9 +3050,9 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
   $('chatIn').value='';if(chatA)delete drafts[chatA.id];$('chatIn').style.height='';replyTo=null;showReply();
   if(sending||queueBusy){sendQueue.push({agent:idGui,txt:encSend,files,k:p.k});pendBubble(idGui,p,files);$('chatNote').textContent='⏳ Đang xếp hàng gửi: '+sendQueue.length+' tin';return;}
   pendBubble(idGui,p,files);
-  let stTimer=null;const stopSt=()=>{if(stTimer)clearInterval(stTimer);stTimer=null;};const startSt=(id)=>{stopSt();let stBusy=false;stTimer=setInterval(async()=>{if(stBusy||document.hidden)return;stBusy=true;try{const s=await api('/status',{agent:id});if(sending&&s&&s.status&&s.status.t){$('chatNote').textContent='👾 Đang '+s.status.t+'…';if(dangLam[id]){dangTxt[id]=s.status.t;chatWorkVe();}}}catch(e){}finally{stBusy=false;}},POLL.status);};
-  sending=true;dangLamTang(idGui,1);startSt(idGui);$('chatNote').textContent='👀 Đã nhận';
-  setTimeout(()=>{if(sending)$('chatNote').textContent='👾 Đang làm';},800);
+  let stTimer=null;const stopSt=()=>{if(stTimer)clearInterval(stTimer);stTimer=null;};const startSt=(id)=>{stopSt();let stBusy=false;stTimer=setInterval(async()=>{if(stBusy||document.hidden)return;stBusy=true;try{const s=await api('/status',{agent:id});if(sending&&s&&s.status&&s.status.t){if(dangLam[id]){dangTxt[id]=s.status.t;chatWorkVe();}// Agent đã bắt đầu trả lời tin này: máy chủ đã nhận, nên tin chuyển sang Đã gửi (không đợi trả lời xong)
+if(p.s==='dang')pendSet(id,p.k,'da');}}catch(e){}finally{stBusy=false;}},POLL.status);};
+  sending=true;dangLamTang(idGui,1);startSt(idGui);
   let daGui=false;
   try{
     replyTo=null;showReply();
