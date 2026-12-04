@@ -19,7 +19,7 @@ test('không ghi chữ đang làm vào #chatNote trong toàn bộ mã chat', () 
 });
 
 test('trạng thái của agent (/status) vẫn đưa vào chỉ báo #chatWork', () => {
-  assert.match(CHAT_JS, /dangTxt\[id\]=s\.status\.t;chatWorkVe\(\);/);
+  assert.match(HTML, /dangTxt\[id\]=st\.t;chatWorkVe\(\);/);
   assert.match(HTML, /function chatWorkVe\(\)\{const w=\$\('chatWork'\)/);
 });
 
@@ -29,7 +29,11 @@ test('#chatWork đứng ngay trên ô nhập và là chỉ báo đang làm duy n
 });
 
 test('tin chuyển sang Đã gửi khi agent bắt đầu trả lời (poll /status), không đợi POST /chat xong', () => {
-  assert.match(CHAT_JS, /if\(p\.s==='dang'\)pendSet\(id,p\.k,'da'\);/);
+  assert.match(HTML, /if\(dangTr&&p&&p\.s==='dang'\)pendSet\(id,p\.k,'da'\);/);
+  // Không đợi có chữ trạng thái: agent đang làm (status khác done) là đủ để báo đã nhận
+  assert.doesNotMatch(HTML, /s\.status\.t\)\{/);
+  // Tin đang gửi trong hàng đợi cũng được theo dõi như tin gửi thường
+  assert.match(HTML, /startSt\(it\.agent,/);
   // Chỉ "Chưa gửi được" khi lỗi thật: nhánh lỗi là nhánh duy nhất đặt 'loi' cho lần gửi thường
   assert.equal((CHAT_JS.match(/pendSet\(idGui,p\.k,'loi'/g) || []).length, 1);
 });
