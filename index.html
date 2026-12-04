@@ -3586,6 +3586,8 @@ function grpVeNut(nut){
   const log=$('grpLog');
   log.querySelectorAll('.grpNut').forEach(x=>x.remove());
   if(nut&&nut.ma&&Array.isArray(nut.nut)&&!grpNutTheo[nut.ma])grpNutTheo[nut.ma]={ma:String(nut.ma),nhom:grpMo,cau_hoi:String(nut.cau_hoi||''),lua:nut.nut.map(b=>({nhan:String(b.nhan||b.chon||''),chon:String(b.chon||'')})),ket_qua:'',dang:false};
+  // Máy chủ vẫn coi nút này là đang chờ: kết quả đã nhớ trên trang (ví dụ lỗi từ trước khi máy chủ được sửa) không còn đúng, bỏ đi để hiện lại nút
+  if(nut&&nut.ma&&grpNutTheo[nut.ma]&&!grpNutTheo[nut.ma].dang)grpNutTheo[nut.ma].ket_qua='';
   Object.values(grpNutTheo).forEach(n=>{
     if(n.nhom!==grpMo)return;
     const dangCho=!!(nut&&nut.ma===n.ma);

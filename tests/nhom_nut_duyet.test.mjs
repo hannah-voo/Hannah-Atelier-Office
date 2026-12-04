@@ -122,6 +122,16 @@ test('bấm Duyệt: gửi nut { ma, chon } kèm cid tới /nhom_gui; sau đó n
   assert.deepEqual(k.TAI, ['NH-7'], 'tải lại khung nhóm sau khi bấm');
 });
 
+test('kết quả lỗi đã nhớ trên trang không chặn nút: máy chủ vẫn báo nút đang chờ thì hiện lại Duyệt/Không duyệt', () => {
+  const k = dungKhoi();
+  k.grpNutTheo.ABC123 = { ma: 'ABC123', nhom: 'NH-7', cau_hoi: NUT_SERVER.cau_hoi, lua: [{ nhan: 'Duyệt', chon: 'yes' }, { nhan: 'Không duyệt', chon: 'no' }], ket_qua: 'Nút này đã hết hạn hoặc đã dùng. Chưa lập nhóm.', dang: false };
+  k.grpVeNut(NUT_SERVER);
+  const the = theThe(k.log);
+  assert.equal(the.length, 1);
+  assert.equal(the[0].children.find((c) => c.className === 'nutKq'), undefined, 'không được hiện kết quả cũ');
+  assert.deepEqual(cacNut(the[0]).map((b) => b.textContent), ['Duyệt', 'Không duyệt']);
+});
+
 test('bấm Không duyệt: gửi chon no; máy chủ báo nhóm rã thì hiện "Đã không duyệt"', async () => {
   const k = dungKhoi({ cidTrang: () => KQ_RA });
   k.grpVeNut(NUT_SERVER);
