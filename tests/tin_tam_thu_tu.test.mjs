@@ -39,7 +39,7 @@ test('chỉ có một dòng trạng thái đang làm: #chatWork; không có ch�
 
 test('mạng rớt hoặc hết giờ sau khi gửi không đánh dấu "Chưa gửi được" ngay: theo dõi /status và lịch sử', () => {
   const catchBlock = HTML.slice(HTML.indexOf('const roiMang=laLoiMang(err.message);'), HTML.indexOf('finally{sending=false;stopSt();'));
-  assert.match(catchBlock, /if\(roiMang\)\{[\s\S]*?pendTheoDoi\(idGui,p\);\s*\}else\{\s*pendSet\(idGui,p\.k,'loi',err\.message\);/);
+  assert.match(catchBlock, /if\(roiMang\)\{[\s\S]*?pendTheoDoi\(idGui,p\);\s*\}else\{[\s\S]*?pendSet\(idGui,p\.k,'loi',err\.message\);/);
   assert.match(HTML, /const laLoiMang=m=>\/load failed\|failed to fetch\|networkerror\|quá lâu\|the network connection was lost\|cancelled\|timed out\/i\.test\(String\(m\|\|''\)\);/);
 });
 
@@ -48,7 +48,7 @@ test('pendTheoDoi: chỉ báo "Chưa gửi được" sau 10 phút hoặc khi age
   assert.match(fn, /10\*60\*1000/);
   assert.match(fn, /if\(st&&st\.t\)\{thayChay=true;hetChay=0;if\(p\.s==='dang'\)pendSet\(id,p\.k,'da'\);\}/);
   assert.match(fn, /pendDem\(h\.history,p\.t\)-\(p\.c\|\|0\)>0\)\{xacNhan=true;/);
-  assert.match(fn, /if\(thayChay&&hetChay>=3\)break;/);
+  assert.match(fn, /if\(hetChay>=3&&\(thayChay\|\|!p\.ts\|\|Date\.now\(\)-p\.ts>90\*1000\)\)break;/);
   assert.match(fn, /pendSet\(id,p\.k,'loi',thayChay\?'Agent dừng mà chưa trả lời, bấm Thử lại':'Chưa thấy máy chủ nhận tin, bấm Thử lại'\)/);
   assert.match(fn, /finally\{pendDangTheo\.delete\(p\.k\);dangLamTang\(id,-1\);\}/);
 });
