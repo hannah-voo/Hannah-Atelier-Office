@@ -22,7 +22,8 @@ test('nhãn trạng thái dạng nút: PROCESS / COMPLETE / CANCEL, chữ trắn
   assert.match(HTML, /\.grpChip\.st-process\{background:#1e7a58\}/);
   assert.match(HTML, /\.grpChip\.st-complete\{background:#3556c9\}/);
   assert.match(HTML, /\.grpChip\.st-cancel\{background:#b42318\}/);
-  assert.doesNotMatch(HTML, /'đã rã'|'đang làm'/);
+  // Nhãn chip không còn lấy chữ cũ; chỉ kiểm biểu thức cũ, vì bảng trạng thái của agent (GRP_TRANG_GAN) có chữ 'đang làm' hợp lệ
+  assert.doesNotMatch(HTML, /mo\?'đang làm':'đã rã'/);
 });
 
 test('nhóm đã rã có viền nét đứt, nền dịu và làm mờ chữ, avatar (nhãn giữ rõ)', () => {

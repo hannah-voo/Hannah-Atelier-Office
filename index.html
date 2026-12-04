@@ -1260,13 +1260,49 @@ body.light #grpPinMenu{background:#fff;border-color:rgba(150,130,220,.4)}
 body.light #grpPinMenu button{color:#2b2f45}
 body.light #grpPinMenu button:hover{background:#f3efff}
 body.light #grpPinMenu button.unpin{color:#ff5c7a}
+/* ===== Khung nhóm: nền kính pastel (lavender sang hồng nhạt), vài khối sáng mờ trang trí bằng CSS; chỉ áp cho khung nhóm, chat riêng giữ nguyên ===== */
+#grpView{isolation:isolate}
+#grpView::before,#grpView::after{content:'';position:absolute;pointer-events:none;border-radius:50%;z-index:-1;filter:blur(20px)}
+#grpView::before{width:70%;aspect-ratio:1;left:-24%;top:6%}
+#grpView::after{width:58%;aspect-ratio:1;right:-16%;bottom:4%}
+body.light #grpView{background:linear-gradient(160deg,rgba(236,229,255,.94) 0%,rgba(244,232,255,.93) 45%,rgba(255,220,239,.92) 100%);color:#2b2f45;border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.light #grpView::before{background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 68%)}
+body.light #grpView::after{background:radial-gradient(circle,rgba(255,176,215,.55),rgba(255,176,215,0) 68%)}
+body.light #grpView header{background:rgba(255,255,255,.42);border-bottom:1px solid rgba(255,255,255,.75)}
+body.light #grpView #grpSum,body.light #grpView #grpPinBar{background:rgba(255,255,255,.34)}
+body.light #grpView .grpInfoBtn{background:rgba(255,255,255,.3)}
+body.light #grpView #grpForm{background:rgba(255,255,255,.42);border-top:1px solid rgba(255,255,255,.75)}
+body.light #grpView .gm{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(150,120,220,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#2b2f45}
+body.light #grpView .gm.sys{background:rgba(255,255,255,.5)}
+body.light #grpView #grpIn{background:rgba(255,255,255,.85)}
+body:not(.light) #grpView{background:linear-gradient(160deg,rgba(40,24,90,.94) 0%,rgba(74,28,96,.93) 55%,rgba(96,36,110,.92) 100%);color:#f5f2ff;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body:not(.light) #grpView::before{background:radial-gradient(circle,rgba(170,140,255,.38),rgba(170,140,255,0) 68%)}
+body:not(.light) #grpView::after{background:radial-gradient(circle,rgba(255,130,190,.3),rgba(255,130,190,0) 68%)}
+body:not(.light) #grpView header{background:rgba(16,8,40,.32);border-bottom:1px solid rgba(255,255,255,.14)}
+body:not(.light) #grpView #grpSum,body:not(.light) #grpView #grpPinBar{background:rgba(16,8,40,.22)}
+body:not(.light) #grpView #grpForm{background:rgba(16,8,40,.32);border-top:1px solid rgba(255,255,255,.14)}
+body:not(.light) #grpView .gm{background:rgba(16,8,40,.5);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f2ff}
+body:not(.light) #grpView .gm.sys{background:rgba(16,8,40,.36)}
+/* Thanh nút (sao chép, trả lời, ghim) nằm DƯỚI bong bóng, không đè tên hay giờ gửi; khi đang hiện thì chừa chỗ dưới bong bóng như chat riêng */
+#grpLog .gm .mtb{top:100%;bottom:auto;right:6px;margin-top:4px}
+#grpLog .gm.tb{margin-bottom:40px}
+/* Điện thoại: khung nhóm tràn hết màn hình, bong bóng tin rộng gần hết bề ngang (lề 8px), không khoảng hở quanh khung */
+@media (max-width:640px){
+  /* Không tràn ngang: khung và các khối con tính viền vào bề rộng, co được trong hàng flex; lề hai bên 12px */
+  #grpView{box-sizing:border-box;max-width:100%;width:100%;overflow-x:hidden}
+  #grpView .gm,#grpView #grpForm,#grpView .grpIrow,#grpView #grpIn,#grpView .grpInfoBtn,#grpView #grpLog{box-sizing:border-box;min-width:0;max-width:100%}
+  #grpView #grpLog{padding:10px 12px}
+  #grpView #grpLog .gm{width:100%;margin-left:0;margin-right:0;margin-top:0}
+  #grpView #grpForm{padding-left:12px;padding-right:12px}
+  #grpView .grpInfoBtn{padding-left:12px;padding-right:12px}
+}
 /* Trên điện thoại: khung danh sách nhóm chừa đáy (safe-area + 72px) để không sát mép và không che thanh chat ở dưới */
 @media (max-width:640px){#grpList{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);width:auto;max-height:min(70vh,calc(100vh - 120px - env(safe-area-inset-bottom,0px)))}#grpList #grpRows{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#grpIn{font-size:16px}}
 /* Điện thoại: khung nhóm phủ kín màn hình như khung chat riêng (cùng vùng, không viền bo, không lộ phía sau, không cuộn nền) */
 @media (max-width:640px){
   #grpView,#grpView.big{top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;transform:none!important;z-index:60!important;border-radius:0!important;border-width:0!important;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important;background:#f7f5fd!important}
-  html body.light #grpView{background:#fbfaff!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-  html body:not(.light) #grpView{background:#0c0828!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.light #grpView{background:linear-gradient(160deg,#ece5ff 0%,#f4e8ff 45%,#ffdcef 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body:not(.light) #grpView{background:linear-gradient(160deg,#28185a 0%,#4a1c60 55%,#60246e 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html:has(#grpView:not([hidden])),body:has(#grpView:not([hidden])){height:100%;overflow:hidden!important}
 }
 /* Trạng thái tin gửi (đang gửi / đã gửi / chưa gửi được) và chỉ báo agent đang trả lời: chat riêng và khung nhóm, điện thoại và máy tính, sáng và tối */
@@ -3323,11 +3359,11 @@ function grpMoNhom(ma){
   $('grpView').hidden=false;
   // Mở như khung chat riêng: trên máy tính mở ở chế độ phóng to (có lớp nền mờ); điện thoại phủ kín màn hình
   if(window.innerWidth>640){$('grpView').classList.add('big');$('grpZoom').textContent='⤡';$('grpZoom').title='Thu nhỏ';}
-  veNenPhong();fitGrp();renderThreads();
+  veNenPhong();fitGrp();veMauThanhTrang();renderThreads();
   grpTaiNhom(ma);
   grpTimer=setInterval(()=>{if(!document.hidden&&grpMo===ma)grpTaiNhom(ma);},POLL.chat);
 }
-function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpChoDung();grpMo=null;grpNhom=null;grpAnMention();grpReplyTo=null;grpVeReply();grpLichSu=[];grpVeGhim();$('grpView').hidden=true;$('grpView').classList.remove('big');$('grpZoom').textContent='⤢';$('grpZoom').title='Mở rộng';veNenPhong();}
+function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpChoDung();grpMo=null;grpNhom=null;grpAnMention();grpReplyTo=null;grpVeReply();grpLichSu=[];grpVeGhim();$('grpView').hidden=true;$('grpView').classList.remove('big');$('grpZoom').textContent='⤢';$('grpZoom').title='Mở rộng';veNenPhong();veMauThanhTrang();}
 // Lớp nền mờ (#chatBack) dùng chung với khung chat: bật khi chat hoặc khung nhóm đang phóng to
 function veNenPhong(){const nen=$('chatBack');if(nen)nen.classList.toggle('on',$('chat').classList.contains('big')||$('grpView').classList.contains('big'));}
 // Điện thoại: khung nhóm bám đúng vùng nhìn thấy khi bàn phím mở (ghi bằng !important vì CSS điện thoại dùng !important)
@@ -3338,6 +3374,15 @@ function fitGrp(){
     const vv=window.visualViewport;
     const h=vv?vv.height:window.innerHeight,top=vv?vv.offsetTop:0;
     g.style.setProperty('top',top+'px','important');g.style.setProperty('height',h+'px','important');g.style.setProperty('bottom','auto','important');
+  }catch(e){}
+}
+// Điện thoại: khi khung nhóm mở, thanh trạng thái trên cùng lấy màu nền khung (không để dải sáng lộ ra phía trên); đóng thì trả lại màu cũ
+function veMauThanhTrang(){
+  try{
+    const m=document.querySelector('meta[name="theme-color"]');if(!m)return;
+    if(!m.dataset.goc)m.dataset.goc=m.getAttribute('content')||'';
+    const mo=!$('grpView').hidden&&window.innerWidth<=640;
+    m.setAttribute('content',mo?(document.body.classList.contains('light')?'#ece5ff':'#28185a'):m.dataset.goc);
   }catch(e){}
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',fitGrp);visualViewport.addEventListener('scroll',fitGrp);}
