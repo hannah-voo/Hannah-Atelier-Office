@@ -1157,6 +1157,8 @@ body.light .grpInfoBtn:hover{background:rgba(150,130,220,.12)}
 .grpAgents{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .gAgC{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;max-width:64px}
 .gAgC small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.gTrang{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 2px;font-size:12px;opacity:.85}
+.gTr-loi{color:#ff9b9b}.gTr-dang_lam{color:#bfe7c8}
 #grpSum .ir{display:flex;gap:8px;align-items:baseline;margin:4px 0}
 #grpSum .ir b{flex:none;width:84px;font:700 11px var(--f);text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 #grpSum .ir span{min-width:0;overflow-wrap:anywhere}
@@ -3219,13 +3221,13 @@ window.batThongBao=batThongBao;
 /* ---------- Nhóm trao đổi: mục "Nhóm" trong danh sách hội thoại + khung lịch sử nhóm (gửi tin vào nhóm khi đang làm) ----------
    Đọc qua máy chủ, cần mật khẩu chat (pass). Endpoint đề xuất, CHƯA có trên worker:
      POST /nhom_danh_sach  {pass}      -> {nhom:[{ma, ma_viec, thanh_vien[], ten_thanh_vien[], tom_tat, tom_tat_ra, trang_thai:'mo'|'da_ra', tao_ms, ra_ms, ket_thuc_viec}]}
-     POST /nhom_xem        {pass, ma}  -> {nhom:{...như trên}, lich_su:[{at, by, ten, noi_dung, tom_tat}], nut_duyet, cho_hannah}
+     POST /nhom_xem        {pass, ma}  -> {nhom:{...như trên}, lich_su:[{at, by, ten, noi_dung, tom_tat, gan_tt?:[{id, ten, trang:'da_nhan'|'dang_lam'|'xong'|'loi'|'khong', loi?}]}], nut_duyet, cho_hannah, dang_lam:[{id, ten}]}  (dang_lam: agent đang làm thật sự trong nhóm)
      POST /nhom_gui        {pass, ma, noi_dung} -> tin vào nhóm; {pass, ma, nut:{ma, chon}} khi bấm Duyệt/Không duyệt
    nut_duyet (khi nhóm đang chờ Hannah duyệt, không thì null): {ma, cau_hoi, nut:[{nhan, chon:'yes'|'no'}]}.
    Khi máy chủ trả lỗi (ví dụ 404 chưa có endpoint), mục Nhóm hiện thông báo và vẫn có liên kết tới sổ Sheet. */
 const GRP_API={danhSach:'/nhom_danh_sach',xem:'/nhom_xem',gui:'/nhom_gui'};
 const GRP={list:null,loi:'',dangTai:false};
-let grpMo=null,grpTimer=null,grpNhom=null;
+let grpMo=null,grpTimer=null,grpNhom=null,grpDangLam=[];
 // Khung chờ của nhóm (tin đang gửi / chưa gửi được), nhớ trên máy; chuỗi gửi tin lần lượt; trạng thái chờ agent trả lời
 const GRP_OUT_KEY='vpd-nhom-tin-gui';
 let grpOut={};try{grpOut=JSON.parse(localStorage.getItem(GRP_OUT_KEY)||'{}')||{};}catch(_){grpOut={};}
@@ -3313,7 +3315,7 @@ function grpMoNhom(ma){
   grpDongXem();
   grpMo=ma;$('grpList').hidden=true;
   const g=(GRP.list||[]).find(x=>x.ma===ma)||{ma};
-  grpNhom=g;
+  grpNhom=g;grpDangLam=[];
   $('grpTitle').textContent=grpTen(g)||ma;grpVeNutLui();
   $('grpSum').textContent='';$('grpLog').textContent='';$('grpXemNote').textContent='Đang tải lịch sử…';
   grpLichSu=[];grpReplyTo=null;grpVeReply();grpVeGhim();
@@ -3353,7 +3355,7 @@ async function grpTaiNhom(ma){
     const d=await grpApi(GRP_API.xem,{ma});
     if(grpMo!==ma)return;
     const ho=d.nhom||{};
-    grpNhom=ho;
+    grpNhom=ho;grpDangLam=Array.isArray(d.dang_lam)?d.dang_lam:[];
     grpVeTom(ho);grpVeLog(Array.isArray(d.lich_su)?d.lich_su:[]);grpVeNut(d.nut_duyet||null);
     const mo=ho.trang_thai==='mo';
     $('grpXemNote').textContent=mo?'Đang trao đổi. Tin mới hiện tự động.':'Đã rã. Chỉ xem lịch sử.';
@@ -3475,8 +3477,12 @@ function grpVeTinGui(log,ma,cho){(cho||[]).forEach(p=>{const d=document.createEl
 // Khung đang chờ: có tin đang gửi, hoặc đã gửi và agent chưa trả lời (tự tải lại khung tới khi có trả lời hoặc quá 4 phút)
 function grpChoBatDau(ma){grpCho={ma,c:grpDemAgent(grpLichSu),t0:Date.now()};clearInterval(grpChoTimer);grpChoTimer=setInterval(()=>{if(grpMo!==ma||!grpCho){grpChoDung();return;}if(!document.hidden)grpTaiNhom(ma);},4000);}
 function grpChoDung(){grpCho=null;clearInterval(grpChoTimer);grpChoTimer=null;}
-function grpVeWork(){const w=$('grpWork');if(!w)return;const ma=grpMo;const dang=!!ma&&(grpOut[ma]||[]).some(p=>p.s==='dang');const cho=!!ma&&!!grpCho&&grpCho.ma===ma;const on=dang||cho;w.hidden=!on;
-  if(on){const ten=grpAgentsOf(grpNhom||{}).map(a=>a.name).join(', ')||'Agent';$('grpWorkTxt').textContent=ten+' đang trả lời trong nhóm…';}}
+// Chỉ báo "đang trả lời" chỉ liệt kê agent máy chủ báo đang làm trong nhóm (dang_lam của /nhom_xem). Không có ai đang làm thì ẩn, không liệt kê cả nhóm.
+function grpVeWork(){const w=$('grpWork');if(!w)return;const ma=grpMo;const ten=ma&&grpNhom&&grpNhom.ma===ma?grpDangLam.map(a=>a.ten).filter(Boolean).join(', '):'';w.hidden=!ten;
+  if(ten)$('grpWorkTxt').textContent=ten+' đang trả lời trong nhóm…';}
+// Trạng thái từng agent được @ trong một tin (gan_tt của /nhom_xem): đã nhận / đang làm / đã trả lời / lỗi kèm lý do
+const GRP_TRANG_GAN={da_nhan:'đã nhận',dang_lam:'đang làm',xong:'đã trả lời',loi:'lỗi',khong:'không còn'};
+function grpVeGanTt(ds){const b=document.createElement('div');b.className='gTrang';ds.forEach(g=>{const s=document.createElement('span');s.className='gTr gTr-'+g.trang;s.textContent=(g.ten||g.id)+': '+(GRP_TRANG_GAN[g.trang]||g.trang)+(g.trang==='loi'&&g.loi?' ('+g.loi+')':'');b.appendChild(s);});return b;}
 // Đầu khung: danh sách agent tham gia, rồi việc, trạng thái, thời gian, tóm tắt
 function grpVeTom(ho){
   const s=$('grpSum');s.textContent='';
@@ -3598,6 +3604,7 @@ function grpVeLog(ls){
     h.appendChild(tm);
     const x=document.createElement('div');x.className='gmT';grpVeNoi(x,m.noi_dung||'',sys||grpLaMinh(m));
     d.append(h,x);
+    if(Array.isArray(m.gan_tt)&&m.gan_tt.length)d.appendChild(grpVeGanTt(m.gan_tt));
     if(!sys)grpAddTools(d,m,idx);
     if(idx===ngCuoiNhom)d.appendChild(trangTinTao({s:'da',k:''}));
     log.appendChild(d);
