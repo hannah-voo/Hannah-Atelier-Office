@@ -55,8 +55,8 @@ test('nút Ghim và Sao chép dùng cùng đường vẽ icon với chat thườ
 test('Trả lời trong nhóm gửi kèm trích dẫn tin gốc (encodeReply) và xoá trả lời sau khi gửi', () => {
   const submit = HTML.slice(HTML.indexOf("$('grpForm').addEventListener('submit'"), HTML.indexOf("// Đầu khung: danh sách agent"));
   assert.match(submit, /if\(grpReplyTo\)noi=encodeReply\(grpReplyTo,noi\);/);
-  assert.match(submit, /GRP_API\.gui,\{ma,noi_dung:noi\}/);
   assert.match(submit, /grpReplyTo=null;grpVeReply\(\);/);
+  assert.match(HTML, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k\}\)/);
 });
 
 test('tin đã gửi kèm trích dẫn hiện khối trích (.q) trong nhóm, như chat', () => {

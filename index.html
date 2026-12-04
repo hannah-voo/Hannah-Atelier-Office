@@ -2646,11 +2646,11 @@ function pendThuLai(id,k){const p=(pendOut[id]||[]).find(x=>x.k===k);if(!p||p.s!
   const files=pendFileMem[k]||[];
   if(p.f&&!files.length){if(chatA&&chatA.id===id)$('chatNote').textContent='Tin này có file, mà file đã mất khi tải lại trang. Hannah chọn lại file rồi gửi nhé.';return;}
   pendSet(id,k,'dang');
-  sendQueue.push({agent:id,txt:p.m,files,k});pumpQueue();}
+  guiChatTin(id,p,files);}
 function pendSua(id,k){const p=(pendOut[id]||[]).find(x=>x.k===k);if(!p||p.s!=='loi'||p.f)return;
   pendOut[id]=pendOut[id].filter(x=>x!==p);delete pendFileMem[k];savePend();
   if(chatA&&chatA.id===id){const ti=$('chatIn');ti.value=boTrichDan(p.m);drafts[id]=ti.value;ti.focus();delete lastSig[id];loadHist().catch(()=>{});}}
-function pendBo(id,k){pendOut[id]=(pendOut[id]||[]).filter(x=>x.k!==k);delete pendFileMem[k];sendQueue=sendQueue.filter(x=>x.k!==k);savePend();if(chatA&&chatA.id===id){delete lastSig[id];loadHist().catch(()=>{});}}
+function pendBo(id,k){pendOut[id]=(pendOut[id]||[]).filter(x=>x.k!==k);delete pendFileMem[k];savePend();if(chatA&&chatA.id===id){delete lastSig[id];loadHist().catch(()=>{});}}
 // Chữ "đang làm" của chat: chỉ hiện khi chat đang mở có agent đang trả lời
 function chatWorkVe(){const w=$('chatWork');if(!w)return;const id=chatA&&chatA.id;const on=!!id&&!!dangLam[id];w.hidden=!on;if(on)$('chatWorkTxt').textContent=(chatA.name||'Agent')+' đang trả lời'+(dangTxt[id]?' · '+dangTxt[id]:'')+'…';}
 function dangLamTang(id,d){dangLam[id]=(dangLam[id]||0)+d;if(dangLam[id]<=0){delete dangLam[id];delete dangTxt[id];}chatWorkVe();}
@@ -2734,7 +2734,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitChat);visu
 window.addEventListener('resize',fitChat);
 // Trên điện thoại: đưa mục Cài đặt xuống dưới cùng, sau hàng avatar agent
 try{if(window.innerWidth<=640){const st=document.querySelector('details.settings'),hd=document.getElementById('heads');if(st&&hd&&hd.parentNode)hd.parentNode.insertBefore(st,hd.nextSibling);}}catch(e){}
-let sending=false;let sendQueue=[];
+let sending=false;
 $('chatZoom').onclick=()=>{const big=$('chat').classList.toggle('big');$('chatBack').classList.toggle('on',big);$('chatZoom').textContent=big?'⤡':'⤢';$('chatZoom').title=big?'Thu nhỏ':'Mở rộng';};
 $('chatAva').ondblclick=()=>{const m=$('mascot');m.hidden=!m.hidden;};
 $('chatAva').onclick=()=>{if(!chatA)return;infoAgent=(infoAgent&&infoAgent.id===chatA.id)?null:chatA;renderChatInfo();};
@@ -2878,74 +2878,68 @@ $('chatClose').onclick=()=>{const cid=chatA&&chatA.id;replyTo=null;showReply();s
 $('chatMin').onclick=()=>{const cid=chatA&&chatA.id;if(!cid)return;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();chatA=null;infoAgent=null;renderChatInfo();renderThreads();};
 // Gửi tin xếp hàng ngầm: không cần mở lại chat của agent đó, chạy tuần tự từng tin
 // Hỏi /status định kỳ khi agent đang trả lời. Khi agent đã bắt đầu làm tin p (máy chủ đã nhận tin) thì tin chuyển Đã gửi ngay, không đợi trả lời xong. Có chữ trạng thái thì đưa lên chỉ báo chung.
-let stTimer=null;const stopSt=()=>{if(stTimer)clearInterval(stTimer);stTimer=null;};
-const startSt=(id,p)=>{stopSt();let stBusy=false;stTimer=setInterval(async()=>{if(stBusy||document.hidden)return;stBusy=true;try{const s=await api('/status',{agent:id});const st=s&&s.status;
-  const dangTr=!!st&&st.done!==true&&!!(st.t||st.done===false);
-  if(dangTr&&st.t&&dangLam[id]){dangTxt[id]=st.t;chatWorkVe();}
-  if(dangTr&&p&&p.s==='dang')pendSet(id,p.k,'da');
-}catch(e){}finally{stBusy=false;}},POLL.status);};
 // Lỗi mạng hoặc hết giờ chờ: yêu cầu có thể vẫn đang chạy trên máy chủ
 const laLoiMang=m=>/load failed|failed to fetch|networkerror|quá lâu|the network connection was lost|cancelled|timed out/i.test(String(m||''));
-// Theo dõi một tin đã gửi nhưng chưa biết máy chủ có nhận không: agent đang làm tin đó, hoặc tin đã vào lịch sử thì chuyển Đã gửi; quá 10 phút mà vẫn không thấy thì mới báo Chưa gửi được
-const pendDangTheo=new Set();
-// Theo dõi một tin đã gửi mà chưa có trả lời rõ (mạng rớt, hoặc máy chủ báo tin đã nhận). Chỉ kết thúc khi tin đã có trong lịch sử
-// (Đã gửi thật), hoặc agent đã chạy rồi mà dừng hẳn mà tin không có trong lịch sử (Chưa gửi được, kèm Thử lại).
-// Khi agent đang chạy, tin hiện Đã gửi tạm thời nhưng vẫn chờ tiếp: không còn coi "đang chạy" là đã xong.
-async function pendTheoDoi(id,p){
-  if(!p||p.s==='loi'||pendDangTheo.has(p.k))return;
-  pendDangTheo.add(p.k);dangLamTang(id,1);
-  const conTrong=()=>(pendOut[id]||[]).includes(p);
-  let xacNhan=false,thayChay=false,hetChay=0;
+// ===== Một đường gửi chung cho mọi tin Hannah (chat riêng, Thử lại, Duyệt, nhóm) =====
+// Vòng đời tin (p.s): 'dang' → 'da' khi máy chủ nhận tin (/chat và /nhom_gui trả nhan; hoặc /cid_trang thấy đang xử lý)
+//   → xong (chat: tin có trong lịch sử; nhóm: /cid_trang xong), hoặc 'loi' (máy chủ báo lỗi qua /cid_trang, từ chối ngay,
+//   hoặc không nhận được sau 90 giây): Chưa gửi được, có Thử lại, Sửa, Xoá.
+// Khoá tin p.k là cid, gửi kèm mọi POST, nên Thử lại không chạy trùng. Máy chủ là nguồn đúng: /cid_trang.
+const CHO_NHAN_MS=90*1000;
+const theoDoiDang=new Set();
+const workerPost=async(path,payload)=>{const r=await fetch(WORKER_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,pass})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;};
+const tinChatConTrong=(id,p)=>(pendOut[id]||[]).includes(p);
+const tinNhomConTrong=(ma,p)=>(grpOut[ma]||[]).includes(p);
+// Tin chat: gửi lần lượt trong từng chat (chờ máy chủ nhận, rất nhanh), theo dõi kết quả ở nền
+let dangGuiChat=0;
+const chatChuoi={};
+function guiChatTin(id,p,files){
+  dangGuiChat++;sending=true;
+  chatChuoi[id]=(chatChuoi[id]||Promise.resolve()).then(()=>guiChatMot(id,p,files)).finally(()=>{dangGuiChat--;sending=dangGuiChat>0;});
+}
+function danhDauChatLoi(id,p,loi){if(p.s==='loi')return;pendSet(id,p.k,'loi',loi);if(chatA&&chatA.id===id)$('chatNote').textContent='😱 Lỗi: '+loi+' — tin vẫn còn trong chat, bấm Thử lại để gửi lại.';}
+async function guiChatMot(id,p,files){
+  if(!tinChatConTrong(id,p))return;
   try{
-    const het=Date.now()+10*60*1000;
-    while(conTrong()&&p.s!=='loi'&&Date.now()<het){
-      await new Promise(r=>setTimeout(r,4000));
-      if(!conTrong()||p.s==='loi')break;
+    await Promise.race([api('/chat',{agent:id,message:p.m,files,cid:p.k}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),25000))]).then(d=>{
+      // Máy chủ đã nhận (nhan, hoặc da_nhan/dang_chay khi trùng): Đã gửi, rồi theo dõi kết quả
+      if(p.s==='dang')pendSet(id,p.k,'da');
+      nutThem(id,d&&d.nut);
+    });
+    theoDoiChat(id,p);
+  }catch(err){
+    // Không biết máy chủ có nhận không (mạng rớt, hết giờ chờ): hỏi lại theo cid. Máy chủ từ chối ngay (400, 404...): Chưa gửi được
+    if(laLoiMang(err.message))theoDoiChat(id,p);
+    else danhDauChatLoi(id,p,err.message);
+  }
+}
+// Theo dõi một tin chat đến khi có kết quả: /cid_trang (máy chủ), /status (agent đang làm), /history (tin đã vào lịch sử)
+async function theoDoiChat(id,p){
+  if(!p||p.s==='loi'||theoDoiDang.has(p.k))return;
+  theoDoiDang.add(p.k);dangLamTang(id,1);
+  let khongDem=0;const het=Date.now()+30*60*1000;   // trạng thái do máy chủ quyết; 30 phút chỉ là giới hạn để không theo dõi mãi
+  try{
+    while(tinChatConTrong(id,p)&&p.s!=='loi'&&Date.now()<het){
+      await new Promise(r=>setTimeout(r,3000));
+      if(!tinChatConTrong(id,p)||p.s==='loi')break;
+      const t=await workerPost('/cid_trang',{cid:p.k}).catch(()=>null);
+      if(t&&t.trang==='loi'){danhDauChatLoi(id,p,t.loi||'Lỗi không rõ');break;}
       const s=await api('/status',{agent:id}).catch(()=>null);
       const st=s&&s.status;
       if(st&&st.t&&dangLam[id]){dangTxt[id]=st.t;chatWorkVe();}
-      if(st&&st.t){thayChay=true;hetChay=0;if(p.s==='dang')pendSet(id,p.k,'da');}
-      else hetChay++;
       const h=await api('/history',{agent:id}).catch(()=>null);
-      if(h&&h.history&&pendDem(h.history,p.t)-(p.c||0)>0){xacNhan=true;if(p.s!=='da')pendSet(id,p.k,'da');break;}
-      // 3 lần liên tiếp (khoảng 12 giây) không còn agent chạy, tin cũng không có trong lịch sử: lượt lỗi.
-      // Chưa từng thấy agent chạy thì chờ thêm đến 90 giây sau khi gửi (máy chủ có thể còn nhận file trước khi bắt đầu)
-      if(hetChay>=3&&(thayChay||!p.ts||Date.now()-p.ts>90*1000))break;
+      if(h&&h.history&&pendDem(h.history,p.t)-(p.c||0)>0)break;     // tin đã vào lịch sử: Đã gửi
+      if(t&&(t.trang==='dang'||t.trang==='xong')){danhDauDaNhan(id,p);if(t.trang==='xong')break;khongDem=0;continue;}
+      if(t&&t.trang==='khong'){
+        khongDem++;
+        if(khongDem>=2&&(p.s==='da'||Date.now()-p.ts>CHO_NHAN_MS)){danhDauChatLoi(id,p,'Máy chủ không ghi nhận tin này, bấm Thử lại');break;}
+      }
     }
-    if(!xacNhan&&conTrong()&&p.s!=='loi')pendSet(id,p.k,'loi',thayChay?'Agent dừng mà chưa trả lời, bấm Thử lại':'Chưa thấy máy chủ nhận tin, bấm Thử lại');
-  }finally{pendDangTheo.delete(p.k);dangLamTang(id,-1);}
+    if(tinChatConTrong(id,p)&&p.s!=='loi'&&Date.now()>=het)danhDauChatLoi(id,p,'Chưa có xác nhận từ máy chủ, bấm Thử lại');
+  }finally{theoDoiDang.delete(p.k);dangLamTang(id,-1);}
   if(chatA&&chatA.id===id){delete lastSig[id];await loadHist().catch(()=>{});}
 }
-let queueBusy=false;
-async function pumpQueue(){
-  if(queueBusy||sending||!sendQueue.length)return;
-  queueBusy=true;
-  const it=sendQueue.shift();
-  const onIt=!!(chatA&&chatA.id===it.agent);
-  dangLamTang(it.agent,1);
-  startSt(it.agent,it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null);
-  try{
-    const d=await Promise.race([api('/chat',{agent:it.agent,message:it.txt,files:it.files,cid:it.k}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);
-    // Máy chủ trả trung (đã xử lý xong hoặc đang xử lý từ lần gửi trước): chưa coi là Đã gửi, chờ đến khi tin có trong lịch sử
-    const pqOk=it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null;
-    if(d&&d.trung&&pqOk)pendTheoDoi(it.agent,pqOk);
-    else if(it.k)pendSet(it.agent,it.k,'da');
-    nutThem(it.agent,d&&d.nut);
-  }catch(err){
-    const pq=it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null;
-    if(pq&&laLoiMang(err.message))pendTheoDoi(it.agent,pq);
-    else{
-      if(it.k)pendSet(it.agent,it.k,'loi',err.message);
-      if(onIt)$('chatNote').textContent='😱 Tin xếp hàng lỗi: '+err.message+'. Tin vẫn còn trong chat, bấm Thử lại để gửi lại.';
-    }
-  }
-  stopSt();dangLamTang(it.agent,-1);
-  queueBusy=false;
-  if(onIt){await loadHist().catch(()=>{});nutVe(it.agent);}
-  else{pollThreads().catch(()=>{});}
-  if(sendQueue.length)pumpQueue();
-  else if(onIt)$('chatNote').textContent='🔥 Xong';
-}
+function danhDauDaNhan(id,p){if(p.s==='dang')pendSet(id,p.k,'da');}
 // Nút Yes/No (answer.nut của /chat, hoặc nut trong /history khi còn hiệu lực): hiện câu hỏi và hai nút. Bấm thì gửi body.nut { ma, chon } tới đúng agent, rồi hiện kết quả.
 // Thẻ chỉ mất sau khi bấm. Tải lại trang thì /history trả lại nut còn hiệu lực; kết quả đã bấm nhớ trên máy (localStorage) để không hiện lại nút.
 const nutTheo={};
@@ -3106,7 +3100,7 @@ $('chatIn').addEventListener('keydown',e=>{
 const CHAT_TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!CHAT_TOUCH){e.preventDefault();$('chatForm').requestSubmit();}if(e.key==='Escape'&&replyTo){e.preventDefault();replyTo=null;showReply();}});
 let resizeQ=0;$('chatIn').addEventListener('input',()=>{typingAt=performance.now();document.documentElement.classList.add('typing');clearTimeout(typingT);typingT=setTimeout(()=>document.documentElement.classList.remove('typing'),1200);const t=$('chatIn');if(chatA)drafts[chatA.id]=t.value;if(!resizeQ)resizeQ=requestAnimationFrame(()=>{resizeQ=0;t.style.height='auto';const vien=t.offsetHeight-t.clientHeight;const mx=parseFloat(getComputedStyle(t).maxHeight)||120;const hh=Math.min(t.scrollHeight+vien,mx);t.style.height=hh+'px';t.style.overflowY=(t.scrollHeight+vien)>hh+1?'auto':'hidden';});});
-$('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name}:null;const dungChat=()=>!guiCho||(chatA&&chatA.id===guiCho.id);
+$('chatForm').onsubmit=async e=>{
   e.preventDefault();
   const mention=findMention($('chatIn').value.trim());
   if(mention){
@@ -3122,45 +3116,9 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
   // Tin hiện ngay trong chat với trạng thái; nội dung nằm lại trong tin nếu gửi lỗi (Thử lại / Sửa)
   const p=pendAdd(idGui,encSend||('📎 '+files.map(f=>f.name).join(', ')),files,encSend);
   $('chatIn').value='';if(chatA)delete drafts[chatA.id];$('chatIn').style.height='';replyTo=null;showReply();
-  if(sending||queueBusy){sendQueue.push({agent:idGui,txt:encSend,files,k:p.k});pendBubble(idGui,p,files);$('chatNote').textContent='⏳ Đang xếp hàng gửi: '+sendQueue.length+' tin';return;}
   pendBubble(idGui,p,files);
-  sending=true;dangLamTang(idGui,1);startSt(idGui,p);
-  let daGui=false;
-  try{
-    replyTo=null;showReply();
-    $('chatLog').scrollTop=1e9;
-    const d=await Promise.race([api('/chat',{message:encSend,files,cid:p.k}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);
-    daGui=true;pendSet(idGui,p.k,'da');
-    nutThem(guiCho?guiCho.id:chatA.id,d&&d.nut);
-    await loadHist();
-    if(dungChat())nutVe(guiCho?guiCho.id:chatA.id);
-    $('chatLog').scrollTop=1e9;
-    if(dungChat())$('chatNote').textContent=(d&&d.status==='cho_duyet')?'🤔 Chờ Hannah duyệt':'🔥 Xong';
-  }
-  catch(err){
-    // Máy chủ đã nhận tin rồi thì lỗi sau đó chỉ là lỗi tải lại: không báo tin chưa gửi
-    if(daGui){await loadHist().catch(()=>{});return;}
-    // "Load failed"/"Failed to fetch"/"quá lâu": kết nối rớt giữa chừng (điện thoại khoá máy, mạng yếu, yêu cầu chạy lâu), nhưng agent thường VẪN chạy xong và đã lưu trả lời. Dò lại lịch sử vài lần để lấy trả lời đó thay vì bắt Hannah gửi lại.
-    const roiMang=laLoiMang(err.message);
-    // Máy chủ đã nhận tin rồi thì lỗi sau đó chỉ là lỗi tải lại; còn kết nối rớt, hết giờ chờ (điện thoại khoá máy, mạng yếu) thì agent vẫn có thể đang làm tin này: không báo "Chưa gửi được", mà theo dõi tiếp
-    if(roiMang){
-      if(dungChat())$('chatNote').textContent='📡 Mạng chậm, tin vẫn đang được theo dõi…';
-      pendTheoDoi(idGui,p);
-    }else{
-      // Lỗi từ máy chủ mà agent vẫn đang chạy (trạng thái /status còn dòng đang làm): không báo lỗi, chờ kết quả thật
-      const dangChay=await api('/status',{agent:idGui}).then(s=>!!(s&&s.status&&s.status.t)).catch(()=>false);
-      if(dangChay){
-        if(dungChat())$('chatNote').textContent='⏳ Agent vẫn đang làm, sẽ báo khi xong…';
-        pendTheoDoi(idGui,p);
-      }else{
-        // Lượt đã kết thúc không có trả lời: tin chuyển Chưa gửi được (kèm Thử lại, Sửa, Xoá), không còn chỉ báo đang trả lời
-        pendSet(idGui,p.k,'loi',err.message);
-        if(chatA&&chatA.id===idGui){delete lastSig[idGui];await loadHist().catch(()=>{});}
-        $('chatNote').textContent=(dungChat()?'😱 Lỗi: ':'😱 Lỗi ở chat '+guiCho.name+' (không phải chat này): ')+err.message+' — tin vẫn còn trong chat, bấm Thử lại để gửi lại.';
-      }
-    }
-  }
-  finally{sending=false;stopSt();dangLamTang(idGui,-1);pumpQueue();}
+  $('chatLog').scrollTop=1e9;
+  guiChatTin(idGui,p,files);
 };
 
 // ---- Thông báo đẩy: bật bằng nút 🔔 (cần thêm app vào Màn hình chính trên iPhone) ----
@@ -3385,22 +3343,46 @@ $('grpForm').addEventListener('submit',e=>{
   grpGuiTin(ma,p);
 });
 // Gửi một tin đã ghi trong khung, nối vào chuỗi gửi để các tin đi đúng thứ tự
+const grpTheoDoi=new Set();
 function grpGuiTin(ma,p){
   grpVeWork();
   grpChuoiGui=grpChuoiGui.then(async()=>{
-    const noi=p.noi;
-    if(!(grpOut[ma]||[]).includes(p))return;
+    if(!tinNhomConTrong(ma,p))return;
     try{
-      await grpApi(GRP_API.gui,{ma,noi_dung:noi});
+      await grpApi(GRP_API.gui,{ma,noi_dung:p.noi,cid:p.k});
+      // Máy chủ đã nhận (nhan, hoặc da_nhan/dang_chay khi trùng): Đã gửi, rồi theo dõi kết quả qua cid
       p.s='da';delete p.err;
       if(grpMo===ma)grpChoBatDau(ma);
+      theoDoiNhom(ma,p);
     }catch(err){
-      p.s='loi';p.err=err.message;
+      if(laLoiMang(err.message))theoDoiNhom(ma,p);
+      else{p.s='loi';p.err=err.message;}
       if(grpMo===ma&&/không có đường dẫn/.test(err.message))$('grpGuiNote').textContent='Máy chủ chưa có endpoint '+GRP_API.gui+' nên chưa gửi được. Tin vẫn còn trong khung, bấm Thử lại.';
     }
     grpLuuOut();
     if(grpMo===ma){grpVeLog(grpLichSu);grpTaiNhom(ma);}
   });
+}
+async function theoDoiNhom(ma,p){
+  if(!p||p.s==='loi'||grpTheoDoi.has(p.k))return;
+  grpTheoDoi.add(p.k);
+  let khongDem=0;const het=Date.now()+30*60*1000;   // trạng thái do máy chủ quyết; 30 phút chỉ là giới hạn để không theo dõi mãi
+  try{
+    while(tinNhomConTrong(ma,p)&&p.s!=='loi'&&Date.now()<het){
+      await new Promise(r=>setTimeout(r,3000));
+      if(!tinNhomConTrong(ma,p)||p.s==='loi')break;
+      const t=await workerPost('/cid_trang',{cid:p.k}).catch(()=>null);
+      if(!t)continue;
+      if(t.trang==='loi'){p.s='loi';p.err=t.loi||'Lỗi không rõ';break;}
+      if(t.trang==='xong')break;
+      if(t.trang==='dang'){khongDem=0;continue;}
+      khongDem++;
+      if(khongDem>=2&&(p.s==='da'||Date.now()-p.ts>CHO_NHAN_MS)){p.s='loi';p.err='Máy chủ không ghi nhận tin này, bấm Thử lại';break;}
+    }
+    if(tinNhomConTrong(ma,p)&&p.s!=='loi'&&Date.now()>=het){p.s='loi';p.err='Chưa có xác nhận từ máy chủ, bấm Thử lại';}
+  }finally{grpTheoDoi.delete(p.k);}
+  grpLuuOut();
+  if(grpMo===ma){grpVeLog(grpLichSu);grpTaiNhom(ma);}
 }
 function grpThuLai(ma,k){const p=(grpOut[ma]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;p.s='dang';delete p.err;grpLuuOut();if(grpMo===ma)grpVeLog(grpLichSu);grpGuiTin(ma,p);}
 function grpSua(ma,k){const p=(grpOut[ma]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;grpOut[ma]=grpOut[ma].filter(x=>x!==p);grpLuuOut();if(grpMo===ma){$('grpIn').value=boTrichDan(p.noi);grpAnMention();grpVeLog(grpLichSu);$('grpIn').focus();}}

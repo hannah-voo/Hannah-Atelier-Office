@@ -22,14 +22,13 @@ test('bấm nút gửi đúng body.nut { ma, chon } và gắn agent của thẻ'
 });
 
 test('/chat trả answer.nut thì được ghi nhận ở cả đường gửi thường và đường xếp hàng', () => {
-  assert.match(HTML, /nutThem\(guiCho\?guiCho\.id:chatA\.id,d&&d\.nut\);/);
-  assert.match(HTML, /nutThem\(it\.agent,d&&d\.nut\);/);
+  assert.match(HTML, /nutThem\(id,d&&d\.nut\);/);
+  assert.match(HTML, /nutThem\(id,d&&d\.nut\);/);
 });
 
 test('lịch sử tải lại thì đọc nut còn hiệu lực trong /history rồi vẽ lại thẻ', () => {
   assert.match(HTML, /d\.history\.forEach\(\(m,i\)=>\{if\(m&&m\.nut\)nutThem\(chatA\.id,m\.nut,i\);\}\);/);
   assert.match(HTML, /pendRender\(chatA\.id,pendQ\);[\s\S]*?nutVe\(chatA\.id\);/);
-  assert.match(HTML, /if\(dungChat\(\)\)nutVe\(guiCho\?guiCho\.id:chatA\.id\);/);
   // Chữ ký lịch sử phải gồm nut, để nút mới xuất hiện không bị bỏ qua khi lịch sử không đổi
   assert.match(HTML, /const sig=JSON\.stringify\(\[d\.history,d\.nut\|\|null\]\);/);
 });
