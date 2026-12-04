@@ -250,6 +250,7 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 #chat .m table{border-collapse:collapse;font-size:12px;width:100%}
 #chat .m td,#chat .m th{border:1px solid #e3dcff;padding:4px 6px;text-align:left;vertical-align:top}
 #chat .m th{background:rgba(138,111,214,.12)}
+#chat .m code{font-family:ui-monospace,Menlo,monospace}
 #chat .m .q{border-left:3px solid #8a6fd6;background:rgba(138,111,214,.12);border-radius:8px;padding:5px 8px;margin-bottom:6px;cursor:pointer}
 #chat .m .q b{display:block;font-size:12px;color:#6b4fd0}
 #chat .m .q span{display:block;font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1156,6 +1157,13 @@ body:has(#chat.big:not([hidden])) #grpList{right:132px;top:70px;bottom:auto;widt
 .gmH time{margin-left:auto;opacity:.6;font-size:11px;flex:none}
 .gmTag{flex:none;font:700 10px var(--f);padding:1px 6px;border-radius:999px;background:rgba(53,214,160,.25)}
 .gmT{white-space:pre-wrap;word-break:break-word;margin-top:3px}
+/* Bảng và định dạng markdown trong tin của agent ở khung nhóm (cùng cách với chat riêng) */
+#grpLog .gmT .tw{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;max-width:100%;margin:6px 0;white-space:normal}
+#grpLog .gmT table{border-collapse:collapse;font-size:12px;width:max-content;min-width:100%}
+#grpLog .gmT th,#grpLog .gmT td{border:1px solid rgba(255,255,255,.18);padding:4px 6px;text-align:left;vertical-align:top;min-width:96px;white-space:normal;overflow-wrap:break-word;word-break:normal}
+#grpLog .gmT th{background:rgba(155,120,255,.22);color:#fff;font-weight:600}
+#grpLog .gmT .q{white-space:normal}
+#grpLog .gmT code,#chat .m code{background:rgba(120,100,200,.16);padding:1px 4px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:.92em;white-space:pre-wrap}
 body.light #grpList,body.light #grpView{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(238,232,255,.94));color:#2b2f45;border:2px solid #fff;box-shadow:0 18px 50px rgba(140,110,220,.28)}
 body.light #grpList header,body.light #grpView header{border-bottom:1px dashed rgba(150,130,220,.4);color:#4a3f8a}
 body.light #grpList header button,body.light #grpView header button{color:#8a6fd6;font-weight:700}
@@ -2415,7 +2423,20 @@ const jumpTo=(snip)=>{const norm=x=>String(x).replace(/\s+/g,' ').trim();const k
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtInline=t=>esc(t).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/https?:\/\/[^\s<"]+/g,u=>{const m=u.match(/^(.*?)([.,;:!?)]*)$/);return '<a href="'+m[1]+'" target="_blank" rel="noopener">'+m[1]+'</a>'+m[2];}).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const IMG_RE=/^\s*(https?:\/\/\S+?\.(?:png|jpe?g|webp|gif)(?:\?\S*)?|https?:\/\/\S+\/img\/[\w-]+)\s*$/i;
-const fmt=s=>{const L=String(s).split('\n');let out=[],i=0;while(i<L.length){const ln=L[i];const im=ln.match(IMG_RE);if(im){out.push('<img class="cimg" loading="lazy" alt="" src="'+im[1].replace(/"/g,'%22')+'">');i++;continue;}if(/^\s*\|/.test(ln)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){if(!/^\s*\|?\s*:?-{3,}/.test(L[i]))rows.push(L[i]);i++;}const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());out.push('<div class="tw"><table>'+rows.map((r,k)=>'<tr>'+cells(r).map(c=>k===0?'<th>'+fmtInline(c)+'</th>':'<td>'+fmtInline(c)+'</td>').join('')+'</tr>').join('')+'</table></div>');continue;}const h=ln.match(/^\s*#{1,3}\s+(.*)$/);if(h){out.push('<div class="mh">'+fmtInline(h[1])+'</div>');i++;continue;}out.push(fmtInline(ln));i++;}return out.join('<br>').replace(/(<\/div>)<br>/g,'$1');};
+// Bảng GFM: tách một dòng thành ô. "\|" là dấu | nằm trong ô (không tách cột); | nằm giữa `code` cũng không tách cột.
+function tachDongBang(ln){let t=String(ln).trim();if(t.startsWith('|'))t=t.slice(1);if(t.endsWith('|')&&!t.endsWith('\\|'))t=t.slice(0,-1);const o=[];let cur='';
+  for(let j=0;j<t.length;j++){const c=t[j];
+    if(c==='\\'&&t[j+1]==='|'){cur+='|';j++;continue;}
+    if(c==='`'){const dong=t.indexOf('`',j+1);if(dong>j){cur+=t.slice(j,dong+1).replace(/\\\|/g,'|');j=dong;continue;}cur+=c;continue;}
+    if(c==='|'){o.push(cur.trim());cur='';continue;}
+    cur+=c;}
+  o.push(cur.trim());return o;}
+// Nội dung một ô: `code` giữ nguyên chữ (đã escape HTML), phần còn lại chạy qua fmtInline để **đậm** hoạt động cả khi bọc quanh code
+function oCell(c){const ph=[];const s=String(c).replace(/`([^`]+)`/g,(_,code)=>{ph.push(code);return '\u0001'+(ph.length-1)+'\u0001';});return fmtInline(s).replace(/\u0001(\d+)\u0001/g,(_,k)=>'<code>'+esc(ph[+k])+'</code>');}
+// Dựng bảng: số cột theo tiêu đề; hàng thừa thì cắt, hàng thiếu thì đệm ô trống
+function bangHtml(rows){if(!rows.length)return '';const n=rows[0].length;
+  return '<div class="tw"><table>'+rows.map((r,k)=>{const c=r.slice(0,n);while(c.length<n)c.push('');const tag=k===0?'th':'td';return '<tr>'+c.map(x=>'<'+tag+'>'+oCell(x)+'</'+tag+'>').join('')+'</tr>';}).join('')+'</table></div>';}
+const fmt=s=>{const L=String(s).split('\n');let out=[],i=0;while(i<L.length){const ln=L[i];const im=ln.match(IMG_RE);if(im){out.push('<img class="cimg" loading="lazy" alt="" src="'+im[1].replace(/"/g,'%22')+'">');i++;continue;}if(/^\s*\|/.test(ln)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){if(!/^\s*\|?\s*:?-{3,}/.test(L[i]))rows.push(tachDongBang(L[i]));i++;}out.push(bangHtml(rows));continue;}const h=ln.match(/^\s*#{1,3}\s+(.*)$/);if(h){out.push('<div class="mh">'+fmtInline(h[1])+'</div>');i++;continue;}out.push(fmtInline(ln));i++;}return out.join('<br>').replace(/(<\/div>)<br>/g,'$1');};
 // Vuốt trái một tin của agent trên điện thoại để trả lời tin đó
 // Bảng trong tin (điện thoại): dải mờ ở mép phải khi còn phần bảng bị ẩn; hết cuộn thì bỏ dải
 function markTw(t){t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>2);}
@@ -3415,20 +3436,25 @@ const grpLuuGhimAll=()=>{try{localStorage.setItem(GRP_GHIM_KEY,JSON.stringify(gr
 // Tin của agent trong nhóm là tin có người gửi thuộc danh sách agent; còn lại (không phải tin hệ thống) là của Hannah
 const grpLaMinh=m=>!grpAgentsOf(grpNhom||{}).some(a=>a.id===m.by);
 // Tin có trích dẫn (gửi kèm khi trả lời) thì thay phần chữ bằng khối trích + nội dung; tin thường giữ nguyên
-function grpVeNoi(el,text){
+function grpVeNoi(el,text,thuan){
   const mm=String(text).match(/^\[\[tra_loi\|([^|]*)\|([\s\S]*?)\]\]\n?([\s\S]*)$/);
-  if(!mm)return;
   el.textContent='';
-  const q=document.createElement('div');q.className='q';
-  const bq=document.createElement('b');bq.textContent=mm[1]||'';
-  const sq=document.createElement('span');sq.textContent=mm[2];
-  q.append(bq,sq);q.onclick=()=>grpNhayTheoNoiDung(mm[2]);
-  el.appendChild(q);el.appendChild(document.createTextNode(mm[3]));
+  if(mm){
+    const q=document.createElement('div');q.className='q';
+    const bq=document.createElement('b');bq.textContent=mm[1]||'';
+    const sq=document.createElement('span');sq.textContent=mm[2];
+    q.append(bq,sq);q.onclick=()=>grpNhayTheoNoiDung(mm[2]);
+    el.appendChild(q);
+  }
+  const noi=mm?mm[3]:String(text);
+  // Tin của Hannah giữ chữ thuần; tin của agent dựng markdown (bảng, **đậm**, `code`) như chat riêng
+  if(thuan){el.appendChild(document.createTextNode(noi));return;}
+  const w=document.createElement('div');w.innerHTML=fmt(noi);el.appendChild(w);bindTw(w);
 }
 // Tới tin gốc được trích: tìm tin có nội dung khớp (bỏ phần trích dẫn của chính tin đó để không khớp với tin đang trả lời)
 function grpNhayTheoNoiDung(snip){
   const norm=x=>String(x).replace(/\s+/g,' ').trim();const key=norm(snip).slice(0,30);
-  const hit=[...$('grpLog').querySelectorAll('.gm')].find(x=>{const g=x.querySelector('.gmT');const t=g?[...g.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(''):'';return norm(t).includes(key);});
+  const hit=[...$('grpLog').querySelectorAll('.gm')].find(x=>{const g=x.querySelector('.gmT');const t=g?[...g.childNodes].filter(n=>!(n.classList&&n.classList.contains('q'))).map(n=>n.textContent).join(''):'';return norm(t).includes(key);});
   if(hit)grpHienTin(hit);
 }
 function grpNhayTheoViTri(i){const el=$('grpLog').querySelector('.gm[data-idx="'+i+'"]');if(el)grpHienTin(el);}
@@ -3507,7 +3533,7 @@ function grpVeLog(ls){
     h.append(who);
     if(m.tom_tat){const tg=document.createElement('span');tg.className='gmTag';tg.textContent='Tóm tắt';h.appendChild(tg);}
     h.appendChild(tm);
-    const x=document.createElement('div');x.className='gmT';x.textContent=m.noi_dung||'';grpVeNoi(x,m.noi_dung||'');
+    const x=document.createElement('div');x.className='gmT';grpVeNoi(x,m.noi_dung||'',sys||grpLaMinh(m));
     d.append(h,x);
     if(!sys)grpAddTools(d,m,idx);
     if(idx===ngCuoiNhom)d.appendChild(trangTinTao({s:'da',k:''}));
