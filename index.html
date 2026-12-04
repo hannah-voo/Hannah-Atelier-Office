@@ -1250,6 +1250,8 @@ body.light #grpPinMenu button.unpin{color:#ff5c7a}
 /* Trạng thái tin gửi (đang gửi / đã gửi / chưa gửi được) và chỉ báo agent đang trả lời: chat riêng và khung nhóm, điện thoại và máy tính, sáng và tối */
 .mst{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:11.5px;line-height:1.3;opacity:.85;color:inherit}
 .mst span{white-space:nowrap}
+.mst time.mgio{white-space:nowrap}
+.mst .mgio+span::before{content:'· ';opacity:.7}
 .mst.dang span::after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mstQuay .9s linear infinite;vertical-align:-1px}
 .mst.loi{opacity:1;font-weight:600}
 .mst button{font:inherit;font-size:11.5px;font-weight:600;color:inherit;background:rgba(255,255,255,.22);border:1px solid currentColor;border-radius:999px;padding:2px 10px;cursor:pointer;line-height:1.4}
@@ -2580,7 +2582,7 @@ $('pinListClose').onclick=e=>{e.stopPropagation();pinListOpen=false;renderGhim()
 $('pinMore').onclick=e=>{e.stopPropagation();const mo=$('pinMenu').hidden;dongGmenu();$('pinMenu').hidden=!mo;};
 $('pinUnpin').onclick=e=>{e.stopPropagation();const c=GHIM.ghimGanNhat(ghimHienTai());dongGmenu();if(c)doiGhim(c.i,'');};
 const NHA_TEN={vertex:'Vertex AI',ai_studio:'AI Studio',deepseek:'DeepSeek',anthropic:'Anthropic',gemini:'Gemini'};
-function bubble(text,mine,idx,isRead,model,backup,nha){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(!mine&&model){const ml=document.createElement('div');ml.className='mdl';ml.textContent='🤖 '+(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':'');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
+function bubble(text,mine,idx,isRead,model,backup,nha,at){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(mine&&at){d.dataset.at=String(at);const g=gioDong(at);if(g)d.appendChild(g);}if(!mine&&(model||gioTinChuoi(at))){const ml=document.createElement('div');ml.className='mdl';const nhan=model?(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':''):'';ml.textContent='🤖 '+[nhan,gioTinChuoi(at)].filter(Boolean).join(' · ');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
   attachSwipe(d,text,false);
   if(isRead)addPlanet(d);d.ondblclick=()=>{if(!d.querySelector('.gl')){addPlanet(d);markRead(chatA.id,idx);}};d.title='Nhấp đúp để đánh dấu đã đọc';
     // Tin giao việc: thêm nút Duyệt / Không duyệt. Bấm là gửi lệnh rõ mã việc cho agent.
@@ -2624,14 +2626,23 @@ const pendDem=(hist,t)=>(hist||[]).filter(m=>m.role==='user'&&pendKhop(m.content
 function pendAdd(id,t,files,m){const hs=lastHistArr[id]||[];const p={t,m:m==null?t:m,c:pendDem(hs,t),n:hs.length,ts:Date.now(),k:trangKhoa(),s:'dang'};if(files&&files.length){p.f=1;pendFileMem[p.k]=files;}(pendOut[id]=pendOut[id]||[]).push(p);savePend();return p;}
 function pendSet(id,k,s,err){const p=(pendOut[id]||[]).find(x=>x.k===k);if(!p)return;p.s=s;if(err)p.err=String(err);else delete p.err;savePend();
   if(chatA&&chatA.id===id){const cu=$('chatLog').querySelector('.mst[data-pk="'+k+'"]');if(cu)cu.replaceWith(pendMstChat(id,p));}}
+// Giờ gửi theo giờ Việt Nam (UTC+7, không đổi giờ): 00:23; khác ngày hôm nay thì thêm ngày: 05/12 00:23. Không có thời điểm (tin cũ) thì không hiện giờ.
+function gioTinChuoi(at,now){if(at==null||at==='')return '';const ms=typeof at==='number'?at:Date.parse(at);if(isNaN(ms))return '';
+  const v=new Date(ms+7*3600000),hn=new Date((now==null?Date.now():now)+7*3600000);const p2=n=>String(n).padStart(2,'0');
+  const gio=p2(v.getUTCHours())+':'+p2(v.getUTCMinutes());
+  const cungNgay=v.getUTCFullYear()===hn.getUTCFullYear()&&v.getUTCMonth()===hn.getUTCMonth()&&v.getUTCDate()===hn.getUTCDate();
+  return cungNgay?gio:p2(v.getUTCDate())+'/'+p2(v.getUTCMonth()+1)+' '+gio;}
+// Giờ gửi của tin Hannah trong chat (một dòng nhỏ dưới bong bóng khi tin đã có trong lịch sử)
+function gioDong(at){const t=gioTinChuoi(at);if(!t)return null;const m=document.createElement('div');m.className='mst gio';const g=document.createElement('time');g.className='mgio';g.textContent=t;m.appendChild(g);return m;}
 // Dòng trạng thái của một tin Hannah gửi (chat và nhóm dùng chung): Đang gửi… / ✓ Đã gửi / ⚠ Chưa gửi được kèm Thử lại (và Sửa nếu là chữ)
-function trangTinTao(p,thu,sua,bo){const m=document.createElement('div');m.className='mst '+p.s;m.dataset.pk=p.k||'';
+function trangTinTao(p,thu,sua,bo,at){const m=document.createElement('div');m.className='mst '+p.s;m.dataset.pk=p.k||'';
+  const gt=gioTinChuoi(at);if(gt){const g=document.createElement('time');g.className='mgio';g.textContent=gt;m.appendChild(g);}
   const tx=document.createElement('span');tx.textContent=p.s==='dang'?'Đang gửi…':p.s==='da'?'✓ Đã gửi':'⚠ Chưa gửi được';m.appendChild(tx);
   if(p.s==='loi'){if(p.err)m.title=p.err;const b1=document.createElement('button');b1.type='button';b1.textContent='Thử lại';b1.onclick=thu;m.appendChild(b1);
     if(sua){const b2=document.createElement('button');b2.type='button';b2.className='bo';b2.textContent='Sửa';b2.title='Đưa lại chữ vào ô nhập';b2.onclick=sua;m.appendChild(b2);}
     if(bo){const b3=document.createElement('button');b3.type='button';b3.className='bo';b3.textContent='Xoá';b3.title='Bỏ tin này khỏi khung chat (không xoá lịch sử phía máy chủ)';b3.onclick=bo;m.appendChild(b3);}}
   return m;}
-const pendMstChat=(id,p)=>trangTinTao(p,()=>pendThuLai(id,p.k),p.f?null:()=>pendSua(id,p.k),()=>pendBo(id,p.k));
+const pendMstChat=(id,p)=>trangTinTao(p,()=>pendThuLai(id,p.k),p.f?null:()=>pendSua(id,p.k),()=>pendBo(id,p.k),p.ts);
 // Vẽ một tin chờ của chat: bong bóng, ảnh/file đính kèm (nếu còn), rồi dòng trạng thái ngay trong bong bóng
 function pendBubble(id,p,files){if(!chatA||chatA.id!==id)return;bubble(p.t||'',true);const d=$('chatLog').lastElementChild;if(!d)return;d.dataset.pk=p.k||'';if(files&&files.length)addThumbs(files);d.appendChild(pendMstChat(id,p));}
 function pendPrune(id,hist){const daBo={};const now=Date.now();pendOut[id]=(pendOut[id]||[]).filter(p=>{if(!p)return false;
@@ -2646,8 +2657,11 @@ function pendRender(id,q){(q||pendOut[id]||[]).forEach(p=>pendBubble(id,p,pendFi
 function pendThuLai(id,k){const p=(pendOut[id]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;
   const files=pendFileMem[k]||[];
   if(p.f&&!files.length){if(chatA&&chatA.id===id)$('chatNote').textContent='Tin này có file, mà file đã mất khi tải lại trang. Hannah chọn lại file rồi gửi nhé.';return;}
+  // Gửi lại: tin xuống cuối khung như tin vừa gửi (giữ nguyên cid p.k để không gửi trùng), giờ là lúc bấm
+  const hs=lastHistArr[id]||[];p.n=hs.length;p.c=pendDem(hs,p.t);p.ts=Date.now();
   pendSet(id,k,'dang');
-  guiChatTin(id,p,files);}
+  guiChatTin(id,p,files);
+  if(chatA&&chatA.id===id){delete lastSig[id];loadHist().then(()=>{$('chatLog').scrollTop=1e9;}).catch(()=>{});}}
 function pendSua(id,k){const p=(pendOut[id]||[]).find(x=>x.k===k);if(!p||p.s!=='loi'||p.f)return;
   pendOut[id]=pendOut[id].filter(x=>x!==p);delete pendFileMem[k];savePend();
   if(chatA&&chatA.id===id){const ti=$('chatIn');ti.value=boTrichDan(p.m);drafts[id]=ti.value;ti.focus();delete lastSig[id];loadHist().catch(()=>{});}}
@@ -2689,9 +2703,9 @@ async function loadHist(){
   // Tin tạm của Hannah được vẽ đúng chỗ theo thời gian gửi: đứng trước tin lịch sử đầu tiên có số thứ tự >= lúc gửi (p.n)
   const pendQ=(pendOut[chatA.id]||[]).slice();
   const pendVao=i=>{for(let j=0;j<pendQ.length;j++){const q=pendQ[j];if(q&&q.n!=null&&q.n<=i){pendQ.splice(j,1);j--;pendBubble(chatA.id,q,pendFileMem[q.k]);}}};
-  d.history.forEach((m,i)=>{pendVao(i);bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha);});
+  d.history.forEach((m,i)=>{pendVao(i);bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha,m.at);});
   // Tin cuối của Hannah đã nằm trong lịch sử (máy chủ đã nhận): hiện "✓ Đã gửi" ở tin đó; tin cũ hơn không cần nhãn
-  const ngCuoiChat=[...log.querySelectorAll('.m.u')].pop();if(ngCuoiChat&&!ngCuoiChat.querySelector('.mst'))ngCuoiChat.appendChild(trangTinTao({s:'da',k:''}));
+  const ngCuoiChat=[...log.querySelectorAll('.m.u')].pop();if(ngCuoiChat&&!ngCuoiChat.querySelector('.mst:not(.gio)')){const st=trangTinTao({s:'da',k:''},null,null,null,ngCuoiChat.dataset.at);const gio=ngCuoiChat.querySelector('.mst.gio');if(gio)gio.replaceWith(st);else ngCuoiChat.appendChild(st);}
   pendPrune(chatA.id,d.history);pendRender(chatA.id,pendQ);
   // Nút còn hiệu lực trong /history (trên từng tin, hoặc nut ở đầu trả về thì gắn vào tin cuối): hiện lại thẻ
   d.history.forEach((m,i)=>{if(m&&m.nut)nutThem(chatA.id,m.nut,i);});
@@ -3405,7 +3419,7 @@ async function theoDoiNhom(ma,p){
   grpLuuOut();
   if(grpMo===ma){grpVeLog(grpLichSu);grpTaiNhom(ma);}
 }
-function grpThuLai(ma,k){const p=(grpOut[ma]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;p.s='dang';delete p.err;grpLuuOut();if(grpMo===ma)grpVeLog(grpLichSu);grpGuiTin(ma,p);}
+function grpThuLai(ma,k){const p=(grpOut[ma]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;p.s='dang';p.ts=Date.now();delete p.err;grpLuuOut();if(grpMo===ma)grpVeLog(grpLichSu);grpGuiTin(ma,p);}
 function grpSua(ma,k){const p=(grpOut[ma]||[]).find(x=>x.k===k);if(!p||p.s!=='loi')return;grpOut[ma]=grpOut[ma].filter(x=>x!==p);grpLuuOut();if(grpMo===ma){$('grpIn').value=boTrichDan(p.noi);grpAnMention();grpVeLog(grpLichSu);$('grpIn').focus();}}
 function grpBo(ma,k){grpOut[ma]=(grpOut[ma]||[]).filter(x=>x.k!==k);grpLuuOut();if(grpMo===ma)grpVeLog(grpLichSu);}
 // Thêm tin vừa gõ vào khung chờ của nhóm; c là số tin cùng nội dung của Hannah đã có trong lịch sử lúc gửi
@@ -3418,7 +3432,7 @@ function grpDemNoi(ls,noi){return (ls||[]).filter(m=>m&&m.by!=='he-thong'&&grpLa
 function grpDemAgent(ls){return (ls||[]).filter(m=>m&&m.by!=='he-thong'&&!grpLaMinh(m)).length;}
 // Vẽ các tin chờ ở cuối khung (sau lịch sử), mỗi tin có dòng trạng thái và nút Thử lại / Sửa khi lỗi
 function grpVeTinGui(log,ma,cho){(cho||[]).forEach(p=>{const d=document.createElement('div');d.className='gm gmCho';d.dataset.gk=p.k;
-  const h=document.createElement('div');h.className='gmH';const who=document.createElement('b');who.textContent='Hannah';const tm=document.createElement('time');tm.textContent=grpGio(p.ts);h.append(who,tm);
+  const h=document.createElement('div');h.className='gmH';const who=document.createElement('b');who.textContent='Hannah';const tm=document.createElement('time');tm.textContent=gioTinChuoi(p.ts);h.append(who,tm);
   const x=document.createElement('div');x.className='gmT';x.textContent=p.noi;grpVeNoi(x,p.noi);
   d.append(h,x,trangTinTao(p,()=>grpThuLai(ma,p.k),()=>grpSua(ma,p.k),()=>grpBo(ma,p.k)));log.appendChild(d);});}
 // Khung đang chờ: có tin đang gửi, hoặc đã gửi và agent chưa trả lời (tự tải lại khung tới khi có trả lời hoặc quá 4 phút)
@@ -3541,7 +3555,7 @@ function grpVeLog(ls){
     const d=document.createElement('div');d.className='gm'+(sys?' sys':'')+(m.tom_tat?' tt':'');d.dataset.idx=String(idx);
     const h=document.createElement('div');h.className='gmH';
     const who=document.createElement('b');who.textContent=m.ten||m.by||'';
-    const tm=document.createElement('time');tm.textContent=grpGio(m.at);
+    const tm=document.createElement('time');tm.textContent=gioTinChuoi(m.at);
     h.append(who);
     if(m.tom_tat){const tg=document.createElement('span');tg.className='gmTag';tg.textContent='Tóm tắt';h.appendChild(tg);}
     h.appendChild(tm);
