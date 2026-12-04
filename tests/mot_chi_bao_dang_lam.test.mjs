@@ -28,12 +28,9 @@ test('#chatWork đứng ngay trên ô nhập và là chỉ báo đang làm duy n
   assert.equal((HTML.match(/id="chatWork"/g) || []).length, 1);
 });
 
-test('tin chuyển sang Đã gửi khi agent bắt đầu trả lời (poll /status), không đợi POST /chat xong', () => {
-  assert.match(HTML, /if\(dangTr&&p&&p\.s==='dang'\)pendSet\(id,p\.k,'da'\);/);
-  // Không đợi có chữ trạng thái: agent đang làm (status khác done) là đủ để báo đã nhận
-  assert.doesNotMatch(HTML, /s\.status\.t\)\{/);
-  // Tin đang gửi trong hàng đợi cũng được theo dõi như tin gửi thường
-  assert.match(HTML, /startSt\(it\.agent,/);
-  // Chỉ "Chưa gửi được" khi lỗi thật: nhánh lỗi là nhánh duy nhất đặt 'loi' cho lần gửi thường
-  assert.equal((CHAT_JS.match(/pendSet\(idGui,p\.k,'loi'/g) || []).length, 1);
+test('tin chuyển sang Đã gửi khi máy chủ nhận (nhan), không đợi agent trả lời xong', () => {
+  const mot = HTML.slice(HTML.indexOf('async function guiChatMot(id,p,files)'), HTML.indexOf('// Theo dõi một tin chat đến khi có kết quả'));
+  assert.match(mot, /if\(p\.s==='dang'\)pendSet\(id,p\.k,'da'\);/);
+  // Chỉ "Chưa gửi được" khi lỗi thật: một chỗ duy nhất đặt 'loi' cho tin chat
+  assert.equal((HTML.match(/pendSet\(id,p\.k,'loi'/g) || []).length, 1);
 });
