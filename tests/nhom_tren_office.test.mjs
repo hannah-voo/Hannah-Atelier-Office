@@ -27,7 +27,9 @@ test('ô gửi vào nhóm: POST /nhom_gui gửi {ma, noi_dung} kèm pass, chỉ 
   assert.match(HTML, /<form id="grpForm" hidden[^>]*>[\s\S]*<textarea id="grpIn"[\s\S]*<button id="grpGuiBtn" type="submit">Gửi<\/button>/);
   assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:noi\}\)/);
   assert.match(GRP_JS, /function grpVeForm\(\)\{[\s\S]*?f\.hidden=!mo;/);
-  assert.match(GRP_JS, /if\(!noi\|\|!grpMo\|\|!pass\|\|grpDangGui\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
+  // Tin gửi không chặn ô nhập: mỗi tin hiện ngay trong khung rồi gửi lần lượt qua chuỗi
+  assert.match(GRP_JS, /if\(!noi\|\|!grpMo\|\|!pass\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
+  assert.doesNotMatch(GRP_JS, /grpDangGui/);
 });
 
 test('@ gợi ý agent trong nhóm, lấy từ thành viên nhóm và đưa tên vào bằng textContent', () => {
