@@ -25,7 +25,7 @@ test('chỉ gọi ba endpoint nhóm (hai đọc, một gửi tin), không gọi 
 
 test('ô gửi vào nhóm: POST /nhom_gui gửi {ma, noi_dung} kèm pass, chỉ khi nhóm đang làm', () => {
   assert.match(HTML, /<form id="grpForm" hidden[^>]*>[\s\S]*<textarea id="grpIn"[\s\S]*<button id="grpGuiBtn" type="submit">Gửi<\/button>/);
-  assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k\}\)/);
+  assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:noi\}\)/);
   assert.match(GRP_JS, /function grpVeForm\(\)\{[\s\S]*?f\.hidden=!mo;/);
   // Tin gửi không chặn ô nhập: mỗi tin hiện ngay trong khung rồi gửi lần lượt qua chuỗi
   assert.match(GRP_JS, /if\(!noi\|\|!grpMo\|\|!pass\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
