@@ -1283,10 +1283,17 @@ body:not(.light) #grpView #grpSum,body:not(.light) #grpView #grpPinBar{backgroun
 body:not(.light) #grpView #grpForm{background:rgba(16,8,40,.32);border-top:1px solid rgba(255,255,255,.14)}
 body:not(.light) #grpView .gm{background:rgba(16,8,40,.5);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f2ff}
 body:not(.light) #grpView .gm.sys{background:rgba(16,8,40,.36)}
+/* Thanh nút (sao chép, trả lời, ghim) nằm DƯỚI bong bóng, không đè tên hay giờ gửi; khi đang hiện thì chừa chỗ dưới bong bóng như chat riêng */
+#grpLog .gm .mtb{top:100%;bottom:auto;right:6px;margin-top:4px}
+#grpLog .gm.tb{margin-bottom:40px}
 /* Điện thoại: khung nhóm tràn hết màn hình, bong bóng tin rộng gần hết bề ngang (lề 8px), không khoảng hở quanh khung */
 @media (max-width:640px){
-  #grpView #grpLog{padding:10px 8px}
-  #grpView #grpLog .gm{width:100%;margin:0}
+  /* Không tràn ngang: khung và các khối con tính viền vào bề rộng, co được trong hàng flex; lề hai bên 12px */
+  #grpView{box-sizing:border-box;max-width:100%;width:100%;overflow-x:hidden}
+  #grpView .gm,#grpView #grpForm,#grpView .grpIrow,#grpView #grpIn,#grpView .grpInfoBtn,#grpView #grpLog{box-sizing:border-box;min-width:0;max-width:100%}
+  #grpView #grpLog{padding:10px 12px}
+  #grpView #grpLog .gm{width:100%;margin-left:0;margin-right:0;margin-top:0}
+  #grpView #grpForm{padding-left:12px;padding-right:12px}
   #grpView .grpInfoBtn{padding-left:12px;padding-right:12px}
 }
 /* Trên điện thoại: khung danh sách nhóm chừa đáy (safe-area + 72px) để không sát mép và không che thanh chat ở dưới */

@@ -107,7 +107,8 @@ test('bong bóng tin trong khung nhóm có nền kính mờ, sáng và tối đ�
 });
 
 test('điện thoại: bong bóng tin rộng gần hết bề ngang (lề 8px), khung nhóm không khoảng hở', () => {
-  assert.match(HTML, /@media \(max-width:640px\)\{\s*#grpView #grpLog\{padding:10px 8px\}\s*#grpView #grpLog \.gm\{width:100%;margin:0\}/);
+  assert.match(HTML, /@media \(max-width:640px\)\{[^}]*#grpView\{box-sizing:border-box;max-width:100%;width:100%;overflow-x:hidden\}/);
+  assert.match(HTML, /#grpView #grpLog\{padding:10px 12px\}\s*#grpView #grpLog \.gm\{width:100%;margin-left:0;margin-right:0;margin-top:0\}/);
 });
 
 test('điện thoại: thanh trạng thái đổi màu theo khung nhóm khi mở, và trả lại màu cũ khi đóng', () => {
@@ -120,4 +121,15 @@ test('điện thoại: thanh trạng thái đổi màu theo khung nhóm khi mở
 test('khung chat riêng không đổi: không có quy tắc nền pastel nào nhắm vào #chat', () => {
   const khoi = HTML.slice(HTML.indexOf('/* ===== Khung nhóm: nền kính pastel'), HTML.indexOf('/* ===== Khung nhóm: nền kính pastel') + 4000);
   assert.doesNotMatch(khoi, /#chat/);
+});
+
+test('thanh nút tin nhóm (sao chép, trả lời, ghim) nằm dưới bong bóng, không đè tên/giờ; khi hiện thì chừa 40px dưới bong bóng', () => {
+  assert.match(HTML, /#grpLog \.gm \.mtb\{top:100%;bottom:auto;right:6px;margin-top:4px\}/);
+  assert.match(HTML, /#grpLog \.gm\.tb\{margin-bottom:40px\}/);
+});
+
+test('điện thoại: khung nhóm và các khối con không tràn ngang (box-sizing, max-width, min-width:0), lề hai bên 12px', () => {
+  assert.match(HTML, /#grpView\{box-sizing:border-box;max-width:100%;width:100%;overflow-x:hidden\}/);
+  assert.match(HTML, /#grpView \.gm,#grpView #grpForm,#grpView \.grpIrow,#grpView #grpIn,#grpView \.grpInfoBtn,#grpView #grpLog\{box-sizing:border-box;min-width:0;max-width:100%\}/);
+  assert.match(HTML, /#grpView #grpForm\{padding-left:12px;padding-right:12px\}/);
 });
