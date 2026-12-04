@@ -2871,7 +2871,7 @@ const pendDangTheo=new Set();
 // (Đã gửi thật), hoặc agent đã chạy rồi mà dừng hẳn mà tin không có trong lịch sử (Chưa gửi được, kèm Thử lại).
 // Khi agent đang chạy, tin hiện Đã gửi tạm thời nhưng vẫn chờ tiếp: không còn coi "đang chạy" là đã xong.
 async function pendTheoDoi(id,p){
-  if(!p||p.s!=='dang'||pendDangTheo.has(p.k))return;
+  if(!p||p.s==='loi'||pendDangTheo.has(p.k))return;
   pendDangTheo.add(p.k);dangLamTang(id,1);
   const conTrong=()=>(pendOut[id]||[]).includes(p);
   let xacNhan=false,thayChay=false,hetChay=0;
@@ -2884,11 +2884,12 @@ async function pendTheoDoi(id,p){
       const st=s&&s.status;
       if(st&&st.t&&dangLam[id]){dangTxt[id]=st.t;chatWorkVe();}
       if(st&&st.t){thayChay=true;hetChay=0;if(p.s==='dang')pendSet(id,p.k,'da');}
-      else if(thayChay)hetChay++;
+      else hetChay++;
       const h=await api('/history',{agent:id}).catch(()=>null);
       if(h&&h.history&&pendDem(h.history,p.t)-(p.c||0)>0){xacNhan=true;if(p.s!=='da')pendSet(id,p.k,'da');break;}
-      // Agent đã chạy rồi mà 3 lần liên tiếp (khoảng 12 giây) không còn chạy, tin cũng không có trong lịch sử: lượt lỗi
-      if(thayChay&&hetChay>=3)break;
+      // 3 lần liên tiếp (khoảng 12 giây) không còn agent chạy, tin cũng không có trong lịch sử: lượt lỗi.
+      // Chưa từng thấy agent chạy thì chờ thêm đến 90 giây sau khi gửi (máy chủ có thể còn nhận file trước khi bắt đầu)
+      if(hetChay>=3&&(thayChay||!p.ts||Date.now()-p.ts>90*1000))break;
     }
     if(!xacNhan&&conTrong()&&p.s!=='loi')pendSet(id,p.k,'loi',thayChay?'Agent dừng mà chưa trả lời, bấm Thử lại':'Chưa thấy máy chủ nhận tin, bấm Thử lại');
   }finally{pendDangTheo.delete(p.k);dangLamTang(id,-1);}
@@ -3125,9 +3126,17 @@ $('chatForm').onsubmit=async e=>{const guiCho=chatA?{id:chatA.id,name:chatA.name
       if(dungChat())$('chatNote').textContent='📡 Mạng chậm, tin vẫn đang được theo dõi…';
       pendTheoDoi(idGui,p);
     }else{
-      pendSet(idGui,p.k,'loi',err.message);
-      if(chatA&&chatA.id===idGui){delete lastSig[idGui];await loadHist().catch(()=>{});}
-      $('chatNote').textContent=(dungChat()?'😱 Lỗi: ':'😱 Lỗi ở chat '+guiCho.name+' (không phải chat này): ')+err.message+' — tin vẫn còn trong chat, bấm Thử lại để gửi lại.';
+      // Lỗi từ máy chủ mà agent vẫn đang chạy (trạng thái /status còn dòng đang làm): không báo lỗi, chờ kết quả thật
+      const dangChay=await api('/status',{agent:idGui}).then(s=>!!(s&&s.status&&s.status.t)).catch(()=>false);
+      if(dangChay){
+        if(dungChat())$('chatNote').textContent='⏳ Agent vẫn đang làm, sẽ báo khi xong…';
+        pendTheoDoi(idGui,p);
+      }else{
+        // Lượt đã kết thúc không có trả lời: tin chuyển Chưa gửi được (kèm Thử lại, Sửa, Xoá), không còn chỉ báo đang trả lời
+        pendSet(idGui,p.k,'loi',err.message);
+        if(chatA&&chatA.id===idGui){delete lastSig[idGui];await loadHist().catch(()=>{});}
+        $('chatNote').textContent=(dungChat()?'😱 Lỗi: ':'😱 Lỗi ở chat '+guiCho.name+' (không phải chat này): ')+err.message+' — tin vẫn còn trong chat, bấm Thử lại để gửi lại.';
+      }
     }
   }
   finally{sending=false;stopSt();dangLamTang(idGui,-1);pumpQueue();}
