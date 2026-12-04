@@ -19,7 +19,7 @@ function doan(ten) {
 }
 
 test('vùng khung Nhóm có thanh ghim và thanh trả lời, nằm đúng vị trí', () => {
-  assert.match(HTML, /<div id="grpSum"><\/div><div id="grpPinBar" hidden[^>]*>[\s\S]*?<div id="grpLog"><\/div>/);
+  assert.match(HTML, /<div id="grpSum" hidden><\/div><div id="grpPinBar" hidden[^>]*>[\s\S]*?<div id="grpLog"><\/div>/);
   assert.match(HTML, /<form id="grpForm" hidden autocomplete="off"><div id="grpReplyBar" hidden><\/div><div id="grpMention" hidden><\/div>/);
   assert.match(HTML, /id="grpPinText"/);
   assert.match(HTML, /id="grpPinMore"/);
