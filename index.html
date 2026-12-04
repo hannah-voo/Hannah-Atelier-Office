@@ -2201,6 +2201,7 @@ const loadAgents=()=>{
     state.agentsOk=true;state.agentsSai=false;state.agentsLoi=false;
     veLaiAgent();setMode3d(g3d.checked);
     if(pass)pollThreads().catch(()=>{});
+    resumeTheoDoiChat();
   }).catch(e=>{if(e&&e.sai){xoaAgent();state.agentsSai=true;}else{state.agentsLoi=true;}veLaiAgent();}).finally(()=>{agentBusy=false;});
 };
 // Số liệu việc (tên việc, tiến độ, link sheet) chỉ tải khi đã có mật khẩu chat, và gửi kèm mật khẩu để Worker kiểm tra.
@@ -2715,6 +2716,7 @@ function openChat(a){
   if(!pass){$('chatForm').hidden=true;$('chatNote').textContent='Chưa có mật khẩu. Bấm lại dòng agent để nhập.';return;}
   $('chatForm').hidden=false;
   loadHist().catch(e=>$('chatNote').textContent='Lỗi: '+e.message);
+  chatWorkVe();
   chatTimer=setInterval(()=>{if(!sending)pollRun('chat',loadHist);},POLL.chat);
   pollThreads().catch(()=>{});clearInterval(threadTimer);threadTimer=setInterval(()=>pollRun('threads',pollThreads),POLL.threads);
   if(window.innerWidth>640){$('chat').classList.add('big');$('chatBack').classList.add('on');$('chatZoom').textContent='⤡';$('chatZoom').title='Thu nhỏ';}
@@ -2913,6 +2915,9 @@ async function guiChatMot(id,p,files){
     else danhDauChatLoi(id,p,err.message);
   }
 }
+// Sau khi tải lại trang: tiếp tục theo dõi các tin đã được máy chủ nhận (✓ Đã gửi) nhưng chưa có trong lịch sử.
+// Trạng thái lấy lại từ /cid_trang, /status (chỉ báo đang làm) và /history (theoDoiChat). Tin còn 'dang' đã được đánh dấu chưa gửi khi tải trang (pendChuanHoa).
+function resumeTheoDoiChat(){Object.keys(pendOut).forEach(id=>{(pendOut[id]||[]).forEach(p=>{if(p&&p.s==='da')theoDoiChat(id,p);});});}
 // Theo dõi một tin chat đến khi có kết quả: /cid_trang (máy chủ), /status (agent đang làm), /history (tin đã vào lịch sử)
 async function theoDoiChat(id,p){
   if(!p||p.s==='loi'||theoDoiDang.has(p.k))return;
