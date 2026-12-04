@@ -45,6 +45,7 @@ function taoDom() {
     const e = {
       tag, className: '', textContent: '', type: '', disabled: false, onclick: null, children: [], _cha: null,
       appendChild(c) { c._cha = this; this.children.push(c); return c; },
+      insertBefore(c, ref) { c._cha = this; const i = this.children.indexOf(ref); this.children.splice(i < 0 ? this.children.length : i, 0, c); return c; },
       remove() { if (this._cha) this._cha.children = this._cha.children.filter((x) => x !== this); this._cha = null; },
       querySelectorAll(sel) { const cls = sel.slice(1); return this.children.filter((c) => c.className.split(' ').includes(cls)); },
       get childElementCount() { return this.children.length; },
@@ -60,7 +61,7 @@ function dungKhoi({ apiTraVe, apiLoi, cidTrang } = {}) {
   const goi = [];
   const body = `
     const document = { createElement: (tag) => DOC.el(tag) };
-    let grpMo = 'NH-7', pass = 'mk';
+    let grpMo = 'NH-7', pass = 'mk', grpLichSu = [];
     const GRP_API = { gui: '/nhom_gui' };
     const $ = (id) => (id === 'grpLog' ? LOG : null);
     // Đồng hồ giả: chờ 2 giây chạy ngay; hẹn giờ 25 giây (giới hạn chờ mạng) không bao giờ nổ
@@ -71,7 +72,7 @@ function dungKhoi({ apiTraVe, apiLoi, cidTrang } = {}) {
     ${LAI_JS}
     ${CID_JS}
     ${NUT_JS}
-    return { grpVeNut, grpBamNut, grpNutTheo, setMo: (v) => { grpMo = v; }, setPass: (v) => { pass = v; } };
+    return { grpVeNut, grpBamNut, grpNutTheo, setMo: (v) => { grpMo = v; }, setPass: (v) => { pass = v; }, setLich: (v) => { grpLichSu = v; } };
   `;
   const f = new Function('LOG', 'DOC', 'CALLS', 'TAI', 'APILOI', 'APITRAVE', 'POLL', body);
   const TAI = [];
@@ -108,17 +109,14 @@ test('nút đang chờ: hai nút Duyệt (ok) và Không duyệt (no), cùng ki�
   assert.ok(nut.every((b) => b.disabled === false));
 });
 
-test('bấm Duyệt: gửi nut { ma, chon } kèm cid tới /nhom_gui; sau đó nút ẩn và hiện "Đã duyệt"', async () => {
+test('bấm Duyệt: gửi nut { ma, chon } kèm cid tới /nhom_gui; sau đó thẻ biến mất, không hiện "Đã duyệt"', async () => {
   const k = dungKhoi({ cidTrang: () => KQ_DUYET });
   k.grpVeNut(NUT_SERVER);
   const n = k.grpNutTheo.ABC123;
   await k.grpBamNut(n, 'yes');
   assert.deepEqual(k.goi[0], ['/nhom_gui', { ma: 'NH-7', nut: { ma: 'ABC123', chon: 'yes' }, cid: 'nhut:NH-7:ABC123:yes' }]);
   assert.deepEqual(k.goi[1], ['/cid_trang', { cid: 'nhut:NH-7:ABC123:yes' }], 'kết quả đọc qua /cid_trang');
-  const the = theThe(k.log);
-  assert.equal(the.length, 1);
-  assert.equal(cacNut(the[0]).length, 0, 'nút phải ẩn sau khi bấm');
-  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã duyệt. Các thành viên trao đổi trong nhóm.');
+  assert.equal(theThe(k.log).length, 0, 'sau khi duyệt không còn thẻ duyệt trong khung nhóm');
   assert.deepEqual(k.TAI, ['NH-7'], 'tải lại khung nhóm sau khi bấm');
 });
 
@@ -137,19 +135,45 @@ test('bấm Không duyệt: gửi chon no; máy chủ báo nhóm rã thì hiện
   k.grpVeNut(NUT_SERVER);
   await k.grpBamNut(k.grpNutTheo.ABC123, 'no');
   assert.deepEqual(k.goi[0][1].nut, { ma: 'ABC123', chon: 'no' });
-  const the = theThe(k.log);
-  assert.equal(cacNut(the[0]).length, 0);
-  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã không duyệt. Nhóm đã rã.');
+  assert.equal(theThe(k.log).length, 0, 'sau khi không duyệt, thẻ biến mất');
 });
 
-test('sau khi bấm, lần tải lại không có nut_duyet nữa vẫn hiện kết quả đã chọn', async () => {
+test('sau khi duyệt, lần tải lại vẫn không vẽ lại thẻ (kể cả máy chủ còn trả nut cũ), và khi không còn nut thì không vẽ gì', async () => {
   const k = dungKhoi({ cidTrang: () => KQ_DUYET });
   k.grpVeNut(NUT_SERVER);
   await k.grpBamNut(k.grpNutTheo.ABC123, 'yes');
+  k.grpVeNut(NUT_SERVER);
+  assert.equal(theThe(k.log).length, 0, 'nut cũ còn trên máy chủ không được vẽ lại');
   k.grpVeNut(null);
+  assert.equal(theThe(k.log).length, 0);
+});
+
+test('nhóm đã duyệt rồi (không còn nut_duyet, không có kết quả nhớ): khung nhóm không vẽ thẻ nào và không có nutKq', () => {
+  const k = dungKhoi();
+  k.grpVeNut(null);
+  assert.equal(theThe(k.log).length, 0);
+  assert.equal(k.log.children.filter((c) => c.className.includes('nutKq')).length, 0);
+});
+
+test('khi có giờ của nut (nut.at), thẻ đặt trước tin đầu tiên có giờ sau giờ đó, không ghim cuối', () => {
+  const k = dungKhoi();
+  k.setLich([{ at: '2026-12-05T02:40:00Z' }, { at: '2026-12-05T02:50:00Z' }]);
+  const tin0 = { className: 'gm', dataset: { idx: '0' }, children: [], _cha: null };
+  const tin1 = { className: 'gm', dataset: { idx: '1' }, children: [], _cha: null };
+  k.log.children.push(tin0, tin1);
+  k.grpVeNut({ ...NUT_SERVER, at: '2026-12-05T02:45:00Z' });
   const the = theThe(k.log);
   assert.equal(the.length, 1);
-  assert.equal(the[0].children.find((c) => c.className === 'nutKq').textContent, 'Đã duyệt. Các thành viên trao đổi trong nhóm.');
+  assert.equal(k.log.children.indexOf(the[0]), 1, 'thẻ nằm giữa tin 0 (02:40) và tin 1 (02:50)');
+});
+
+test('không có giờ của nut thì thẻ nằm cuối khung như trước', () => {
+  const k = dungKhoi();
+  k.setLich([{ at: '2026-12-05T02:40:00Z' }]);
+  const tin0 = { className: 'gm', dataset: { idx: '0' }, children: [], _cha: null };
+  k.log.children.push(tin0);
+  k.grpVeNut(NUT_SERVER);
+  assert.equal(k.log.children[k.log.children.length - 1].className, 'gm grpNut');
 });
 
 test('lỗi khi gửi: không cho bấm lại, báo lỗi (tránh duyệt hai lần)', async () => {
