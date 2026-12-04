@@ -52,7 +52,7 @@ test('mỗi tin gửi (chat, Thử lại, nhóm) mang cid = khoá tin, để má
 
 test('tin Chưa gửi được có nút Xoá (chat và nhóm) cùng kiểu với Thử lại, Sửa', () => {
   assert.match(HTML, /if\(bo\)\{const b3=document\.createElement\('button'\);b3\.type='button';b3\.className='bo';b3\.textContent='Xoá';/);
-  assert.match(HTML, /const pendMstChat=\(id,p\)=>trangTinTao\(p,\(\)=>pendThuLai\(id,p\.k\),p\.f\?null:\(\)=>pendSua\(id,p\.k\),\(\)=>pendBo\(id,p\.k\)\);/);
+  assert.match(HTML, /const pendMstChat=\(id,p\)=>trangTinTao\(p,\(\)=>pendThuLai\(id,p\.k\),p\.f\?null:\(\)=>pendSua\(id,p\.k\),\(\)=>pendBo\(id,p\.k\),p\.ts\);/);
   assert.match(HTML, /trangTinTao\(p,\(\)=>grpThuLai\(ma,p\.k\),\(\)=>grpSua\(ma,p\.k\),\(\)=>grpBo\(ma,p\.k\)\)/);
   assert.match(HTML, /function pendBo\(id,k\)\{pendOut\[id\]=\(pendOut\[id\]\|\|\[\]\)\.filter\(x=>x\.k!==k\);delete pendFileMem\[k\];/);
 });
