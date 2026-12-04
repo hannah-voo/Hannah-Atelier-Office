@@ -43,12 +43,13 @@ test('mạng rớt hoặc hết giờ sau khi gửi không đánh dấu "Chưa g
   assert.match(HTML, /const laLoiMang=m=>\/load failed\|failed to fetch\|networkerror\|quá lâu\|the network connection was lost\|cancelled\|timed out\/i\.test\(String\(m\|\|''\)\);/);
 });
 
-test('pendTheoDoi: chỉ báo "Chưa gửi được" sau 10 phút mà không thấy agent làm hoặc tin vào lịch sử', () => {
+test('pendTheoDoi: chỉ báo "Chưa gửi được" sau 10 phút hoặc khi agent dừng mà tin không vào lịch sử', () => {
   const fn = HTML.slice(HTML.indexOf('async function pendTheoDoi(id,p)'), HTML.indexOf('let queueBusy=false;'));
   assert.match(fn, /10\*60\*1000/);
-  assert.match(fn, /st\.done!==true&&\(st\.t\|\|st\.done===false\)\)\{pendSet\(id,p\.k,'da'\);break;\}/);
-  assert.match(fn, /pendDem\(h\.history,p\.t\)-\(p\.c\|\|0\)>0\)\{pendSet\(id,p\.k,'da'\);break;\}/);
-  assert.match(fn, /pendSet\(id,p\.k,'loi','Chưa thấy máy chủ nhận tin, bấm Thử lại'\)/);
+  assert.match(fn, /if\(st&&st\.t\)\{thayChay=true;hetChay=0;if\(p\.s==='dang'\)pendSet\(id,p\.k,'da'\);\}/);
+  assert.match(fn, /pendDem\(h\.history,p\.t\)-\(p\.c\|\|0\)>0\)\{xacNhan=true;/);
+  assert.match(fn, /if\(thayChay&&hetChay>=3\)break;/);
+  assert.match(fn, /pendSet\(id,p\.k,'loi',thayChay\?'Agent dừng mà chưa trả lời, bấm Thử lại':'Chưa thấy máy chủ nhận tin, bấm Thử lại'\)/);
   assert.match(fn, /finally\{pendDangTheo\.delete\(p\.k\);dangLamTang\(id,-1\);\}/);
 });
 

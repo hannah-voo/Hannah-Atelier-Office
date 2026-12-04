@@ -2867,22 +2867,30 @@ const startSt=(id,p)=>{stopSt();let stBusy=false;stTimer=setInterval(async()=>{i
 const laLoiMang=m=>/load failed|failed to fetch|networkerror|quá lâu|the network connection was lost|cancelled|timed out/i.test(String(m||''));
 // Theo dõi một tin đã gửi nhưng chưa biết máy chủ có nhận không: agent đang làm tin đó, hoặc tin đã vào lịch sử thì chuyển Đã gửi; quá 10 phút mà vẫn không thấy thì mới báo Chưa gửi được
 const pendDangTheo=new Set();
+// Theo dõi một tin đã gửi mà chưa có trả lời rõ (mạng rớt, hoặc máy chủ báo tin đã nhận). Chỉ kết thúc khi tin đã có trong lịch sử
+// (Đã gửi thật), hoặc agent đã chạy rồi mà dừng hẳn mà tin không có trong lịch sử (Chưa gửi được, kèm Thử lại).
+// Khi agent đang chạy, tin hiện Đã gửi tạm thời nhưng vẫn chờ tiếp: không còn coi "đang chạy" là đã xong.
 async function pendTheoDoi(id,p){
   if(!p||p.s!=='dang'||pendDangTheo.has(p.k))return;
   pendDangTheo.add(p.k);dangLamTang(id,1);
+  const conTrong=()=>(pendOut[id]||[]).includes(p);
+  let xacNhan=false,thayChay=false,hetChay=0;
   try{
     const het=Date.now()+10*60*1000;
-    while(p.s==='dang'&&(pendOut[id]||[]).includes(p)&&Date.now()<het){
+    while(conTrong()&&p.s!=='loi'&&Date.now()<het){
       await new Promise(r=>setTimeout(r,4000));
-      if(p.s!=='dang'||!(pendOut[id]||[]).includes(p))break;
+      if(!conTrong()||p.s==='loi')break;
       const s=await api('/status',{agent:id}).catch(()=>null);
       const st=s&&s.status;
       if(st&&st.t&&dangLam[id]){dangTxt[id]=st.t;chatWorkVe();}
-      if(st&&st.done!==true&&(st.t||st.done===false)){pendSet(id,p.k,'da');break;}
+      if(st&&st.t){thayChay=true;hetChay=0;if(p.s==='dang')pendSet(id,p.k,'da');}
+      else if(thayChay)hetChay++;
       const h=await api('/history',{agent:id}).catch(()=>null);
-      if(h&&h.history&&pendDem(h.history,p.t)-(p.c||0)>0){pendSet(id,p.k,'da');break;}
+      if(h&&h.history&&pendDem(h.history,p.t)-(p.c||0)>0){xacNhan=true;if(p.s!=='da')pendSet(id,p.k,'da');break;}
+      // Agent đã chạy rồi mà 3 lần liên tiếp (khoảng 12 giây) không còn chạy, tin cũng không có trong lịch sử: lượt lỗi
+      if(thayChay&&hetChay>=3)break;
     }
-    if(p.s==='dang'&&(pendOut[id]||[]).includes(p))pendSet(id,p.k,'loi','Chưa thấy máy chủ nhận tin, bấm Thử lại');
+    if(!xacNhan&&conTrong()&&p.s!=='loi')pendSet(id,p.k,'loi',thayChay?'Agent dừng mà chưa trả lời, bấm Thử lại':'Chưa thấy máy chủ nhận tin, bấm Thử lại');
   }finally{pendDangTheo.delete(p.k);dangLamTang(id,-1);}
   if(chatA&&chatA.id===id){delete lastSig[id];await loadHist().catch(()=>{});}
 }
@@ -2896,7 +2904,10 @@ async function pumpQueue(){
   startSt(it.agent,it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null);
   try{
     const d=await Promise.race([api('/chat',{agent:it.agent,message:it.txt,files:it.files,cid:it.k}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('quá lâu, Hannah thử gửi lại nhé')),240000))]);
-    if(it.k)pendSet(it.agent,it.k,'da');
+    // Máy chủ trả trung (đã xử lý xong hoặc đang xử lý từ lần gửi trước): chưa coi là Đã gửi, chờ đến khi tin có trong lịch sử
+    const pqOk=it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null;
+    if(d&&d.trung&&pqOk)pendTheoDoi(it.agent,pqOk);
+    else if(it.k)pendSet(it.agent,it.k,'da');
     nutThem(it.agent,d&&d.nut);
   }catch(err){
     const pq=it.k?(pendOut[it.agent]||[]).find(x=>x.k===it.k):null;
