@@ -98,6 +98,36 @@ test('gomViec: việc đã xong (kể cả trạng thái gốc COMPLETED) không
   assert.deepEqual(g.ngay['2026-12-05'].xong.map((t) => t.id), ['D-1', 'D-2']);
 });
 
+test('laXong: mọi nhãn hoàn thành (Xong, Hoàn thành, done, COMPLETED) đều tính là đã xong, không phân biệt hoa thường và dấu', () => {
+  for (const raw of ['COMPLETED', 'completed', 'Xong', 'Hoàn thành', 'Hoàn Thành', 'Hoàn thành ', 'done', 'DONE']) {
+    assert.equal(L.laXong({ status: 'doing', raw }), true, `raw=${raw}`);
+  }
+  // status 'done' đã chuẩn hoá vẫn tính là xong, dù nhãn gốc là gì
+  assert.equal(L.laXong({ status: 'done', raw: 'ASSIGNED' }), true);
+  assert.equal(L.laXong({ status: 'done' }), true);
+  // Việc chưa xong, hoặc không có nhãn, không tính là xong
+  assert.equal(L.laXong({ status: 'doing', raw: 'IN_PROGRESS' }), false);
+  assert.equal(L.laXong({ status: 'late', raw: 'Trễ hạn' }), false);
+  assert.equal(L.laXong({ status: 'doing' }), false);
+  assert.equal(L.laXong(null), false);
+});
+
+test('gomViec: việc đã xong theo nhãn Hoàn thành (status chưa done) đi vào "agent báo xong", không vào "đến hạn"', () => {
+  // Giống A-34: hạn 05/12, agent báo xong 05/12; nhãn gốc là "Hoàn thành" nhưng status chưa chuẩn hoá
+  const tasks = [
+    { id: 'A-34', dept: 'cmd', status: 'doing', raw: 'Hoàn thành', deadline: '2026-12-05T18:00:00+07:00', doneAt: '2026-12-05T15:20:00+07:00' },
+    { id: 'AT-17', dept: 'bq', status: 'done', raw: 'Xong', deadline: '2026-12-05T18:00:00+07:00', doneAt: '2026-12-05T14:00:00+07:00' },
+    { id: 'AT-20', dept: 'el', status: 'doing', raw: 'COMPLETED', deadline: '2026-12-05T18:00:00+07:00', doneAt: '2026-12-05T13:00:00+07:00' },
+    { id: 'X-1', dept: 'cmd', status: 'doing', raw: 'IN_PROGRESS', deadline: '2026-12-05T18:00:00+07:00' },
+  ];
+  const g = L.gomViec(tasks, (t) => t.dept);
+  assert.deepEqual(g.ngay['2026-12-05'].han.map((t) => t.id), ['X-1']);
+  assert.deepEqual(g.ngay['2026-12-05'].xong.map((t) => t.id).sort(), ['A-34', 'AT-17', 'AT-20']);
+  // Mỗi việc chỉ xuất hiện đúng một lần trên lịch
+  const tatCa = Object.values(g.ngay).flatMap((e) => [...e.han, ...e.xong].map((t) => t.id));
+  assert.equal(tatCa.filter((id) => id === 'A-34').length, 1);
+});
+
 test('gomViec: đếm theo tổ chức trong từng ngày (hạn và xong tách riêng)', () => {
   const g = L.gomViec(VIEC_MAU, (t) => t.dept);
   assert.deepEqual(g.ngay['2026-11-26'].theoTo.bq, { han: 0, xong: 2 });

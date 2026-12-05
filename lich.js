@@ -83,9 +83,14 @@
     return { nam: Math.floor(t / 12), thang: (t % 12) + 1 };
   }
 
-  // Việc đã xong: status 'done' (đã chuẩn hoá) hoặc trạng thái gốc 'COMPLETED' (Xong / Hoàn thành).
+  // Nhãn gốc (raw) được coi là đã xong, so sánh không phân biệt hoa thường và dấu (NFC).
+  const NHAN_DA_XONG = ['completed', 'done', 'xong', 'hoàn thành', 'hoan thanh'];
+  // Việc đã xong: status 'done' (đã chuẩn hoá) hoặc trạng thái gốc là một nhãn hoàn thành (COMPLETED, Xong, Hoàn thành, done).
   function laXong(t) {
-    return t.status === 'done' || t.raw === 'COMPLETED';
+    if (!t || typeof t !== 'object') return false;
+    if (t.status === 'done') return true;
+    const raw = String(t.raw == null ? '' : t.raw).normalize('NFC').trim().toLowerCase();
+    return NHAN_DA_XONG.includes(raw);
   }
 
   // Gom việc theo ngày. orgOf(t) trả về mã tổ chức (cmd, bq, mka, el) của việc.
@@ -131,7 +136,7 @@
     return out;
   }
 
-  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, gomViec, demTheoTo };
+  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, laXong, gomViec, demTheoTo };
   root.LICH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
