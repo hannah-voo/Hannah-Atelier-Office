@@ -34,7 +34,7 @@ test('nút dùng lớp Yes/No có sẵn (tduyet, tbtn ok/no, nutKq); chữ từ 
   assert.match(NUT_JS, /bar\.className='tduyet'/);
   assert.match(NUT_JS, /b\.className='tbtn '\+\(l\.chon==='yes'\?'ok':'no'\)/);
   assert.match(NUT_JS, /kq\.className='nutKq';kq\.textContent=n\.ket_qua/);
-  assert.match(NUT_JS, /tieu\.textContent=!cc\?'Duyệt: việc đang chờ ở tin trên':\(\/\^duyệt\/i\.test\(cc\)\?cc:'Duyệt: '\+cc\)/);
+  assert.match(NUT_JS, /tieu\.textContent=!cc\?'Duyệt: việc đang chờ ở tin trên':\(\/\^duyệt\/i\.test\(cc\)\?cc:'Duyệt: '\+cc\.replace\(\/\^chưa làm\\s\*:\\s\*\/i,''\)\)/);
   assert.match(NUT_JS, /mt\.className='duyetMoTa';mt\.textContent='Duyệt thì agent làm việc này; Không duyệt thì dừng lại\.'/);
   assert.doesNotMatch(NUT_JS, /innerHTML/);
 });
