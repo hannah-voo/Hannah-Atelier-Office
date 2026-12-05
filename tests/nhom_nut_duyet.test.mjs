@@ -34,7 +34,8 @@ test('nút dùng lớp Yes/No có sẵn (tduyet, tbtn ok/no, nutKq); chữ từ 
   assert.match(NUT_JS, /bar\.className='tduyet'/);
   assert.match(NUT_JS, /b\.className='tbtn '\+\(l\.chon==='yes'\?'ok':'no'\)/);
   assert.match(NUT_JS, /kq\.className='nutKq';kq\.textContent=n\.ket_qua/);
-  assert.match(NUT_JS, /tieu\.textContent=n\.cau_hoi/);
+  assert.match(NUT_JS, /tieu\.textContent=!cc\?'Duyệt: việc đang chờ ở tin trên':\(\/\^duyệt\/i\.test\(cc\)\?cc:'Duyệt: '\+cc\)/);
+  assert.match(NUT_JS, /mt\.className='duyetMoTa';mt\.textContent='Duyệt thì agent làm việc này; Không duyệt thì dừng lại\.'/);
   assert.doesNotMatch(NUT_JS, /innerHTML/);
 });
 
@@ -62,6 +63,8 @@ function dungKhoi({ apiTraVe, apiLoi, cidTrang } = {}) {
   const body = `
     const document = { createElement: (tag) => DOC.el(tag) };
     let grpMo = 'NH-7', pass = 'mk', grpLichSu = [];
+    let grpNhom = {};
+    const grpLaMinh = (m) => m.by === 'hannah';
     const GRP_API = { gui: '/nhom_gui' };
     const $ = (id) => (id === 'grpLog' ? LOG : null);
     // Đồng hồ giả: chờ 2 giây chạy ngay; hẹn giờ 25 giây (giới hạn chờ mạng) không bao giờ nổ
@@ -219,4 +222,40 @@ test('nút của nhóm khác không hiện khi đang xem nhóm này', async () =
   k.setMo('NH-8');
   k.grpVeNut(null);
   assert.equal(theThe(k.log).length, 0);
+});
+
+test('thẻ có tiêu đề "Duyệt: <việc>" và dòng giải thích; câu hỏi đã bắt đầu bằng Duyệt thì giữ nguyên', () => {
+  const k = dungKhoi();
+  k.grpVeNut({ ...NUT_SERVER, cau_hoi: 'Nhóm BQ-12 làm báo cáo' });
+  const the = theThe(k.log)[0];
+  assert.equal(the.children[0].children[0].textContent, 'Duyệt: Nhóm BQ-12 làm báo cáo');
+  assert.equal(the.children[1].textContent, 'Duyệt thì agent làm việc này; Không duyệt thì dừng lại.');
+  const k2 = dungKhoi();
+  k2.grpVeNut(NUT_SERVER);
+  assert.equal(theThe(k2.log)[0].children[0].children[0].textContent, 'Duyệt cho nhóm trao đổi tiếp tục?');
+});
+
+test('Hannah đã gõ Duyệt bằng chữ sau tin của agent (không có giờ): thẻ ẩn, không còn nút', () => {
+  const k = dungKhoi();
+  k.setLich([{ by: 'agent-a', noi_dung: 'chờ Hannah duyệt' }, { by: 'hannah', noi_dung: 'Duyệt' }]);
+  k.grpVeNut(NUT_SERVER);
+  assert.equal(theThe(k.log).length, 0);
+});
+
+test('Hannah gõ trước tin cuối của agent (không có giờ): thẻ vẫn hiện', () => {
+  const k = dungKhoi();
+  k.setLich([{ by: 'hannah', noi_dung: 'chào' }, { by: 'agent-a', noi_dung: 'chờ Hannah duyệt' }]);
+  k.grpVeNut(NUT_SERVER);
+  assert.equal(theThe(k.log).length, 1);
+});
+
+test('có giờ của nut: Hannah trả lời sau giờ đó thì ẩn; trả lời trước giờ đó thì vẫn hiện', () => {
+  const k = dungKhoi();
+  k.setLich([{ by: 'hannah', at: '2026-12-05T02:30:00Z', noi_dung: 'cũ' }, { by: 'hannah', at: '2026-12-05T03:00:00Z', noi_dung: 'Duyệt' }]);
+  k.grpVeNut({ ...NUT_SERVER, at: '2026-12-05T02:45:00Z' });
+  assert.equal(theThe(k.log).length, 0);
+  const k2 = dungKhoi();
+  k2.setLich([{ by: 'hannah', at: '2026-12-05T02:30:00Z', noi_dung: 'cũ' }]);
+  k2.grpVeNut({ ...NUT_SERVER, at: '2026-12-05T02:45:00Z' });
+  assert.equal(theThe(k2.log).length, 1);
 });

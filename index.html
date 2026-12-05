@@ -452,6 +452,14 @@ body.list-mode .pill-f.on:not(.all)::before{background:#fff;box-shadow:none}
 .tbtn.on{opacity:.6}
 .tbtn:disabled{cursor:default}
 .nutKq{margin-top:8px;font-size:13px;line-height:1.45}
+/* Thẻ duyệt: tiêu đề 'Duyệt: <việc>', dòng giải thích, rồi nút hoặc nhãn đã duyệt (khóa, không bấm lại) */
+.tduyetTieu{display:block;margin-top:8px;font-size:14px;line-height:1.35;font-weight:700}
+.duyetMoTa{font-size:13px;line-height:1.45;opacity:.8;margin-top:3px}
+.tduyetKq{display:inline-flex;align-items:center;margin-top:10px;padding:7px 12px;border-radius:999px;font:700 12px var(--f)}
+.tduyetKq.ok{background:rgba(34,197,94,.16);color:#15803d}
+.tduyetKq.no{background:rgba(120,120,140,.16);color:#555}
+body:not(.light) .tduyetKq.ok{color:#86efac}
+body:not(.light) .tduyetKq.no{color:#cbd0e0}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes tavHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
 .tav.hop{animation:tavHop .9s ease-out 1}
@@ -2645,21 +2653,38 @@ $('pinListClose').onclick=e=>{e.stopPropagation();pinListOpen=false;renderGhim()
 $('pinMore').onclick=e=>{e.stopPropagation();const mo=$('pinMenu').hidden;dongGmenu();$('pinMenu').hidden=!mo;};
 $('pinUnpin').onclick=e=>{e.stopPropagation();const c=GHIM.ghimGanNhat(ghimHienTai());dongGmenu();if(c)doiGhim(c.i,'');};
 const NHA_TEN={vertex:'Vertex AI',ai_studio:'AI Studio',deepseek:'DeepSeek',anthropic:'Anthropic',gemini:'Gemini'};
+// Thẻ duyệt trong tin chat: tiêu đề 'Duyệt: <tên việc>' và một dòng giải thích (nội dung lấy từ tin của agent)
+function tduyetVeTieu(d,text,id){
+  const m=String(text).match(/Giao việc\s+[A-Za-z]{1,4}-\d+\s*:\s*([^\n]+)/i);
+  let ten=m?m[1].trim():(id||'');
+  if(ten.length>120)ten=ten.slice(0,120)+'…';
+  const tieu=document.createElement('b');tieu.className='tduyetTieu';tieu.textContent=ten?'Duyệt: '+ten:'Duyệt: việc đang chờ ở tin trên';
+  const mt=document.createElement('div');mt.className='duyetMoTa';mt.textContent='Duyệt thì agent làm việc này; Không duyệt thì dừng lại.';
+  d.append(tieu,mt);
+}
+// Nhãn đã duyệt / đã không duyệt, khóa sẵn (không có nút để bấm lại)
+function tduyetKetQua(d,daDuyet){const s=document.createElement('span');s.className='tduyetKq '+(daDuyet?'ok':'no');s.textContent=daDuyet?'✅ Đã duyệt':'✖ Đã không duyệt';d.appendChild(s);}
 function bubble(text,mine,idx,isRead,model,backup,nha,at){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(mine&&at){d.dataset.at=String(at);const g=gioDong(at);if(g)d.appendChild(g);}if(!mine&&(model||gioTinChuoi(at))){const ml=document.createElement('div');ml.className='mdl';const nhan=model?(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':''):'';ml.textContent='🤖 '+[nhan,gioTinChuoi(at)].filter(Boolean).join(' · ');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
   attachSwipe(d,text,false);
   if(isRead)addPlanet(d);d.ondblclick=()=>{if(!d.querySelector('.gl')){addPlanet(d);markRead(chatA.id,idx);}};d.title='Nhấp đúp để đánh dấu đã đọc';
     // Tin giao việc: thêm nút Duyệt / Không duyệt. Bấm là gửi lệnh rõ mã việc cho agent.
     // Cũng hiện nút khi agent báo "chờ Hannah duyệt" (ví dụ việc do agent khác chuyển sang), miễn là Hannah chưa trả lời sau tin đó
     let tm=String(text).match(/Giao việc\s+([A-Za-z]{1,4}-\d+)/);
+    // Hannah đã trả lời sau tin này (bấm nút hoặc gõ 'Duyệt <việc>') thì thẻ khóa lại, không hiện nút nữa
+    const traLoi=(lastHistArr[chatA&&chatA.id]||[]).slice((idx==null?1e9:idx)+1).find(m=>m.role==='user');
     if(!tm&&/(chờ|cần) Hannah duyệt/i.test(String(text))){
-      const sau=(lastHistArr[chatA&&chatA.id]||[]).slice((idx==null?1e9:idx)+1);
-      if(idx!=null&&!sau.some(m=>m.role==='user')){const im2=String(text).match(/\b([A-Za-z]{1,4}-\d+)\b/);tm=[0,im2?im2[1]:''];}
+      if(idx!=null&&!traLoi){const im2=String(text).match(/\b([A-Za-z]{1,4}-\d+)\b/);tm=[0,im2?im2[1]:''];}
     }
-    if(tm){const id=tm[1].toUpperCase();const bar=document.createElement('div');bar.className='tduyet';
-      const mk=(label,cls,msg)=>{const b=document.createElement('button');b.type='button';b.className='tbtn '+cls;b.textContent=label;
-        b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('on');$('chatIn').value=msg;$('chatForm').requestSubmit();};return b;};
-      bar.append(mk('✅ Duyệt','ok',id?'Duyệt '+id+': làm task này ngay':'Duyệt: làm việc đang chờ duyệt ở tin trên ngay'),mk('✖ Không duyệt','no',id?'Không duyệt '+id+': không làm task này':'Không duyệt: không làm việc đang chờ duyệt ở tin trên, huỷ yêu cầu đó'));
-      d.appendChild(bar);}
+    if(tm){const id=tm[1].toUpperCase();tduyetVeTieu(d,text,id);
+      if(traLoi){
+        const tl=boTrichDan(String(traLoi.content||'')).trim();
+        if(/không\s*duyệt|chưa\s*duyệt/i.test(tl))tduyetKetQua(d,false);
+        else if(/^(✅\s*)?duyệt\b/i.test(tl))tduyetKetQua(d,true);
+      }else{const bar=document.createElement('div');bar.className='tduyet';
+        const mk=(label,cls,msg)=>{const b=document.createElement('button');b.type='button';b.className='tbtn '+cls;b.textContent=label;
+          b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('on');$('chatIn').value=msg;$('chatForm').requestSubmit();};return b;};
+        bar.append(mk('✅ Duyệt','ok',id?'Duyệt '+id+': làm task này ngay':'Duyệt: làm việc đang chờ duyệt ở tin trên ngay'),mk('✖ Không duyệt','no',id?'Không duyệt '+id+': không làm task này':'Không duyệt: không làm việc đang chờ duyệt ở tin trên, huỷ yêu cầu đó'));
+        d.appendChild(bar);}}
     w.append(im,d);$('chatLog').appendChild(w);}}
 let lastSig={};
 // Tin đã gửi nhưng server chưa lưu xong: giữ hiển thị trong chat đó tới khi lịch sử có tin
@@ -3677,17 +3702,35 @@ function grpVeNut(nut){
   grpVeNutHien();
 }
 // Chỉ vẽ thẻ khi nhóm đang chờ Hannah duyệt (hoặc đang gửi lựa chọn). Đã duyệt thì không vẽ nữa; lịch sử có dòng hệ thống là đủ.
+// Hannah đã trả lời bằng chữ (gõ 'Duyệt <việc>' ở khung nhóm) sau tin gần nhất của agent: thẻ không còn cần bấm nữa.
+// Nut_duyet có giờ (at) thì so theo giờ; không có giờ thì lấy tin cuối của agent làm mốc.
+function grpDaTraLoiSau(nut){
+  if(!nut||!grpNhom)return false;
+  const laHannah=m=>!!m&&m.by!=='he-thong'&&grpLaMinh(m);
+  if(nut.at!=null&&nut.at!==''){
+    const t=typeof nut.at==='number'?nut.at:Date.parse(nut.at);
+    if(isNaN(t))return false;
+    return grpLichSu.some(m=>{if(!laHannah(m))return false;const tm=typeof m.at==='number'?m.at:Date.parse(m.at);return !isNaN(tm)&&tm>t;});
+  }
+  let moc=-1;
+  grpLichSu.forEach((m,i)=>{if(m&&m.by!=='he-thong'&&!laHannah(m))moc=i;});
+  return grpLichSu.some((m,i)=>i>moc&&laHannah(m));
+}
 function grpVeNutHien(){
   const log=$('grpLog');
   log.querySelectorAll('.grpNut').forEach(x=>x.remove());
   Object.values(grpNutTheo).forEach(n=>{
     if(n.nhom!==grpMo)return;
-    const dangCho=!!(grpNutDangCho&&grpNutDangCho.ma===n.ma);
-    if(!n.dang&&(!dangCho||n.xong))return;
+    const nutCho=grpNutDangCho&&grpNutDangCho.ma===n.ma?grpNutDangCho:null;
+    const dangCho=!!nutCho;
+    if(!n.dang&&(!dangCho||n.xong||grpDaTraLoiSau(nutCho)))return;
     const w=document.createElement('div');w.className='gm grpNut';
     const h=document.createElement('div');h.className='gmH';
-    const tieu=document.createElement('b');tieu.textContent=n.cau_hoi||'Hannah quyết định nhé?';h.appendChild(tieu);
+    // Tiêu đề 'Duyệt: <việc>' (câu hỏi của máy chủ đã bắt đầu bằng 'Duyệt' thì giữ nguyên)
+    const cc=String(n.cau_hoi||'').trim();
+    const tieu=document.createElement('b');tieu.textContent=!cc?'Duyệt: việc đang chờ ở tin trên':(/^duyệt/i.test(cc)?cc:'Duyệt: '+cc);h.appendChild(tieu);
     w.appendChild(h);
+    const mt=document.createElement('div');mt.className='duyetMoTa';mt.textContent='Duyệt thì agent làm việc này; Không duyệt thì dừng lại.';w.appendChild(mt);
     if(n.ket_qua){const kq=document.createElement('div');kq.className='nutKq';kq.textContent=n.ket_qua;w.appendChild(kq);}
     else{
       const bar=document.createElement('div');bar.className='tduyet';
