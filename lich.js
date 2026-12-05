@@ -1,7 +1,7 @@
 // Lịch theo dõi việc (dùng trong index.html). Chỉ là logic thuần: không đụng DOM và không gọi mạng.
 // Việc lấy từ /viec (state.tasks). Mỗi việc được đặt vào hai ngày:
-//   - "han": ngày đến hạn (deadline), mọi việc có hạn;
-//   - "xong": ngày agent báo hoàn thành (doneAt), chỉ việc đã xong.
+//   - "han": ngày đến hạn (deadline), chỉ việc CHƯA xong;
+//   - "xong": ngày agent báo hoàn thành (doneAt), chỉ việc đã xong (việc đã xong không nằm ở "han").
 // Ngày tính theo giờ Việt Nam (Asia/Ho_Chi_Minh), khoá ngày dạng 'YYYY-MM-DD'.
 // Việc không có hạn thì không hiện trên lịch (đếm riêng bằng khongCoHan).
 // Chạy kiểm thử: node --test tests/*.mjs
@@ -83,6 +83,11 @@
     return { nam: Math.floor(t / 12), thang: (t % 12) + 1 };
   }
 
+  // Việc đã xong: status 'done' (đã chuẩn hoá) hoặc trạng thái gốc 'COMPLETED' (Xong / Hoàn thành).
+  function laXong(t) {
+    return t.status === 'done' || t.raw === 'COMPLETED';
+  }
+
   // Gom việc theo ngày. orgOf(t) trả về mã tổ chức (cmd, bq, mka, el) của việc.
   // Trả về { ngay: {khoa: {han:[], xong:[], theoTo:{oid:{han,xong}}}}, khongCoHan, tong }.
   function gomViec(tasks, orgOf) {
@@ -98,13 +103,15 @@
     list.forEach((t) => {
       if (!t || typeof t !== 'object') return;
       const org = oid(t);
+      // Việc đã xong chỉ nằm ở "agent báo xong" (theo doneAt); việc chưa xong mới nằm ở "đến hạn" (theo deadline).
+      if (laXong(t)) {
+        const kXong = ngayVN(t.doneAt);
+        if (kXong) { const e = o(kXong); e.xong.push(t); dem(e, org, 'xong'); }
+        return;
+      }
       const kHan = ngayVN(t.deadline || t.due);
       if (kHan) { const e = o(kHan); e.han.push(t); dem(e, org, 'han'); }
       else khongCoHan++;
-      if (t.status === 'done') {
-        const kXong = ngayVN(t.doneAt);
-        if (kXong) { const e = o(kXong); e.xong.push(t); dem(e, org, 'xong'); }
-      }
     });
     return { ngay, khongCoHan, tong: list.length };
   }

@@ -74,22 +74,34 @@ const VIEC_MAU = [
   { id: 'C-02', dept: 'cmd', status: 'done', deadline: null, doneAt: '2026-12-01T08:00:00+07:00' },
 ];
 
-test('gomViec: việc đặt theo ngày đến hạn; việc đã xong đặt thêm theo ngày hoàn thành', () => {
+test('gomViec: việc chưa xong đặt theo ngày đến hạn; việc đã xong chỉ đặt theo ngày hoàn thành', () => {
   const g = L.gomViec(VIEC_MAU, (t) => t.dept);
   assert.equal(g.tong, 7);
-  // 26/11: hạn của BQ-02 và A-01; xong của BQ-02 (9h) và A-01 (20h30)
-  assert.deepEqual(g.ngay['2026-11-26'].han.map((t) => t.id).sort(), ['A-01', 'BQ-02']);
+  // 26/11: ba việc đã xong (BQ-02, A-01 có hạn 26/11) nên không nằm ở "đến hạn"
+  assert.deepEqual(g.ngay['2026-11-26'].han, []);
   // BQ-01 xong ngày 26/11 (01:10 VN) dù hạn là 14/11: ba việc xong trong ngày 26/11
   assert.deepEqual(g.ngay['2026-11-26'].xong.map((t) => t.id).sort(), ['A-01', 'BQ-01', 'BQ-02']);
-  assert.ok(g.ngay['2026-11-14'].han.some((t) => t.id === 'BQ-01'));
-  assert.equal(g.ngay['2026-11-14'].xong.length, 0);
-  assert.ok(g.ngay['2026-11-26'].xong.some((t) => t.id === 'BQ-01'));
+  // BQ-01 đã xong nên không còn ở "đến hạn" ngày 14/11
+  assert.equal(g.ngay['2026-11-14'], undefined);
+  // Việc chưa xong vẫn nằm ở "đến hạn" đúng ngày hạn
+  assert.deepEqual(g.ngay['2026-11-29'].han.map((t) => t.id), ['E-02']);
+  assert.deepEqual(g.ngay['2026-12-01'].han.map((t) => t.id), ['E-01']);
+});
+
+test('gomViec: việc đã xong (kể cả trạng thái gốc COMPLETED) không bao giờ nằm trong "đến hạn"', () => {
+  const tasks = [
+    { id: 'D-1', dept: 'cmd', status: 'done', deadline: '2026-12-05T18:00:00+07:00', doneAt: '2026-12-05T10:00:00+07:00' },
+    { id: 'D-2', dept: 'cmd', status: 'doing', raw: 'COMPLETED', deadline: '2026-12-05T18:00:00+07:00', doneAt: '2026-12-05T11:00:00+07:00' },
+  ];
+  const g = L.gomViec(tasks, (t) => t.dept);
+  assert.deepEqual(g.ngay['2026-12-05'].han, []);
+  assert.deepEqual(g.ngay['2026-12-05'].xong.map((t) => t.id), ['D-1', 'D-2']);
 });
 
 test('gomViec: đếm theo tổ chức trong từng ngày (hạn và xong tách riêng)', () => {
   const g = L.gomViec(VIEC_MAU, (t) => t.dept);
-  assert.deepEqual(g.ngay['2026-11-26'].theoTo.bq, { han: 1, xong: 2 });
-  assert.deepEqual(g.ngay['2026-11-26'].theoTo.mka, { han: 1, xong: 1 });
+  assert.deepEqual(g.ngay['2026-11-26'].theoTo.bq, { han: 0, xong: 2 });
+  assert.deepEqual(g.ngay['2026-11-26'].theoTo.mka, { han: 0, xong: 1 });
   assert.deepEqual(g.ngay['2026-11-29'].theoTo.el, { han: 1, xong: 0 });
   // Ngày 1/12: hạn của E-01 (el), xong của C-02 (cmd)
   assert.deepEqual(g.ngay['2026-12-01'].theoTo, { el: { han: 1, xong: 0 }, cmd: { han: 0, xong: 1 } });
@@ -97,7 +109,7 @@ test('gomViec: đếm theo tổ chức trong từng ngày (hạn và xong tách 
 
 test('gomViec: việc không có hạn không vào lịch nhưng được đếm; việc đang làm không có ngày xong', () => {
   const g = L.gomViec(VIEC_MAU, (t) => t.dept);
-  assert.equal(g.khongCoHan, 2); // C-01 và C-02 không có hạn
+  assert.equal(g.khongCoHan, 1); // C-01 chưa xong và không có hạn; C-02 đã xong nên được tính ở cột xong
   const tatCa = Object.values(g.ngay).flatMap((e) => e.han.map((t) => t.id));
   assert.ok(!tatCa.includes('C-01'));
   const xongTatCa = Object.values(g.ngay).flatMap((e) => e.xong.map((t) => t.id));
@@ -122,11 +134,11 @@ test('gomViec: danh sách rỗng hoặc không phải mảng thì không có ng�
 
 test('demTheoTo: cộng số việc theo tổ chức cho cả tuần', () => {
   const g = L.gomViec(VIEC_MAU, (t) => t.dept);
-  // Tuần 23/11 đến 29/11 chứa 26/11 (BQ-02, A-01 đến hạn; BQ-01, BQ-02, A-01 xong) và 29/11 (E-02 đến hạn)
+  // Tuần 23/11 đến 29/11 chứa 26/11 (BQ-01, BQ-02, A-01 xong) và 29/11 (E-02 đến hạn, chưa xong)
   const tuan = L.tuanChua('2026-11-26');
   assert.deepEqual(L.demTheoTo(g, tuan), {
-    bq: { han: 1, xong: 2 },
-    mka: { han: 1, xong: 1 },
+    bq: { han: 0, xong: 2 },
+    mka: { han: 0, xong: 1 },
     el: { han: 1, xong: 0 },
   });
 });
