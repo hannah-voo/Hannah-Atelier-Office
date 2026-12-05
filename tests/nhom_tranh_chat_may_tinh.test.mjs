@@ -18,7 +18,7 @@ test('bề rộng #grpList khi chat mở không vượt phần còn lại bên t
 });
 
 test('khi chat phóng to (.big), #grpList neo phía trên và chừa đáy để không che ô nhập', () => {
-  assert.match(HTML, /body:has\(#chat\.big:not\(\[hidden\]\)\) #grpList\{right:132px;top:70px;bottom:auto;[^}]*max-height:min\(480px,calc\(100vh - 240px\)\)\}/);
+  assert.match(HTML, /body:has\(#chat\.big:not\(\[hidden\]\)\) #grpList\{right:124px;top:70px;bottom:auto;[^}]*max-height:min\(480px,calc\(100vh - 240px\)\)\}/);
 });
 
 test('các quy tắc dịch chuyển nằm trong media (min-width:641px), không đổi bố cục điện thoại', () => {
