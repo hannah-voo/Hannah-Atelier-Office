@@ -62,3 +62,22 @@ test('đúng tình huống trong báo lỗi: sáu cột giữ nguyên với tên
 test('dòng không phải bảng vẫn hiển thị như cũ', () => {
   assert.equal(fmt('chào **bạn**'), 'chào <b>bạn</b>');
 });
+
+// Chuỗi giống ảnh chị Hannah gửi lúc 15:25: bảng nhiều cột, ô tên chiến dịch có \| và đậm bọc code.
+test('bảng kiểu ảnh 15:25: mọi hàng khớp số cột tiêu đề, tên chiến dịch là một ô', () => {
+  const tieuDe = '| TYPE | Chiến dịch | Results (Chuẩn Meta) | Reach | Impressions | Link clicks | CTR | CPC (link) | CPM | Amount |';
+  const phan = '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+  const dong = [
+    '| Engagement | **`11.2026 \\| MESSENGER \\| AUTO TARGET`** | 148 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |',
+    '| Engagement | `10.2026 \\| LIKE ENG \\| AUTO TARGET` | x | 1 | 2 | 3 | 4 | 5 | 6 | 7 |',
+    '| TỔNG CỘNG | Toàn bộ tài khoản (6 chiến dịch) | 184.288 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |',
+  ].join('\n');
+  const html = fmt([tieuDe, phan, dong].join('\n'));
+  const hang = html.match(/<tr>.*?<\/tr>/g);
+  assert.equal(hang.length, 4);
+  for (const h of hang) assert.equal((h.match(/<t[dh]>/g) || []).length, 10);
+  assert.match(html, /<td><b><code>11\.2026 \| MESSENGER \| AUTO TARGET<\/code><\/b><\/td>/);
+  assert.match(html, /<td><code>10\.2026 \| LIKE ENG \| AUTO TARGET<\/code><\/td>/);
+  assert.ok(!/`/.test(html), 'còn dấu backtick thừa trong bảng');
+  assert.ok(!/\\\|/.test(html), 'còn \\| trong bảng');
+});
