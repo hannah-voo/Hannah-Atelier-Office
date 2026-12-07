@@ -2703,10 +2703,15 @@ function bubble(text,mine,idx,isRead,model,backup,nha,at){const d=document.creat
     }
     if(tm){const id=tm[1].toUpperCase();tduyetVeTieu(d,text,id);
       const tl=idx==null?{kq:null,daTra:false}:tduyetTraLoi(id,idx);
-      if(tl.kq!=null)tduyetKetQua(d,tl.kq);
+      // Đã bấm trên máy này thì nhớ theo chat + vị trí tin + mã việc: tải lại trang không hiện lại nút
+      const dk=idx==null?null:'chat|'+chatA.id+'|'+idx+'|'+id;
+      const daBam=dk?duyetDaBam(dk):null;
+      if(daBam!=null)tduyetKetQua(d,daBam);
+      else if(tl.kq!=null)tduyetKetQua(d,tl.kq);
       else if(!tl.daTra){const bar=document.createElement('div');bar.className='tduyet';
+        // Bấm là thẻ biến mất ngay và được nhớ; tin gửi đi đi theo đường chat thường
         const mk=(label,cls,msg)=>{const b=document.createElement('button');b.type='button';b.className='tbtn '+cls;b.textContent=label;
-          b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('on');$('chatIn').value=msg;$('chatForm').requestSubmit();};return b;};
+          b.onclick=()=>{const yes=cls==='ok';if(dk)duyetLuuBam(dk,yes);bar.remove();tduyetKetQua(d,yes);$('chatIn').value=msg;$('chatForm').requestSubmit();};return b;};
         bar.append(mk('✅ Duyệt','ok',id?'Duyệt '+id+': làm task này ngay':'Duyệt: làm việc đang chờ duyệt ở tin trên ngay'),mk('✖ Không duyệt','no',id?'Không duyệt '+id+': không làm task này':'Không duyệt: không làm việc đang chờ duyệt ở tin trên, huỷ yêu cầu đó'));
         d.appendChild(bar);}}
     w.append(im,d);$('chatLog').appendChild(w);}}
@@ -3714,6 +3719,11 @@ function grpVeLog(ls){
   grpVeWork();
 }
 // Nút Duyệt/Không duyệt của nhóm đang chờ Hannah duyệt (nut_duyet của /nhom_xem). Vẽ cuối khung lịch sử, cùng kiểu nút Yes/No.
+// Nút Duyệt / Không duyệt đã bấm trên máy này (chỉ là ghi nhớ của trình duyệt, không thay máy chủ): khoá thẻ, kể cả sau khi tải lại trang
+// Khoá: 'chat|<agent>|<vị trí tin>|<mã việc>' hoặc 'nhom|<mã nhóm>|<mã nút>'. Trả về true/false (đã duyệt/không duyệt) hoặc null (chưa bấm)
+const DUYET_KEY='office.duyetDaBam';
+function duyetDaBam(k){try{const o=JSON.parse(localStorage.getItem(DUYET_KEY)||'{}')||{};return Object.prototype.hasOwnProperty.call(o,k)?!!o[k]:null;}catch(_){return null;}}
+function duyetLuuBam(k,yes){try{const o=JSON.parse(localStorage.getItem(DUYET_KEY)||'{}')||{};o[k]=!!yes;const ks=Object.keys(o);if(ks.length>300)ks.slice(0,ks.length-300).forEach(x=>delete o[x]);localStorage.setItem(DUYET_KEY,JSON.stringify(o));}catch(_){}}
 // Bấm thì gửi POST /nhom_gui với nut { ma, chon }, rồi nút ẩn và hiện kết quả. Máy chủ bỏ nut_duyet sau khi bấm, nên kết quả nhớ trong phiên (grpNutTheo).
 const grpNutTheo={};
 let grpNutDangCho=null; // nut_duyet máy chủ trả cho nhóm đang xem (null = không chờ duyệt)
@@ -3747,6 +3757,8 @@ function grpVeNutHien(){
     if(n.nhom!==grpMo)return;
     const nutCho=grpNutDangCho&&grpNutDangCho.ma===n.ma?grpNutDangCho:null;
     const dangCho=!!nutCho;
+    // Đã bấm (trên máy này) thì thẻ biến mất và không hiện lại sau khi tải lại; chỉ còn thẻ nếu lần bấm báo lỗi
+    if(!n.ket_qua&&duyetDaBam('nhom|'+n.nhom+'|'+n.ma)!==null)return;
     if(!n.dang&&(!dangCho||n.xong||grpDaTraLoiSau(nutCho)))return;
     const w=document.createElement('div');w.className='gm grpNut';
     const h=document.createElement('div');h.className='gmH';
@@ -3774,7 +3786,10 @@ function grpTinSauGioNut(log,nut){
 }
 async function grpBamNut(n,chon){
   if(n.dang||!pass)return;
-  n.dang=true;grpVeNutHien();
+  n.dang=true;
+  // Bấm là khoá và ghi nhớ ngay: thẻ biến mất, không hiện lại sau khi tải lại
+  duyetLuuBam('nhom|'+n.nhom+'|'+n.ma,chon==='yes');
+  grpVeNutHien();
   try{
     // Cùng đường gửi có cid: body.nut = { ma, chon } kèm ma nhóm; kết quả đọc qua /cid_trang. Thành công thì thẻ biến mất, không hiện lại.
     await nutGuiCid(c=>grpApi(GRP_API.gui,{ma:n.nhom,nut:{ma:n.ma,chon},cid:c}),'nhut:'+n.nhom+':'+n.ma+':'+chon);

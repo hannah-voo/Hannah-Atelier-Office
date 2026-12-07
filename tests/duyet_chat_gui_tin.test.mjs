@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const HTML = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
 
 test('nút Duyệt/Không duyệt trong tin chat: điền chatIn rồi gọi chatForm.requestSubmit (không gọi api trực tiếp)', () => {
-  assert.match(HTML, /b\.onclick=\(\)=>\{bar\.querySelectorAll\('button'\)\.forEach\(x=>x\.disabled=true\);b\.classList\.add\('on'\);\$\('chatIn'\)\.value=msg;\$\('chatForm'\)\.requestSubmit\(\);\};return b;\};/);
+  assert.match(HTML, /b\.onclick=\(\)=>\{const yes=cls==='ok';if\(dk\)duyetLuuBam\(dk,yes\);bar\.remove\(\);tduyetKetQua\(d,yes\);\$\('chatIn'\)\.value=msg;\$\('chatForm'\)\.requestSubmit\(\);\};return b;\};/);
   const khoi = HTML.slice(HTML.indexOf("const mk=(label,cls,msg)=>"), HTML.indexOf("d.appendChild(bar);}", HTML.indexOf("const mk=(label,cls,msg)=>")));
   assert.doesNotMatch(khoi, /api\(|workerPost\(|fetch\(/);
 });
