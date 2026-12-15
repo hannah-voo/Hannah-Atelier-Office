@@ -2691,7 +2691,18 @@ function tduyetTraLoi(id,idx){
   }
   return {kq:null,daTra};
 }
-function bubble(text,mine,idx,isRead,model,backup,nha,at){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(mine&&at){d.dataset.at=String(at);const g=gioDong(at);if(g)d.appendChild(g);}if(!mine&&(model||gioTinChuoi(at))){const ml=document.createElement('div');ml.className='mdl';const nhan=model?(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':''):'';ml.textContent='🤖 '+[nhan,gioTinChuoi(at)].filter(Boolean).join(' · ');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
+// File do agent tạo (tao_pptx, trường tep của tin trả lời): nút tải ngay trong tin. Chỉ nhận link https tới /tep/ của máy chủ; quá 24 giờ thì hiện là hết hạn.
+function tepNut(d,list){
+  if(!Array.isArray(list))return;
+  list.forEach(f=>{
+    const ten=String((f&&f.ten)||'file');const url=String((f&&f.url)||'');
+    if(!/^https:\/\/[^\s"]+\/tep\/[A-Za-z0-9_-]+$/.test(url))return;
+    const het=Date.parse((f&&f.het)||'');
+    if(het&&Date.now()>het){const s=document.createElement('span');s.className='tbtn on';s.textContent='📎 '+ten+' (hết hạn)';d.appendChild(s);return;}
+    const a=document.createElement('a');a.className='tbtn ok';a.href=url;a.download=ten;a.rel='noopener';a.textContent='⬇ Tải '+ten;a.style.display='inline-block';a.style.textDecoration='none';a.style.marginTop='6px';d.appendChild(a);
+  });
+}
+function bubble(text,mine,idx,isRead,model,backup,nha,at,tep){const d=document.createElement('div');d.className='m '+(mine?'u':'b');if(mine){const rest=String(text).replace(/^\[đính kèm: [^\]]+\]\s*/,'');if(rest.trim())renderMine(d,rest);addSavedThumbs(d,text);}else{d.innerHTML=fmt(text);bindTw(d);}if(!mine)tepNut(d,tep);if(idx!=null)d.dataset.idx=String(idx);addMsgTools(d,text,mine,idx);if(mine&&at){d.dataset.at=String(at);const g=gioDong(at);if(g)d.appendChild(g);}if(!mine&&(model||gioTinChuoi(at))){const ml=document.createElement('div');ml.className='mdl';const nhan=model?(NHA_TEN[nha]||nha||'')+(nha?' · ':'')+model+(backup?' · dự phòng':''):'';ml.textContent='🤖 '+[nhan,gioTinChuoi(at)].filter(Boolean).join(' · ');ml.style.cssText='font-size:11px;margin-top:4px';d.appendChild(ml);}if(mine){attachSwipe(d,text,true);$('chatLog').appendChild(d);}else{const w=document.createElement('div');w.className='row';const im=document.createElement('img');im.className='rb';im.src='robot.png';im.alt='';d.addEventListener('contextmenu',e=>{e.preventDefault();replyTo={name:(chatA&&chatA.name)||'',text:String(text)};showReply();$('chatIn').focus();});
   attachSwipe(d,text,false);
   if(isRead)addPlanet(d);d.ondblclick=()=>{if(!d.querySelector('.gl')){addPlanet(d);markRead(chatA.id,idx);}};d.title='Nhấp đúp để đánh dấu đã đọc';
     // Tin giao việc: thêm nút Duyệt / Không duyệt. Bấm là gửi lệnh rõ mã việc cho agent.
@@ -2820,7 +2831,7 @@ async function loadHist(){
   // Tin tạm của Hannah được vẽ đúng chỗ theo thời gian gửi: đứng trước tin lịch sử đầu tiên có số thứ tự >= lúc gửi (p.n)
   const pendQ=(pendOut[chatA.id]||[]).slice();
   const pendVao=i=>{for(let j=0;j<pendQ.length;j++){const q=pendQ[j];if(q&&q.n!=null&&q.n<=i){pendQ.splice(j,1);j--;pendBubble(chatA.id,q,pendFileMem[q.k]);}}};
-  d.history.forEach((m,i)=>{pendVao(i);bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha,m.at);});
+  d.history.forEach((m,i)=>{pendVao(i);bubble(m.content,m.role==='user',i,rs.has(i),m.model,m.backup,m.nha,m.at,m.tep);});
   // Tin cuối của Hannah đã nằm trong lịch sử (máy chủ đã nhận): hiện "✓ Đã gửi" ở tin đó; tin cũ hơn không cần nhãn
   const ngCuoiChat=[...log.querySelectorAll('.m.u')].pop();if(ngCuoiChat&&!ngCuoiChat.querySelector('.mst:not(.gio)')){const st=trangTinTao({s:'da',k:''},null,null,null,ngCuoiChat.dataset.at);const gio=ngCuoiChat.querySelector('.mst.gio');if(gio)gio.replaceWith(st);else ngCuoiChat.appendChild(st);}
   pendPrune(chatA.id,d.history);pendRender(chatA.id,pendQ);
