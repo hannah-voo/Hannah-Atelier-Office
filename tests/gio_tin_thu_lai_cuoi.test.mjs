@@ -45,8 +45,8 @@ test('tin cũ không có thời điểm hoặc thời điểm lỗi: không hi�
 });
 
 test('lịch sử chat gửi thời điểm cho mọi tin: tin của Hannah và tin agent đều hiện giờ; tin không có giờ thì không', () => {
-  assert.match(HTML, /function bubble\(text,mine,idx,isRead,model,backup,nha,at\)\{/);
-  assert.match(HTML, /d\.history\.forEach\(\(m,i\)=>\{pendVao\(i\);bubble\(m\.content,m\.role==='user',i,rs\.has\(i\),m\.model,m\.backup,m\.nha,m\.at\);\}\);/);
+  assert.match(HTML, /function bubble\(text,mine,idx,isRead,model,backup,nha,at,tep\)\{/);
+  assert.match(HTML, /d\.history\.forEach\(\(m,i\)=>\{pendVao\(i\);bubble\(m\.content,m\.role==='user',i,rs\.has\(i\),m\.model,m\.backup,m\.nha,m\.at,m\.tep\);\}\);/);
   assert.match(HTML, /if\(mine&&at\)\{d\.dataset\.at=String\(at\);const g=gioDong\(at\);if\(g\)d\.appendChild\(g\);\}/);
   assert.match(HTML, /if\(!mine&&\(model\|\|gioTinChuoi\(at\)\)\)\{/);
   assert.match(HTML, /ml\.textContent='🤖 '\+\[nhan,gioTinChuoi\(at\)\]\.filter\(Boolean\)\.join\(' · '\);/);
