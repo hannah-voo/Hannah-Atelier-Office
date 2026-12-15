@@ -121,6 +121,27 @@
     return { ngay, khongCoHan, tong: list.length };
   }
 
+  // Việc đã huỷ (nhãn gốc Hủy, Đã hủy, Cancelled, Canceled), so sánh không phân biệt hoa thường và dấu.
+  const NHAN_HUY = ['cancelled', 'canceled', 'huỷ', 'hủy', 'đã huỷ', 'đã hủy', 'da huy', 'da huỷ'];
+  function laHuy(t) {
+    if (!t || typeof t !== 'object') return false;
+    const raw = String(t.raw == null ? '' : t.raw).normalize('NFC').trim().toLowerCase();
+    return NHAN_HUY.includes(raw);
+  }
+
+  // Việc trễ hạn: deadline trước ngày hôm nay (khoá ngày VN, hom), chưa xong và chưa huỷ.
+  // Trả về mảng việc, sắp theo hạn tăng dần. Việc đã xong (kể cả agent báo xong muộn) không nằm ở đây.
+  function gomTre(tasks, orgOf, hom) {
+    const today = hom || homNay();
+    const list = Array.isArray(tasks) ? tasks : [];
+    return list
+      .filter((t) => t && typeof t === 'object' && !laXong(t) && !laHuy(t))
+      .map((t) => ({ t, kHan: ngayVN(t.deadline || t.due) }))
+      .filter((x) => x.kHan && x.kHan < today)
+      .sort((a, b) => (a.kHan < b.kHan ? -1 : a.kHan > b.kHan ? 1 : 0))
+      .map((x) => x.t);
+  }
+
   // Tổng hợp một ngày (hoặc tuần, danh sách khoá) theo tổ chức: {oid: {han, xong}}.
   function demTheoTo(gom, keys) {
     const out = {};
@@ -136,7 +157,7 @@
     return out;
   }
 
-  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, laXong, gomViec, demTheoTo };
+  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, laXong, laHuy, gomViec, gomTre, demTheoTo };
   root.LICH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -172,3 +172,41 @@ test('demTheoTo: cộng số việc theo tổ chức cho cả tuần', () => {
     el: { han: 1, xong: 0 },
   });
 });
+
+test('gomTre: việc chưa xong có hạn trước hôm nay là trễ hạn, sắp theo hạn tăng dần', () => {
+  const tasks = [
+    { id: 'T-1', dept: 'bq', status: 'doing', deadline: '2026-12-10T18:00:00+07:00', doneAt: null },
+    { id: 'T-2', dept: 'el', status: 'late', raw: 'Trễ hạn', deadline: '2026-12-05T09:00:00+07:00', doneAt: null },
+    { id: 'T-3', dept: 'cmd', status: 'doing', deadline: '2026-12-15T23:00:00+07:00', doneAt: null },
+    { id: 'T-4', dept: 'cmd', status: 'doing', deadline: '2026-12-20T18:00:00+07:00', doneAt: null },
+  ];
+  const tre = L.gomTre(tasks, (t) => t.dept, '2026-12-15');
+  assert.deepEqual(tre.map((t) => t.id), ['T-2', 'T-1']);
+});
+
+test('gomTre: việc đã xong (agent báo xong muộn) không bao giờ là trễ hạn, dù hạn đã qua', () => {
+  const tasks = [
+    { id: 'D-1', dept: 'cmd', status: 'done', deadline: '2026-12-01T18:00:00+07:00', doneAt: '2026-12-02T10:00:00+07:00' },
+    { id: 'D-2', dept: 'cmd', status: 'doing', raw: 'Hoàn thành', deadline: '2026-12-01T18:00:00+07:00', doneAt: '2026-12-02T11:00:00+07:00' },
+    { id: 'D-3', dept: 'cmd', status: 'doing', raw: 'COMPLETED', deadline: '2026-12-01T18:00:00+07:00', doneAt: null },
+  ];
+  assert.deepEqual(L.gomTre(tasks, (t) => t.dept, '2026-12-15'), []);
+  // Vẫn nằm đúng ở "agent báo xong" theo ngày hoàn thành
+  const g = L.gomViec(tasks, (t) => t.dept);
+  assert.deepEqual(g.ngay['2026-12-02'].xong.map((t) => t.id).sort(), ['D-1', 'D-2']);
+});
+
+test('gomTre: việc đã huỷ, việc không có hạn và việc đúng hạn hôm nay không phải trễ hạn', () => {
+  const tasks = [
+    { id: 'H-1', dept: 'bq', status: 'doing', raw: 'Đã huỷ', deadline: '2026-12-01T18:00:00+07:00', doneAt: null },
+    { id: 'H-2', dept: 'bq', status: 'doing', raw: 'CANCELLED', deadline: '2026-12-01T18:00:00+07:00', doneAt: null },
+    { id: 'H-3', dept: 'bq', status: 'doing', deadline: null, doneAt: null },
+    { id: 'H-4', dept: 'bq', status: 'doing', deadline: '2026-12-15T18:00:00+07:00', doneAt: null },
+  ];
+  assert.deepEqual(L.gomTre(tasks, (t) => t.dept, '2026-12-15'), []);
+});
+
+test('gomTre: danh sách rỗng hoặc không phải mảng trả về mảng rỗng', () => {
+  assert.deepEqual(L.gomTre([], (t) => t.dept, '2026-12-15'), []);
+  assert.deepEqual(L.gomTre(undefined, (t) => t.dept, '2026-12-15'), []);
+});

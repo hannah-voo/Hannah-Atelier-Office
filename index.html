@@ -1939,7 +1939,7 @@ function lichItem(t,loai,orgOf){
   const it=ce('div','lc-item');it.style.setProperty('--c',oi.c);
   const kHan=LICH.ngayVN(t.deadline||t.due),kXong=LICH.ngayVN(t.doneAt);
   it.append(ce('b',null,(t.id||'(không mã)')+(oi.name?' · '+oi.name:'')),ce('span',null,t.title||t.id||'(không tên)'));
-  const meta=[lichTenNguoi(t),lichTrangThai(t),loai==='han'?(kHan?'hạn '+lichFmt(kHan):''):(kXong?'xong '+lichFmt(kXong):'')].filter(Boolean);
+  const meta=[lichTenNguoi(t),lichTrangThai(t),loai==='xong'?(kXong?'xong '+lichFmt(kXong):''):(kHan?'hạn '+lichFmt(kHan):'')].filter(Boolean);
   it.appendChild(ce('small',null,meta.join(' · ')));
   return it;
 }
@@ -1998,11 +1998,13 @@ function renderLich(tasks,orgOf){
   const e=gom.ngay[chon]||{han:[],xong:[]};
   const det=ce('div','cal-detail');
   det.appendChild(ce('h3',null,'Việc ngày '+lichFmt(chon,true)+(chon===hom?' (hôm nay)':'')));
-  det.appendChild(ce('p','cal-sub',e.han.length+' đến hạn · '+e.xong.length+' agent báo xong'));
+  // Trễ hạn: việc chưa xong, chưa huỷ, có hạn trước hôm nay (không phụ thuộc ngày đang chọn)
+  const tre=LICH.gomTre(tasks,orgOf,hom);
+  det.appendChild(ce('p','cal-sub',e.han.length+' đến hạn · '+tre.length+' trễ hạn · '+e.xong.length+' agent báo xong'));
   const list=ce('div','cal-list');
-  if(!e.han.length&&!e.xong.length)list.appendChild(ce('div','cal-empty','Không có việc đến hạn hoặc hoàn thành trong ngày này.'));
+  if(!e.han.length&&!e.xong.length&&!tre.length)list.appendChild(ce('div','cal-empty','Không có việc đến hạn, trễ hạn hoặc hoàn thành trong ngày này.'));
   // Mỗi nhóm là một cột cạnh nhau (máy tính) hoặc xếp chồng (điện thoại); nội dung cột cuộn dọc khi dài
-  [['Đến hạn',e.han,'han'],['Agent báo xong',e.xong,'xong']].filter(g=>g[1].length).forEach(([ten,ds,loai])=>{
+  [['Đến hạn',e.han,'han'],['Trễ hạn',tre,'tre'],['Agent báo xong',e.xong,'xong']].filter(g=>g[1].length).forEach(([ten,ds,loai])=>{
     const col=ce('div','cal-col');
     col.appendChild(ce('div','cal-group',ten+' ('+ds.length+')'));
     const body=ce('div','cal-col-body');
