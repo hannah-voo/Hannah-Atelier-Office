@@ -22,7 +22,7 @@ test('khối nút Duyệt nằm trong index.html và có đủ hàm vẽ, bấm'
 });
 
 test('/nhom_xem có nut_duyet thì khung nhóm vẽ nút; khung nhóm đọc d.nut_duyet sau mỗi lần tải', () => {
-  assert.match(HTML, /grpVeLog\(Array\.isArray\(d\.lich_su\)\?d\.lich_su:\[\]\);grpVeNut\(d\.nut_duyet\|\|null\);/);
+  assert.match(HTML, /const lichNhom=Array\.isArray\(d\.lich_su\)\?d\.lich_su:\[\];[\s\S]*?grpVeLog\(lichNhom\);grpVeNut\(d\.nut_duyet\|\|null\);/);
 });
 
 test('bấm gửi POST /nhom_gui với nut { ma, chon } kèm ma nhóm và cid, không gửi noi_dung', () => {

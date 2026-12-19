@@ -70,14 +70,14 @@ test('Esc huỷ trả lời trong nhóm; bấm Huỷ trả lời cũng bỏ tr�
   assert.match(doan('grpVeReply'), /x\.onclick=\(\)=>\{grpReplyTo=null;grpVeReply\(\);\};/);
 });
 
-test('ghim nhóm lưu riêng trên máy theo mã nhóm, dùng logic ghim.js (không gửi máy chủ)', () => {
+test('ghim nhóm lưu trên máy theo mã nhóm (logic ghim.js) và gửi lên máy chủ qua /nhom_pin_set', () => {
   assert.match(HTML, /const GRP_GHIM_KEY='vpd-ghim-nhom';/);
   const doi = doan('grpDoiGhim');
   assert.match(doi, /GHIM\.laGhim\(ds,idx\)/);
   assert.match(doi, /grpGhimAll\[ma\]=dang\?GHIM\.boGhim\(ds,idx\):GHIM\.themGhim\(ds,idx,text\)/);
   assert.match(doi, /grpLuuGhimAll\(\);grpVeGhim\(\);/);
-  // Không có lệnh gửi ghim của nhóm lên máy chủ
-  assert.doesNotMatch(HTML.slice(HTML.indexOf('function grpDoiGhim('), HTML.indexOf('function grpVeLog(')), /pin_set|dongBoGhim/);
+  // Ghim được đẩy lên máy chủ qua hàng chờ của nhóm
+  assert.match(doi, /grpDongBoGhim\(ma\)/);
 });
 
 test('thanh ghim nhóm: hiện tin ghim gần nhất, bấm để tới tin, ⋯ mở menu Bỏ ghim', () => {
@@ -90,7 +90,7 @@ test('thanh ghim nhóm: hiện tin ghim gần nhất, bấm để tới tin, ⋯
 
 test('mở/đóng nhóm xoá trả lời và ghim đang hiện, không để sót sang nhóm khác', () => {
   assert.match(doan('grpDongXem'), /grpReplyTo=null;grpVeReply\(\);grpLichSu=\[\];grpVeGhim\(\);/);
-  assert.match(HTML, /grpLichSu=\[\];grpReplyTo=null;grpVeReply\(\);grpVeGhim\(\);/);
+  assert.match(HTML, /grpLichSu=\[\];grpReplyTo=null;grpPinListMo=false;grpVeReply\(\);grpVeGhim\(\);/);
 });
 
 test('thanh nút của tin nhóm có kiểu sáng và tối, và không dùng màu của chat', () => {
@@ -114,4 +114,12 @@ test('chat thường giữ nguyên: thanh nút tin, Duyệt/Không duyệt, tóm
   assert.match(HTML, /<div id="pinBar" hidden/);
   assert.match(HTML, /<div id="replyBar" hidden><\/div>/);
   assert.match(doan('grpVeLog'), /m\.tom_tat\?' tt':''/);
+});
+
+test('khung nhóm có danh sách ghim (mở từ menu ⋯, bỏ ghim từng tin) và nút ↓ xuống cuối như chat thường', () => {
+  assert.match(HTML, /<div id="grpPinList" hidden>/);
+  assert.match(HTML, /<button id="grpPinXemDS" type="button" hidden>Xem danh sách ghim<\/button>/);
+  assert.match(HTML, /<div class="logwrap grpLogWrap"><div id="grpLog"><\/div><button type="button" id="grpJump" class="jump"[^>]*hidden>↓<\/button><\/div>/);
+  assert.match(doan('grpVeDanhSachGhim'), /bo\.onclick=ev=>\{ev\.stopPropagation\(\);menu\.hidden=true;grpDoiGhim\(e\.i,''\);\};/);
+  assert.match(doan('grpCapNhatJump'), /b\.hidden=!grpMo\|\|log\.scrollHeight-log\.scrollTop-log\.clientHeight<40;/);
 });

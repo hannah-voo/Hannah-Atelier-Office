@@ -99,16 +99,25 @@
   // Lỗi mạng hoặc máy chủ (5xx, 401, 429) thì dừng và giữ lại phần còn chờ; lỗi 400 (lệnh sai) thì bỏ để không kẹt.
   // Trả về { hang: phần còn chờ, pins: danh sách ghim máy chủ trả về sau thao tác cuối (null nếu chưa gửi được gì) }.
   async function dongBoGhim(fetchFn, base, pass, agent, hang) {
+    return guiHangGhim(fetchFn, base + '/pin_set', 'agent', pass, agent, hang);
+  }
+
+  // Như dongBoGhim nhưng cho ghim tin nhóm: POST /nhom_pin_set, khoá là mã nhóm (ma).
+  async function dongBoGhimNhom(fetchFn, base, pass, ma, hang) {
+    return guiHangGhim(fetchFn, base + '/nhom_pin_set', 'ma', pass, ma, hang);
+  }
+
+  async function guiHangGhim(fetchFn, duongDan, tenKhoa, pass, khoaId, hang) {
     const con = Array.isArray(hang) ? hang.slice() : [];
     let pins = null;
     while (con.length) {
       const op = con[0];
       let r;
       try {
-        r = await fetchFn(base + '/pin_set', {
+        r = await fetchFn(duongDan, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pass, agent, k: op.k, t: op.t, who: op.who, on: op.on }),
+          body: JSON.stringify({ pass, [tenKhoa]: khoaId, k: op.k, t: op.t, who: op.who, on: op.on }),
         });
       } catch (_) {
         return { hang: con, pins };
@@ -157,7 +166,7 @@
     return /^\[đính kèm: /.test(String(text == null ? '' : text)) ? '📎' : '💬';
   }
 
-  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim, sapXepGhim, tachGhim, nhanNutNhieu, nhanThanhGhim, nhanDanhSach, bieuTuong };
+  const api = { khoaTin, nhanDe, giaiQuyet, themGhim, laGhim, boGhim, ghimGanNhat, docTuBo, tuServer, dongBoGhim, dongBoGhimNhom, sapXepGhim, tachGhim, nhanNutNhieu, nhanThanhGhim, nhanDanhSach, bieuTuong };
   root.GHIM = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
