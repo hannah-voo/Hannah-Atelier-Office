@@ -184,6 +184,21 @@ test('gomTre: việc chưa xong có hạn trước hôm nay là trễ hạn, s�
   assert.deepEqual(tre.map((t) => t.id), ['T-2', 'T-1']);
 });
 
+test('gomTre: xem một ngày đã qua thì việc có hạn đúng ngày đó không được đếm lại ở "trễ hạn"', () => {
+  // Xem 19/12 (hôm nay 20/12): T-A có hạn 19/12 đã nằm ở "đến hạn" của 19/12, không được lặp ở "trễ hạn"
+  const tasks = [
+    { id: 'T-A', dept: 'cmd', status: 'doing', deadline: '2026-12-19T09:00:00+07:00', doneAt: null },
+    { id: 'T-B', dept: 'cmd', status: 'late', raw: 'Trễ hạn', deadline: '2026-12-18T09:00:00+07:00', doneAt: null },
+  ];
+  const orgOf = (t) => t.dept;
+  const g = L.gomViec(tasks, orgOf);
+  assert.deepEqual(g.ngay['2026-12-19'].han.map((t) => t.id), ['T-A']);
+  assert.deepEqual(L.gomTre(tasks, orgOf, '2026-12-20', '2026-12-19').map((t) => t.id), ['T-B']);
+  // Không truyền ngày xem (hoặc xem hôm nay) thì giữ nguyên hành vi cũ
+  assert.deepEqual(L.gomTre(tasks, orgOf, '2026-12-20').map((t) => t.id), ['T-B', 'T-A']);
+  assert.deepEqual(L.gomTre(tasks, orgOf, '2026-12-20', '2026-12-20').map((t) => t.id), ['T-B', 'T-A']);
+});
+
 test('gomTre: việc đã xong (agent báo xong muộn) không bao giờ là trễ hạn, dù hạn đã qua', () => {
   const tasks = [
     { id: 'D-1', dept: 'cmd', status: 'done', deadline: '2026-12-01T18:00:00+07:00', doneAt: '2026-12-02T10:00:00+07:00' },

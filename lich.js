@@ -131,13 +131,14 @@
 
   // Việc trễ hạn: deadline trước ngày hôm nay (khoá ngày VN, hom), chưa xong và chưa huỷ.
   // Trả về mảng việc, sắp theo hạn tăng dần. Việc đã xong (kể cả agent báo xong muộn) không nằm ở đây.
-  function gomTre(tasks, orgOf, hom) {
+  // ngayBoQua (tuỳ chọn): khoá ngày đang xem; việc có hạn đúng ngày đó đã nằm ở "đến hạn" nên không lặp lại ở đây.
+  function gomTre(tasks, orgOf, hom, ngayBoQua) {
     const today = hom || homNay();
     const list = Array.isArray(tasks) ? tasks : [];
     return list
       .filter((t) => t && typeof t === 'object' && !laXong(t) && !laHuy(t))
       .map((t) => ({ t, kHan: ngayVN(t.deadline || t.due) }))
-      .filter((x) => x.kHan && x.kHan < today)
+      .filter((x) => x.kHan && x.kHan < today && x.kHan !== ngayBoQua)
       .sort((a, b) => (a.kHan < b.kHan ? -1 : a.kHan > b.kHan ? 1 : 0))
       .map((x) => x.t);
   }
