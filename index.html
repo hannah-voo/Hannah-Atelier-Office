@@ -1999,7 +1999,7 @@ function renderLich(tasks,orgOf){
   const det=ce('div','cal-detail');
   det.appendChild(ce('h3',null,'Việc ngày '+lichFmt(chon,true)+(chon===hom?' (hôm nay)':'')));
   // Trễ hạn: việc chưa xong, chưa huỷ, có hạn trước hôm nay (không phụ thuộc ngày đang chọn)
-  const tre=LICH.gomTre(tasks,orgOf,hom);
+  const tre=LICH.gomTre(tasks,orgOf,hom,chon);
   det.appendChild(ce('p','cal-sub',e.han.length+' đến hạn · '+tre.length+' trễ hạn · '+e.xong.length+' agent báo xong'));
   const list=ce('div','cal-list');
   if(!e.han.length&&!e.xong.length&&!tre.length)list.appendChild(ce('div','cal-empty','Không có việc đến hạn, trễ hạn hoặc hoàn thành trong ngày này.'));
