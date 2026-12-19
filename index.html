@@ -1261,6 +1261,38 @@ body.light #grpLog .gm .q b{color:#6b4fd0}
 body.light #grpLog .gm.hl{outline-color:#8a6fd6}
 body.light #grpReplyBar{background:rgba(185,156,255,.16);border:1px solid rgba(150,130,220,.4);border-left:3px solid #8a6fd6;color:#4a3f8a}
 body.light #grpReplyBar button{background:rgba(138,111,214,.18);color:#5b3fc0}
+/* Danh sách ghim của nhóm (như chat thường: mở từ menu ⋯ của thanh ghim, mỗi tin có ⋯ để tới tin hoặc bỏ ghim) */
+#grpPinList{margin:6px 10px 0;padding:8px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);max-height:40%;display:flex;flex-direction:column;flex:none}
+#grpPinList[hidden]{display:none!important}
+#grpPinList .pl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px}
+#grpPinList .pl-head b{font:800 13px var(--f);color:#c9b6ff}
+#grpPinListClose{border:0;background:transparent;color:inherit;opacity:.85;font:700 12px var(--f);cursor:pointer;padding:4px 8px;border-radius:8px}
+#grpPinListClose:hover{background:rgba(255,255,255,.14)}
+#grpPinList .pl-items{overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+#grpPinList .pl-row{position:relative;display:flex;align-items:center;gap:8px;padding:6px 4px 6px 6px;border-radius:10px}
+#grpPinList .pl-row:hover{background:rgba(255,255,255,.1)}
+#grpPinList .pl-ico{flex:none;font-size:15px}
+#grpPinList .pl-info{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer}
+#grpPinList .pl-who{font:800 11px var(--f);color:#c9b6ff}
+#grpPinList .pl-txt{font-size:13px;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grpPinList .pl-more{border:0;background:transparent;color:inherit;opacity:.85;font:800 16px/1 var(--f);width:28px;height:28px;border-radius:999px;cursor:pointer;flex:none;padding:0}
+#grpPinList .pl-more:hover{background:rgba(255,255,255,.14)}
+#grpPinList .gmenu{top:100%;right:4px;background:rgba(20,20,28,.98);border:1px solid rgba(255,255,255,.2)}
+#grpPinList .gmenu button{color:#fff}
+#grpPinList .gmenu button:hover{background:rgba(255,255,255,.14)}
+#grpPinList .gmenu button.unpin{color:#ff8fa3}
+#grpPinList .gmenu button.unpin:hover{background:rgba(255,92,122,.16)}
+#grpPinXemDS[hidden]{display:none!important}
+#grpPinMenu button#grpPinXemDS{color:#fff}
+#grpJump{bottom:12px}
+body.light #grpPinList{background:#fff;border-color:rgba(150,130,220,.4)}
+body.light #grpPinList .pl-head b,body.light #grpPinList .pl-who{color:#6b4fd0}
+body.light #grpPinList .pl-row:hover{background:#f7f4ff}
+body.light #grpPinList .pl-txt,body.light #grpPinList .pl-more,body.light #grpPinListClose{color:#2b2f45}
+body.light #grpPinList .gmenu{background:#fff;border-color:rgba(150,130,220,.4)}
+body.light #grpPinList .gmenu button,body.light #grpPinMenu button#grpPinXemDS{color:#2b2f45}
+body.light #grpPinList .gmenu button:hover{background:#f3efff}
+body.light #grpPinList .gmenu button.unpin{color:#ff5c7a}
 body.light #grpPinBar{background:#fff;border-color:rgba(150,130,220,.4);color:#2b2f45}
 body.light #grpPinBar .pin-info b{color:#8a6fd6}
 body.light #grpPinMore{color:#8a6fd6;opacity:1}
@@ -1409,7 +1441,7 @@ body.light .work{color:#4a4468}
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
 <div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatWipe" type="button" title="Xoá lịch sử" aria-label="Xoá lịch sử" style="padding:0 6px;margin-left:4px;line-height:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="chatMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" style="font-size:20px;line-height:1;padding:0 6px;margin-left:4px">−</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="pinMenu" class="gmenu" hidden><button id="pinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><div class="work" id="chatWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="chatWorkTxt"></span></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
 <div id="grpList" hidden role="dialog" aria-label="Nhóm trao đổi"><header><span>Nhóm</span><button id="grpListClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="grpRows"></div><div class="grpNoteBar" id="grpNote"></div><div class="grpNoteBar" id="grpSheets"></div></div>
-<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><button id="grpBack" type="button" class="gIc" title="Quay lại danh sách nhóm" aria-label="Quay lại danh sách nhóm" hidden>&lt;</button><span id="grpTitle"></span><button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢</button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="grpClose" type="button">Đóng</button></header><button id="grpInfoBtn" class="grpInfoBtn" type="button" aria-expanded="false" aria-controls="grpSum">Thông tin nhóm <span class="gChev" aria-hidden="true">▾</span></button><div id="grpSum" hidden></div><div id="grpPinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b>Tin nhắn ghim</b><span id="grpPinText"></span></div><button id="grpPinMore" type="button" title="Thêm" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="grpPinMenu" class="gmenu" hidden><button id="grpPinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="grpLog"></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpReplyBar" hidden></div><div id="grpMention" hidden></div><div class="work" id="grpWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="grpWorkTxt"></span></div><div class="grpIrow"><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
+<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><button id="grpBack" type="button" class="gIc" title="Quay lại danh sách nhóm" aria-label="Quay lại danh sách nhóm" hidden>&lt;</button><span id="grpTitle"></span><button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢</button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="grpClose" type="button">Đóng</button></header><button id="grpInfoBtn" class="grpInfoBtn" type="button" aria-expanded="false" aria-controls="grpSum">Thông tin nhóm <span class="gChev" aria-hidden="true">▾</span></button><div id="grpSum" hidden></div><div id="grpPinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="grpPinTitle">Tin nhắn ghim</b><span id="grpPinText"></span></div><button id="grpPinMore" type="button" title="Thêm" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="grpPinMenu" class="gmenu" hidden><button id="grpPinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="grpPinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="grpPinList" hidden><div class="pl-head"><b id="grpPinListTitle"></b><button id="grpPinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="grpPinListItems"></div></div><div class="logwrap grpLogWrap"><div id="grpLog"></div><button type="button" id="grpJump" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpReplyBar" hidden></div><div id="grpMention" hidden></div><div class="work" id="grpWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="grpWorkTxt"></span></div><div class="grpIrow"><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
 <script src="lenh.js"></script>
 <script src="loai-file.js"></script>
 <script src="ghim.js"></script>
@@ -3426,7 +3458,7 @@ function grpMoNhom(ma){
   grpNhom=g;grpDangLam=[];
   $('grpTitle').textContent=grpTen(g)||ma;grpVeNutLui();
   $('grpSum').textContent='';$('grpLog').textContent='';$('grpXemNote').textContent='Đang tải lịch sử…';
-  grpLichSu=[];grpReplyTo=null;grpVeReply();grpVeGhim();
+  grpLichSu=[];grpReplyTo=null;grpPinListMo=false;grpVeReply();grpVeGhim();
   $('grpIn').value='';$('grpGuiNote').textContent='';grpAnMention();grpVeForm();
   $('grpView').hidden=false;
   // Mở như khung chat riêng: trên máy tính mở ở chế độ phóng to (có lớp nền mờ); điện thoại phủ kín màn hình
@@ -3684,13 +3716,58 @@ function grpVeReply(){
 }
 // Ghim của nhóm đang mở, đối chiếu với lịch sử đang hiện (i là vị trí trong grpLichSu)
 function grpGhimHienTai(){if(!grpMo)return [];return GHIM.giaiQuyet(grpGhimAll[grpMo]||[],grpLichSu.map(m=>({content:m.noi_dung||''})));}
+// Danh sách ghim của nhóm đang mở (mở bằng "Xem danh sách ghim" trong menu ⋯ khi từ 2 ghim)
+let grpPinListMo=false;
 function grpVeGhim(){
   const bar=$('grpPinBar');const ds=grpGhimHienTai();const cuoi=GHIM.tachGhim(ds).hien;
   $('grpPinMenu').hidden=true;
   if(!grpMo||!cuoi){bar.hidden=true;}
   else{const m=grpLichSu[cuoi.i];$('grpPinText').textContent=GHIM.nhanDe(m?m.noi_dung:cuoi.k);bar.hidden=false;}
+  const nhieu=ds.length>1;
+  $('grpPinTitle').textContent=GHIM.nhanThanhGhim(ds);
+  $('grpPinXemDS').hidden=!nhieu;
+  if(!nhieu)grpPinListMo=false;
+  grpVeDanhSachGhim(ds);
   grpDauTinGhim(ds);
 }
+// Vẽ "Danh sách ghim (K)": mỗi dòng một tin ghim, mới nhất đứng đầu, có ⋯ để tới tin hoặc bỏ ghim
+function grpVeDanhSachGhim(ds){
+  const box=$('grpPinList');
+  if(!grpPinListMo||!grpMo||ds.length<2){grpPinListMo=false;box.hidden=true;return;}
+  box.hidden=false;
+  $('grpPinListTitle').textContent=GHIM.nhanDanhSach(ds);
+  const wrap=$('grpPinListItems');wrap.textContent='';
+  GHIM.sapXepGhim(ds).forEach(e=>{
+    const m=grpLichSu[e.i];const text=m?(m.noi_dung||''):e.k;
+    const mine=!!m&&m.by!=='he-thong'&&grpLaMinh(m);
+    const row=document.createElement('div');row.className='pl-row';
+    const ico=document.createElement('span');ico.className='pl-ico';ico.setAttribute('aria-hidden','true');ico.textContent=GHIM.bieuTuong(text);
+    const info=document.createElement('div');info.className='pl-info';info.title='Nhấp để tới tin';
+    const who=document.createElement('span');who.className='pl-who';who.textContent=mine?'Hannah':((m&&(m.ten||m.by))||'');
+    const txt=document.createElement('span');txt.className='pl-txt';txt.textContent=GHIM.nhanDe(text);
+    info.append(who,txt);info.onclick=ev=>{ev.stopPropagation();grpNhayTheoViTri(e.i);};
+    const more=document.createElement('button');more.type='button';more.className='pl-more';more.title='Thêm';more.setAttribute('aria-label','Thêm');more.textContent='⋯';
+    const menu=document.createElement('div');menu.className='gmenu';menu.hidden=true;
+    const toi=document.createElement('button');toi.type='button';toi.textContent='Tới tin';
+    const bo=document.createElement('button');bo.type='button';bo.className='unpin';bo.textContent='Bỏ ghim';
+    menu.append(toi,bo);
+    more.onclick=ev=>{ev.stopPropagation();const mo2=menu.hidden;dongGmenu();menu.hidden=!mo2;};
+    menu.addEventListener('click',ev=>ev.stopPropagation());
+    toi.onclick=ev=>{ev.stopPropagation();menu.hidden=true;grpNhayTheoViTri(e.i);};
+    bo.onclick=ev=>{ev.stopPropagation();menu.hidden=true;grpDoiGhim(e.i,'');};
+    row.append(ico,info,more,menu);
+    wrap.appendChild(row);
+  });
+}
+// Nút ↓ cuối khung nhóm: chỉ hiện khi đang xem giữa cuộn (giống chat thường, chỉ là mũi tên)
+function grpCapNhatJump(){
+  const b=$('grpJump');if(!b)return;const log=$('grpLog');
+  b.hidden=!grpMo||log.scrollHeight-log.scrollTop-log.clientHeight<40;
+}
+$('grpLog').addEventListener('scroll',grpCapNhatJump,{passive:true});
+$('grpJump').onclick=()=>{const log=$('grpLog');log.scrollTop=log.scrollHeight;grpCapNhatJump();};
+$('grpPinXemDS').onclick=e=>{e.stopPropagation();$('grpPinMenu').hidden=true;grpPinListMo=!grpPinListMo;grpVeGhim();};
+$('grpPinListClose').onclick=e=>{e.stopPropagation();grpPinListMo=false;grpVeGhim();};
 // Đánh dấu tin đã ghim (📌) và đổi nút Ghim / Bỏ ghim trên thanh nút của từng tin
 function grpDauTinGhim(ds){
   document.querySelectorAll('#grpLog .gm[data-idx]').forEach(el=>{const dang=GHIM.laGhim(ds,Number(el.dataset.idx));el.classList.toggle('ghim',dang);const pb=el.querySelector('.mtb .pinb');if(pb){const nhan=dang?'Bỏ ghim':'Ghim';pb.classList.toggle('on',dang);pb.title=nhan;pb.setAttribute('aria-label',nhan);}});
@@ -3729,6 +3806,7 @@ function grpVeLog(ls){
   grpVeTinGui(log,grpMo,cho);
   grpVeGhim();
   if(giuDay)log.scrollTop=log.scrollHeight;
+  grpCapNhatJump();
   grpVeWork();
 }
 // Nút Duyệt/Không duyệt của nhóm đang chờ Hannah duyệt (nut_duyet của /nhom_xem). Vẽ cuối khung lịch sử, cùng kiểu nút Yes/No.

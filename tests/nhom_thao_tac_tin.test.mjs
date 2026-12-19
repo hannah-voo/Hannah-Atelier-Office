@@ -90,7 +90,7 @@ test('thanh ghim nhóm: hiện tin ghim gần nhất, bấm để tới tin, ⋯
 
 test('mở/đóng nhóm xoá trả lời và ghim đang hiện, không để sót sang nhóm khác', () => {
   assert.match(doan('grpDongXem'), /grpReplyTo=null;grpVeReply\(\);grpLichSu=\[\];grpVeGhim\(\);/);
-  assert.match(HTML, /grpLichSu=\[\];grpReplyTo=null;grpVeReply\(\);grpVeGhim\(\);/);
+  assert.match(HTML, /grpLichSu=\[\];grpReplyTo=null;grpPinListMo=false;grpVeReply\(\);grpVeGhim\(\);/);
 });
 
 test('thanh nút của tin nhóm có kiểu sáng và tối, và không dùng màu của chat', () => {
@@ -114,4 +114,12 @@ test('chat thường giữ nguyên: thanh nút tin, Duyệt/Không duyệt, tóm
   assert.match(HTML, /<div id="pinBar" hidden/);
   assert.match(HTML, /<div id="replyBar" hidden><\/div>/);
   assert.match(doan('grpVeLog'), /m\.tom_tat\?' tt':''/);
+});
+
+test('khung nhóm có danh sách ghim (mở từ menu ⋯, bỏ ghim từng tin) và nút ↓ xuống cuối như chat thường', () => {
+  assert.match(HTML, /<div id="grpPinList" hidden>/);
+  assert.match(HTML, /<button id="grpPinXemDS" type="button" hidden>Xem danh sách ghim<\/button>/);
+  assert.match(HTML, /<div class="logwrap grpLogWrap"><div id="grpLog"><\/div><button type="button" id="grpJump" class="jump"[^>]*hidden>↓<\/button><\/div>/);
+  assert.match(doan('grpVeDanhSachGhim'), /bo\.onclick=ev=>\{ev\.stopPropagation\(\);menu\.hidden=true;grpDoiGhim\(e\.i,''\);\};/);
+  assert.match(doan('grpCapNhatJump'), /b\.hidden=!grpMo\|\|log\.scrollHeight-log\.scrollTop-log\.clientHeight<40;/);
 });
