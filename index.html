@@ -3505,7 +3505,10 @@ async function grpTaiNhom(ma){
     if(grpMo!==ma)return;
     const ho=d.nhom||{};
     grpNhom=ho;grpDangLam=Array.isArray(d.dang_lam)?d.dang_lam:[];
-    grpVeTom(ho);grpVeLog(Array.isArray(d.lich_su)?d.lich_su:[]);grpVeNut(d.nut_duyet||null);
+    // Ghim của máy chủ là chuẩn, trừ khi còn thao tác ghim chưa gửi được (khi đó giữ ghim trên máy)
+    const lichNhom=Array.isArray(d.lich_su)?d.lich_su:[];
+    if(Array.isArray(d.pins)&&!(grpGhimCho[ma]||[]).length){grpGhimAll[ma]=GHIM.tuServer(d.pins,lichNhom.map(m=>({content:m.noi_dung||''})),grpGhimAll[ma]);grpLuuGhimAll();}
+    grpVeTom(ho);grpVeLog(lichNhom);grpVeNut(d.nut_duyet||null);
     const mo=ho.trang_thai==='mo';
     $('grpXemNote').textContent=mo?'Đang trao đổi. Tin mới hiện tự động.':'Đã rã. Chỉ xem lịch sử.';
     if(!mo){clearInterval(grpTimer);grpTimer=null;}
@@ -3651,6 +3654,10 @@ let grpReplyTo=null,grpLichSu=[];
 const GRP_GHIM_KEY='vpd-ghim-nhom';
 let grpGhimAll={};try{grpGhimAll=GHIM.docTuBo(localStorage.getItem(GRP_GHIM_KEY));}catch(_){grpGhimAll={};}
 const grpLuuGhimAll=()=>{try{localStorage.setItem(GRP_GHIM_KEY,JSON.stringify(grpGhimAll));}catch(_){}};
+// Thao tác ghim của nhóm chưa gửi được lên máy chủ (theo nhóm). Nằm lại trên máy tới khi gửi được.
+const GRP_GHIM_CHO_KEY='vpd-ghim-nhom-cho';
+let grpGhimCho={};try{grpGhimCho=GHIM.docTuBo(localStorage.getItem(GRP_GHIM_CHO_KEY));}catch(_){grpGhimCho={};}
+const grpLuuGhimCho=()=>{try{localStorage.setItem(GRP_GHIM_CHO_KEY,JSON.stringify(grpGhimCho));}catch(_){}};
 // Tin của agent trong nhóm là tin có người gửi thuộc danh sách agent; còn lại (không phải tin hệ thống) là của Hannah
 const grpLaMinh=m=>!grpAgentsOf(grpNhom||{}).some(a=>a.id===m.by);
 // Tin có trích dẫn (gửi kèm khi trả lời) thì thay phần chữ bằng khối trích + nội dung; tin thường giữ nguyên
@@ -3772,11 +3779,34 @@ $('grpPinListClose').onclick=e=>{e.stopPropagation();grpPinListMo=false;grpVeGhi
 function grpDauTinGhim(ds){
   document.querySelectorAll('#grpLog .gm[data-idx]').forEach(el=>{const dang=GHIM.laGhim(ds,Number(el.dataset.idx));el.classList.toggle('ghim',dang);const pb=el.querySelector('.mtb .pinb');if(pb){const nhan=dang?'Bỏ ghim':'Ghim';pb.classList.toggle('on',dang);pb.title=nhan;pb.setAttribute('aria-label',nhan);}});
 }
+// Ghim/bỏ ghim tin nhóm: đổi trên máy trước để hiện ngay, rồi gửi lên máy chủ (/nhom_pin_set) để mobile và web cùng thấy
 function grpDoiGhim(idx,text){
   if(!grpMo||idx==null)return;
   const ma=grpMo;const ds=grpGhimHienTai();const dang=GHIM.laGhim(ds,idx);
+  const k=dang?ds.find(e=>e.i===idx).k:GHIM.khoaTin(text);
   grpGhimAll[ma]=dang?GHIM.boGhim(ds,idx):GHIM.themGhim(ds,idx,text);
   grpLuuGhimAll();grpVeGhim();
+  if(!k)return;
+  const m=grpLichSu[idx];
+  const who=m&&m.by!=='he-thong'&&grpLaMinh(m)?'Hannah':String((m&&(m.ten||m.by))||'');
+  grpGhimCho[ma]=(grpGhimCho[ma]||[]).concat([{k,t:dang?'':GHIM.nhanDe(text),who:who.slice(0,60),on:!dang}]);
+  grpLuuGhimCho();grpDongBoGhim(ma);
+}
+// Gửi lần lượt các thao tác ghim của nhóm còn chờ; nối hàng để hai lần gửi không chạy chồng nhau
+let grpGhimDangDongBo=Promise.resolve();
+function grpDongBoGhim(ma){grpGhimDangDongBo=grpGhimDangDongBo.then(()=>grpDongBoGhimMot(ma)).catch(()=>{});return grpGhimDangDongBo;}
+async function grpDongBoGhimMot(ma){
+  if(!pass)return; // chỉ xem (chưa nhập mật khẩu): ghim giữ trên máy này, không gửi
+  const hang=grpGhimCho[ma]||[];
+  if(!hang.length)return;
+  const r=await GHIM.dongBoGhimNhom(fetch,WORKER_URL,pass,ma,hang);
+  if(r.hang.length)grpGhimCho[ma]=r.hang;else delete grpGhimCho[ma];
+  grpLuuGhimCho();
+  // Gửi xong hết thì lấy danh sách máy chủ làm chuẩn (khi đang mở nhóm đó)
+  if(!r.hang.length&&r.pins&&grpMo===ma){
+    grpGhimAll[ma]=GHIM.tuServer(r.pins,grpLichSu.map(m=>({content:m.noi_dung||''})),grpGhimAll[ma]);
+    grpLuuGhimAll();grpVeGhim();
+  }
 }
 function grpVeLog(ls){
   const log=$('grpLog');const giuDay=!log.childElementCount||log.scrollHeight-log.scrollTop-log.clientHeight<40;
