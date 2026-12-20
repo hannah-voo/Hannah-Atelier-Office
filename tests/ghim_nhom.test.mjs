@@ -48,5 +48,7 @@ test('dongBoGhim của agent vẫn gửi POST /pin_set với khoá agent', async
 test('khung nhóm đẩy ghim lên máy chủ qua /nhom_pin_set và đọc pins từ /nhom_xem', () => {
   assert.match(HTML, /function grpDoiGhim\(idx,text\)\{[\s\S]*?grpLuuGhimCho\(\);grpDongBoGhim\(ma\);\s*\}/);
   assert.match(HTML, /GHIM\.dongBoGhimNhom\(fetch,WORKER_URL,pass,ma,hang\)/);
-  assert.match(HTML, /if\(Array\.isArray\(d\.pins\)&&!\(grpGhimCho\[ma\]\|\|\[\]\)\.length\)/);
+  assert.match(HTML, /if\(Array\.isArray\(d\.pins\)&&!\(grpGhimCho\[ma\]\|\|\[\]\)\.length&&\(grpGhimDoiLuc\[ma\]\|\|0\)<batDau\)/);
+  // Thao tác thêm trong lúc gửi không bị xoá khi hàng được ghi lại
+  assert.match(HTML, /const con=r\.hang\.concat\(\(grpGhimCho\[ma\]\|\|\[\]\)\.slice\(hang\.length\)\);/);
 });
