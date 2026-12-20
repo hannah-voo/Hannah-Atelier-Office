@@ -59,14 +59,14 @@ function moMoiTruong(kb = {}) {
   const hamGia = (fn, ms) => { if (ms >= 25000) return; gio += ms; fn(); };
   const ham = new Function('pendOut', 'grpOut', 'grpMo', 'grpLuuOut', 'grpVeLog', 'grpLichSu', 'grpTaiNhom', 'grpVeWork',
     'grpChoBatDau', 'grpApi', 'GRP_API', 'WORKER_URL', 'pass', 'api', 'pendSet', 'pendDem', 'dangLam', 'dangTxt', 'dangLamTang',
-    'chatWorkVe', 'chatA', 'loadHist', 'lastSig', 'nutThem', '$', 'Date', 'setTimeout', 'fetch', 'pendFileMem', 'grpChuoiGui', 'sending',
+    'chatWorkVe', 'chatA', 'loadHist', 'lastSig', 'nutThem', '$', 'Date', 'setTimeout', 'fetch', 'pendFileMem', 'grpFileMem', 'grpChuoiGui', 'sending',
     THAN)(
     pendOut, grpOut, 'NH-1', () => {}, () => {}, [], () => {}, () => {}, () => {},
     async (path, payload) => { const r = await fetchGia('https://worker.test' + path, { body: JSON.stringify({ ...payload, pass: 'mk' }) }); return r.json(); },
     { gui: '/nhom_gui' }, 'https://worker.test', 'mk', api, pendSet, pendDem, dangLam, dangTxt,
     (id, d) => { dangLam[id] = (dangLam[id] || 0) + d; if (dangLam[id] <= 0) { delete dangLam[id]; delete dangTxt[id]; } },
     () => {}, chatA, async () => { log.push('loadHist'); }, {}, (id, m, i) => {}, () => ({ textContent: '' }),
-    Date, (fn, ms) => hamGia(fn, ms), fetchGia, {}, Promise.resolve(), false);
+    Date, (fn, ms) => hamGia(fn, ms), fetchGia, {}, {}, Promise.resolve(), false);
   return { ham, pendOut, grpOut, log, chatA, dangLam, dangTxt, adv: (ms) => { gio += ms; } };
 }
 

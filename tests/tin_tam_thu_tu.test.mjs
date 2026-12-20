@@ -47,7 +47,7 @@ test('mạng rớt hoặc hết giờ sau khi gửi không đánh dấu "Chưa g
 
 test('mỗi tin gửi (chat, Thử lại, nhóm) mang cid = khoá tin, để máy chủ bỏ qua tin trùng', () => {
   assert.match(HTML, /api\('\/chat',\{agent:id,message:p\.m,files,cid:p\.k\}\)/);
-  assert.match(HTML, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k\}\)/);
+  assert.match(HTML, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k,\.\.\.\(p\.f\?\{files:grpFileMem\[p\.k\]\}:\{\}\)\}\)/);
 });
 
 test('tin Chưa gửi được có nút Xoá (chat và nhóm) cùng kiểu với Thử lại, Sửa', () => {
