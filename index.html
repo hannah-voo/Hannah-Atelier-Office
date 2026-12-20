@@ -3500,6 +3500,7 @@ function grpVeDanhSach(){
 }
 async function grpTaiNhom(ma){
   if(!pass){if(grpMo===ma)$('grpXemNote').textContent='Chưa có mật khẩu chat. Nhập mật khẩu để xem lịch sử nhóm.';grpVeForm();return;}
+  const batDau=Date.now();
   try{
     const d=await grpApi(GRP_API.xem,{ma});
     if(grpMo!==ma)return;
@@ -3507,12 +3508,15 @@ async function grpTaiNhom(ma){
     grpNhom=ho;grpDangLam=Array.isArray(d.dang_lam)?d.dang_lam:[];
     // Ghim của máy chủ là chuẩn, trừ khi còn thao tác ghim chưa gửi được (khi đó giữ ghim trên máy)
     const lichNhom=Array.isArray(d.lich_su)?d.lich_su:[];
-    if(Array.isArray(d.pins)&&!(grpGhimCho[ma]||[]).length){grpGhimAll[ma]=GHIM.tuServer(d.pins,lichNhom.map(m=>({content:m.noi_dung||''})),grpGhimAll[ma]);grpLuuGhimAll();}
+    // Chỉ dùng ghim của máy chủ nếu không còn thao tác chờ và không có thao tác đổi trong lúc đang tải (tránh bản cũ ghi đè ghim vừa thêm)
+    if(Array.isArray(d.pins)&&!(grpGhimCho[ma]||[]).length&&(grpGhimDoiLuc[ma]||0)<batDau){grpGhimAll[ma]=GHIM.tuServer(d.pins,lichNhom.map(m=>({content:m.noi_dung||''})),grpGhimAll[ma]);grpLuuGhimAll();}
     grpVeTom(ho);grpVeLog(lichNhom);grpVeNut(d.nut_duyet||null);
     const mo=ho.trang_thai==='mo';
     $('grpXemNote').textContent=mo?'Đang trao đổi. Tin mới hiện tự động.':'Đã rã. Chỉ xem lịch sử.';
     if(!mo){clearInterval(grpTimer);grpTimer=null;}
     grpVeForm();
+    // Ghim chưa gửi được (mất mạng, máy chủ chưa có route): thử lại mỗi lần tải
+    if((grpGhimCho[ma]||[]).length)grpDongBoGhim(ma);
   }catch(e){if(grpMo===ma)$('grpXemNote').textContent=grpLoiMo(e,GRP_API.xem);}
 }
 // Ô gửi chỉ hiện khi nhóm đang làm; thiếu mật khẩu thì khóa ô
@@ -3657,6 +3661,8 @@ const grpLuuGhimAll=()=>{try{localStorage.setItem(GRP_GHIM_KEY,JSON.stringify(gr
 // Thao tác ghim của nhóm chưa gửi được lên máy chủ (theo nhóm). Nằm lại trên máy tới khi gửi được.
 const GRP_GHIM_CHO_KEY='vpd-ghim-nhom-cho';
 let grpGhimCho={};try{grpGhimCho=GHIM.docTuBo(localStorage.getItem(GRP_GHIM_CHO_KEY));}catch(_){grpGhimCho={};}
+// Thời điểm đổi ghim gần nhất của từng nhóm (để bỏ qua bản tải về cũ hơn thay đổi)
+const grpGhimDoiLuc={};
 const grpLuuGhimCho=()=>{try{localStorage.setItem(GRP_GHIM_CHO_KEY,JSON.stringify(grpGhimCho));}catch(_){}};
 // Tin của agent trong nhóm là tin có người gửi thuộc danh sách agent; còn lại (không phải tin hệ thống) là của Hannah
 const grpLaMinh=m=>!grpAgentsOf(grpNhom||{}).some(a=>a.id===m.by);
@@ -3790,6 +3796,7 @@ function grpDoiGhim(idx,text){
   const m=grpLichSu[idx];
   const who=m&&m.by!=='he-thong'&&grpLaMinh(m)?'Hannah':String((m&&(m.ten||m.by))||'');
   grpGhimCho[ma]=(grpGhimCho[ma]||[]).concat([{k,t:dang?'':GHIM.nhanDe(text),who:who.slice(0,60),on:!dang}]);
+  grpGhimDoiLuc[ma]=Date.now();
   grpLuuGhimCho();grpDongBoGhim(ma);
 }
 // Gửi lần lượt các thao tác ghim của nhóm còn chờ; nối hàng để hai lần gửi không chạy chồng nhau
@@ -3800,10 +3807,12 @@ async function grpDongBoGhimMot(ma){
   const hang=grpGhimCho[ma]||[];
   if(!hang.length)return;
   const r=await GHIM.dongBoGhimNhom(fetch,WORKER_URL,pass,ma,hang);
-  if(r.hang.length)grpGhimCho[ma]=r.hang;else delete grpGhimCho[ma];
+  // Thao tác thêm vào hàng trong lúc đang gửi (sau hang) vẫn được giữ lại
+  const con=r.hang.concat((grpGhimCho[ma]||[]).slice(hang.length));
+  if(con.length)grpGhimCho[ma]=con;else delete grpGhimCho[ma];
   grpLuuGhimCho();
   // Gửi xong hết thì lấy danh sách máy chủ làm chuẩn (khi đang mở nhóm đó)
-  if(!r.hang.length&&r.pins&&grpMo===ma){
+  if(!con.length&&r.pins&&grpMo===ma){
     grpGhimAll[ma]=GHIM.tuServer(r.pins,grpLichSu.map(m=>({content:m.noi_dung||''})),grpGhimAll[ma]);
     grpLuuGhimAll();grpVeGhim();
   }
