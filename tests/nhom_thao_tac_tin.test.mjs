@@ -56,7 +56,7 @@ test('Trả lời trong nhóm gửi kèm trích dẫn tin gốc (encodeReply) v�
   const submit = HTML.slice(HTML.indexOf("$('grpForm').addEventListener('submit'"), HTML.indexOf("// Đầu khung: danh sách agent"));
   assert.match(submit, /if\(grpReplyTo\)noi=encodeReply\(grpReplyTo,noi\);/);
   assert.match(submit, /grpReplyTo=null;grpVeReply\(\);/);
-  assert.match(HTML, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k\}\)/);
+  assert.match(HTML, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k,\.\.\.\(p\.f\?\{files:grpFileMem\[p\.k\]\}:\{\}\)\}\)/);
 });
 
 test('tin đã gửi kèm trích dẫn hiện khối trích (.q) trong nhóm, như chat', () => {

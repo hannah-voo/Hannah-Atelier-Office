@@ -17,18 +17,18 @@ test('mục Nhóm có trong dải hội thoại (renderThreads gọi grpVeNutDau
   assert.match(HTML, /<div id="grpList"[^>]*><header><span>Nhóm<\/span>/);
 });
 
-test('chỉ gọi ba endpoint nhóm (hai đọc, một gửi tin), không gọi endpoint ghi khác', () => {
+test('chỉ gọi các endpoint nhóm đã biết (đọc, gửi tin, tải file), không gọi endpoint ghi khác', () => {
   const duong = [...GRP_JS.matchAll(/'(\/nhom[a-z_]*)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(duong)].sort(), ['/nhom_danh_sach', '/nhom_gui', '/nhom_xem']);
+  assert.deepEqual([...new Set(duong)].sort(), ['/nhom_danh_sach', '/nhom_file', '/nhom_gui', '/nhom_xem']);
   assert.doesNotMatch(GRP_JS, /\/nhom_noi|\/nhom_ghi|method:'PUT'|method:'DELETE'/);
 });
 
 test('ô gửi vào nhóm: POST /nhom_gui gửi {ma, noi_dung} kèm pass, chỉ khi nhóm đang làm', () => {
   assert.match(HTML, /<form id="grpForm" hidden[^>]*>[\s\S]*<textarea id="grpIn"[\s\S]*<button id="grpGuiBtn" type="submit">Gửi<\/button>/);
-  assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k\}\)/);
+  assert.match(GRP_JS, /grpApi\(GRP_API\.gui,\{ma,noi_dung:p\.noi,cid:p\.k,\.\.\.\(p\.f\?\{files:grpFileMem\[p\.k\]\}:\{\}\)\}\)/);
   assert.match(GRP_JS, /function grpVeForm\(\)\{[\s\S]*?f\.hidden=!mo;/);
   // Tin gửi không chặn ô nhập: mỗi tin hiện ngay trong khung rồi gửi lần lượt qua chuỗi
-  assert.match(GRP_JS, /if\(!noi\|\|!grpMo\|\|!pass\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
+  assert.match(GRP_JS, /if\(\(!noi&&!files\.length\)\|\|!grpMo\|\|!pass\|\|!grpNhom\|\|grpNhom\.trang_thai!=='mo'\)return;/);
   assert.doesNotMatch(GRP_JS, /grpDangGui/);
 });
 
