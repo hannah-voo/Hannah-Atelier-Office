@@ -1385,6 +1385,42 @@ body:not(.light) #grpView .gm.sys{background:rgba(16,8,40,.36)}
 #grpForm .work{padding:0 0 6px}
 body.light .work{color:#4a4468}
 @media (prefers-reduced-motion:reduce){.work .wdots i,.mst.dang span::after{animation:none}.work .wdots i{opacity:.7}}
+/* Kho lưu trữ: thay phần nội dung của khung chat riêng hoặc khung nhóm (class kho-on ẩn phần còn lại, giữ tiêu đề) */
+.kho[hidden]{display:none!important}
+.kho{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:transparent;color:inherit}
+#chat.kho-on>:not(header):not(#kho),#grpView.kho-on>:not(header):not(#kho){display:none!important}
+#chat header .khoBtn,#grpView header .khoBtn{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;margin-right:4px;border-radius:50%;line-height:0}
+#chat header .khoBtn svg,#grpView header .khoBtn svg{display:block;width:18px;height:18px}
+#chat header .khoBtn:hover,#grpView header .khoBtn:hover{background:rgba(127,127,160,.16)}
+.kho-top{display:flex;align-items:center;gap:6px;padding:10px 12px 0;min-width:0}
+.kho-top b{font:700 15px var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kho-back{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:0 2px 0 -6px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.kho-back:hover{background:rgba(127,127,160,.16)}
+.kho-back svg{display:block;width:16px;height:16px}
+.kho-tabs{display:flex;gap:4px;padding:6px 12px 0;border-bottom:1px solid rgba(127,127,160,.3)}
+.kho-tabs button{flex:1;min-width:0;padding:9px 4px 8px;border:0;border-bottom:2px solid transparent;background:none;color:inherit;opacity:.6;font:600 13px var(--f);cursor:pointer;white-space:nowrap}
+.kho-tabs button[aria-selected="true"]{opacity:1;font-weight:700;border-bottom-color:currentColor}
+.kho-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 14px;overscroll-behavior:contain}
+.kho-day{font:700 12px var(--f);opacity:.7;padding:12px 2px 6px}
+.kho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px}
+.kho-tile{position:relative;aspect-ratio:1;min-width:0;cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.kho-tile.menu-mo{z-index:5}
+.kho-tile img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px;background:rgba(127,127,160,.18)}
+.kho-tile.mat img{object-fit:contain}
+.kho-more{position:absolute;top:4px;right:4px;display:none;place-items:center;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 var(--f);letter-spacing:.5px;cursor:pointer}
+.kho-tile:hover .kho-more,.kho-tile.tb .kho-more{display:grid}
+@media (hover:none){.kho-more{display:grid}}
+.kho-menu{position:absolute;top:34px;right:4px;z-index:6;display:flex;flex-direction:column;min-width:168px;padding:6px;border-radius:12px;background:#fff;color:#2b2f45;border:1px solid #efeaff;box-shadow:0 10px 24px rgba(0,0,0,.25);cursor:default;-webkit-user-select:none;user-select:none}
+.kho-menu button{padding:9px 12px;border:0;border-radius:8px;background:none;color:inherit;text-align:left;font:600 13px var(--f);white-space:nowrap;cursor:pointer}
+.kho-menu button:hover{background:rgba(127,127,200,.14)}
+body:not(.light) .kho-menu{background:#1d1640;color:#f5f2ff;border-color:rgba(255,255,255,.2)}
+.kho-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:10px 12px;border:0;border-radius:10px;background:rgba(127,127,160,.12);color:inherit;text-align:left;cursor:pointer;font:600 14px var(--f)}
+.kho-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kho-row small{display:block;margin-top:2px;font-weight:400;font-size:12px;opacity:.65}
+.kho-row .kho-ico{flex:none;width:20px;text-align:center}
+.kho-empty{padding:40px 12px;text-align:center;font-size:14px;opacity:.7}
+.kho-note{min-height:0;padding:0 14px 8px;font-size:12px;opacity:.8}
+.kho-note:empty{display:none}
 </style>
 </head>
 <body class="khoa-agent">
@@ -1451,12 +1487,13 @@ body.light .work{color:#4a4468}
 
 <details class="settings"><summary>Cài đặt</summary><div style="padding:6px 0"><button type="button" onclick="batThongBao()" style="border:0;border-radius:12px;padding:8px 12px;background:#6a4ae6;color:#fff;font-weight:700;cursor:pointer">🔔 Bật thông báo</button></div><input type="checkbox" id="g3d" hidden><label class="sw"><input type="checkbox" id="thAuto"> Tự đổi sáng/tối theo giờ</label><label class="sw"><input type="checkbox" id="thLight"> Giao diện sáng (khi tắt tự đổi)</label><div class="tok"><button id="passClear" type="button">Xóa mật khẩu chat đã lưu</button><span id="passState"></span></div></details>
 <div id="passModal" hidden><div class="pm"><h3>Mật khẩu chat</h3><p>Nhập để trò chuyện với agent. Bỏ qua thì chỉ xem giao diện.</p><input type="password" id="pmIn" placeholder="Mật khẩu"><div class="pmb"><button id="pmSkip" type="button">Bỏ qua</button><button id="pmOk" type="button">Vào</button></div></div></div>
-<div id="chatBack"></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatWipe" type="button" title="Xoá lịch sử" aria-label="Xoá lịch sử" style="padding:0 6px;margin-left:4px;line-height:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="chatMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" style="font-size:20px;line-height:1;padding:0 6px;margin-left:4px">−</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="pinMenu" class="gmenu" hidden><button id="pinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><div class="work" id="chatWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="chatWorkTxt"></span></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
+<div id="chatBack"></div><div id="kho" class="kho" hidden role="region" aria-label="Kho lưu trữ"><div class="kho-top"><button id="khoBack" type="button" class="kho-back" title="Quay lại" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>Kho lưu trữ</b></div><div class="kho-tabs" role="tablist"><button type="button" role="tab" id="khoTabAnh" data-tab="anh" aria-selected="true">Ảnh/Video</button><button type="button" role="tab" id="khoTabFile" data-tab="file" aria-selected="false">Files</button><button type="button" role="tab" id="khoTabLink" data-tab="link" aria-selected="false">Links</button></div><div class="kho-body" id="khoBody" role="tabpanel"></div><div class="kho-note" id="khoNote" aria-live="polite"></div></div><div id="chat" hidden><img id="mascot" src="planet.png" alt="" hidden><header><img class="ava" id="chatAva" src="planet.png" alt="" title="Xem nhiệm vụ"><span id="chatTitle"></span><button id="chatZoom" type="button" title="Mở rộng" style="margin-right:6px;font-size:16px;line-height:1">⤢</button><button id="chatKho" type="button" class="khoBtn" title="Kho lưu trữ" aria-label="Kho lưu trữ" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg></button><button id="chatWipe" type="button" title="Xoá lịch sử" aria-label="Xoá lịch sử" style="padding:0 6px;margin-left:4px;line-height:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button><button id="chatMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" style="font-size:20px;line-height:1;padding:0 6px;margin-left:4px">−</button><button id="chatClose" type="button">Đóng</button></header><div id="chatInfo" hidden></div><div id="pinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="pinTitle">Tin nhắn ghim</b><span id="pinText"></span></div><button id="pinMore" type="button" title="" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="pinMenu" class="gmenu" hidden><button id="pinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="pinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="pinList" hidden><div class="pl-head"><b id="pinListTitle"></b><button id="pinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="pinListItems"></div></div><div class="logwrap"><div class="log" id="chatLog"></div><button type="button" id="jumpNew" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="note" id="chatNote"></div><div id="replyBar" hidden></div><div class="work" id="chatWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="chatWorkTxt"></span></div><form id="chatForm"><label class="attach" title="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="chatFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="chatIn" rows="1" placeholder="Nhắn cho agent..." autocomplete="off"></textarea><button type="submit">Gửi</button></form></div><div id="heads" class="heads"></div>
 <div id="grpList" hidden role="dialog" aria-label="Nhóm trao đổi"><header><span>Nhóm</span><button id="grpListClose" type="button" class="gIc" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="grpRows"></div><div class="grpNoteBar" id="grpNote"></div><div class="grpNoteBar" id="grpSheets"></div></div>
-<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><button id="grpBack" type="button" class="gIc" title="Quay lại danh sách nhóm" aria-label="Quay lại danh sách nhóm" hidden>&lt;</button><span id="grpTitle"></span><button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢</button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="grpClose" type="button">Đóng</button></header><button id="grpInfoBtn" class="grpInfoBtn" type="button" aria-expanded="false" aria-controls="grpSum">Thông tin nhóm <span class="gChev" aria-hidden="true">▾</span></button><div id="grpSum" hidden></div><div id="grpPinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="grpPinTitle">Tin nhắn ghim</b><span id="grpPinText"></span></div><button id="grpPinMore" type="button" title="Thêm" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="grpPinMenu" class="gmenu" hidden><button id="grpPinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="grpPinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="grpPinList" hidden><div class="pl-head"><b id="grpPinListTitle"></b><button id="grpPinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="grpPinListItems"></div></div><div class="logwrap grpLogWrap"><div id="grpLog"></div><button type="button" id="grpJump" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpReplyBar" hidden></div><div id="grpMention" hidden></div><div id="grpFilesBar" hidden></div><div class="work" id="grpWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="grpWorkTxt"></span></div><div class="grpIrow"><label class="attach grpAttach" title="Đính kèm file" aria-label="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="grpFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
+<div id="grpView" hidden role="dialog" aria-label="Lịch sử nhóm"><header><button id="grpBack" type="button" class="gIc" title="Quay lại danh sách nhóm" aria-label="Quay lại danh sách nhóm" hidden>&lt;</button><span id="grpTitle"></span><button id="grpKho" type="button" class="khoBtn" title="Kho lưu trữ" aria-label="Kho lưu trữ" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg></button><button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢</button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="grpClose" type="button">Đóng</button></header><button id="grpInfoBtn" class="grpInfoBtn" type="button" aria-expanded="false" aria-controls="grpSum">Thông tin nhóm <span class="gChev" aria-hidden="true">▾</span></button><div id="grpSum" hidden></div><div id="grpPinBar" hidden title="Nhấp để tới tin ghim gần nhất"><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-info"><b id="grpPinTitle">Tin nhắn ghim</b><span id="grpPinText"></span></div><button id="grpPinMore" type="button" title="Thêm" aria-label="Thêm"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="grpPinMenu" class="gmenu" hidden><button id="grpPinXemDS" type="button" hidden>Xem danh sách ghim</button><button id="grpPinUnpin" type="button" class="unpin">Bỏ ghim</button></div></div><div id="grpPinList" hidden><div class="pl-head"><b id="grpPinListTitle"></b><button id="grpPinListClose" type="button">Thu gọn</button></div><div class="pl-items" id="grpPinListItems"></div></div><div class="logwrap grpLogWrap"><div id="grpLog"></div><button type="button" id="grpJump" class="jump" aria-label="Xuống cuối" title="Xuống cuối" hidden>↓</button></div><div class="grpNoteBar" id="grpXemNote"></div><form id="grpForm" hidden autocomplete="off"><div id="grpReplyBar" hidden></div><div id="grpMention" hidden></div><div id="grpFilesBar" hidden></div><div class="work" id="grpWork" role="status" hidden><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span id="grpWorkTxt"></span></div><div class="grpIrow"><label class="attach grpAttach" title="Đính kèm file" aria-label="Đính kèm file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="grpFile" accept="application/pdf,image/*,.csv,text/csv,.docx,.pptx,.xlsx" multiple hidden></label><textarea id="grpIn" rows="1" placeholder="Nhắn vào nhóm, gõ @ để chọn agent..."></textarea><button id="grpGuiBtn" type="submit">Gửi</button></div><div class="grpNoteBar" id="grpGuiNote"></div></form></div>
 <script src="lenh.js"></script>
 <script src="loai-file.js"></script>
 <script src="ghim.js"></script>
+<script src="kho.js"></script>
 <script src="lich.js"></script>
 <script>
 var typingAt=0,typingT=0,planetDraw=()=>{};
@@ -2891,9 +2928,11 @@ async function loadHist(){
   else log.scrollTop=wasBottom?1e9:prevTop;
   if(!first&&!wasBottom&&tinMoiN>0)unseenN[chatA.id]=(unseenN[chatA.id]||0)+tinMoiN;
   updateJump();
+  khoLamMoi();
 }
 const drafts={};
 function openChat(a){
+  khoDong();
   // Nhớ vị trí trang ngay khi mở chat (trước khi khung chat hiện ra), để lúc đóng trang quay lại đúng chỗ
   if($('chat').hidden)chatScrollY=window.scrollY;
   if(!$('chat').hidden)saveChatPos();
@@ -3063,9 +3102,9 @@ $('chatWipe').onclick=async()=>{
     $('chatLog').textContent='';$('chatNote').textContent='Đã xoá lịch sử và file.';
   }catch(err){$('chatNote').textContent='😱 Lỗi: '+err.message;}
 };
-$('chatClose').onclick=()=>{const cid=chatA&&chatA.id;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();if(cid)dropThread(cid);};
+$('chatClose').onclick=()=>{khoDong();const cid=chatA&&chatA.id;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();if(cid)dropThread(cid);};
 // Thu nhỏ (nút −): ẩn khung chat nhưng giữ agent trên dải avatar; bấm avatar để mở lại đúng chat và lịch sử
-$('chatMin').onclick=()=>{const cid=chatA&&chatA.id;if(!cid)return;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();chatA=null;infoAgent=null;renderChatInfo();renderThreads();};
+$('chatMin').onclick=()=>{khoDong();const cid=chatA&&chatA.id;if(!cid)return;replyTo=null;showReply();saveChatPos();$('chat').hidden=true;$('chat').classList.remove('big');$('chatBack').classList.remove('on');$('chatZoom').textContent='⤢';$('chatZoom').title='Mở rộng';clearInterval(chatTimer);clearInterval(threadTimer);restoreScroll();chatA=null;infoAgent=null;renderChatInfo();renderThreads();};
 // Gửi tin xếp hàng ngầm: không cần mở lại chat của agent đó, chạy tuần tự từng tin
 // Hỏi /status định kỳ khi agent đang trả lời. Khi agent đã bắt đầu làm tin p (máy chủ đã nhận tin) thì tin chuyển Đã gửi ngay, không đợi trả lời xong. Có chữ trạng thái thì đưa lên chỉ báo chung.
 // Lỗi mạng hoặc hết giờ chờ: yêu cầu có thể vẫn đang chạy trên máy chủ
@@ -3464,6 +3503,7 @@ function grpDong(g){
 }
 // Khung lịch sử nhóm: đang làm thì tự tải lại theo chu kỳ của chat; đã rã thì chỉ đọc, không tải lại
 function grpMoNhom(ma){
+  khoDong();
   grpDongXem();
   grpMo=ma;$('grpList').hidden=true;
   const g=(GRP.list||[]).find(x=>x.ma===ma)||{ma};
@@ -3479,7 +3519,7 @@ function grpMoNhom(ma){
   grpTaiNhom(ma);
   grpTimer=setInterval(()=>{if(!document.hidden&&grpMo===ma)grpTaiNhom(ma);},POLL.chat);
 }
-function grpDongXem(){clearInterval(grpTimer);grpTimer=null;grpChoDung();grpMo=null;grpNhom=null;grpAnMention();grpReplyTo=null;grpVeReply();grpLichSu=[];grpVeGhim();$('grpView').hidden=true;$('grpView').classList.remove('big');$('grpZoom').textContent='⤢';$('grpZoom').title='Mở rộng';veNenPhong();veMauThanhTrang();}
+function grpDongXem(){khoDong();clearInterval(grpTimer);grpTimer=null;grpChoDung();grpMo=null;grpNhom=null;grpAnMention();grpReplyTo=null;grpVeReply();grpLichSu=[];grpVeGhim();$('grpView').hidden=true;$('grpView').classList.remove('big');$('grpZoom').textContent='⤢';$('grpZoom').title='Mở rộng';veNenPhong();veMauThanhTrang();}
 // Lớp nền mờ (#chatBack) dùng chung với khung chat: bật khi chat hoặc khung nhóm đang phóng to
 function veNenPhong(){const nen=$('chatBack');if(nen)nen.classList.toggle('on',$('chat').classList.contains('big')||$('grpView').classList.contains('big'));}
 // Điện thoại: khung nhóm bám đúng vùng nhìn thấy khi bàn phím mở (ghi bằng !important vì CSS điện thoại dùng !important)
@@ -3912,6 +3952,7 @@ function grpVeLog(ls){
   if(giuDay)log.scrollTop=log.scrollHeight;
   grpCapNhatJump();
   grpVeWork();
+  khoLamMoi();
 }
 // Nút Duyệt/Không duyệt của nhóm đang chờ Hannah duyệt (nut_duyet của /nhom_xem). Vẽ cuối khung lịch sử, cùng kiểu nút Yes/No.
 // Nút Duyệt / Không duyệt đã bấm trên máy này (chỉ là ghi nhớ của trình duyệt, không thay máy chủ): khoá thẻ, kể cả sau khi tải lại trang
@@ -4012,6 +4053,210 @@ $('grpMin').onclick=()=>{grpDongXem();renderThreads();};
 $('grpClose').onclick=()=>{grpDongXem();renderThreads();};
 // Nạp danh sách nhóm khi đã có mật khẩu, rồi làm mới theo chu kỳ của dải hội thoại
 setTimeout(()=>{if(pass)grpTaiDanhSach();setInterval(()=>{if(!document.hidden&&pass)grpTaiDanhSach();},POLL.threads);},0);
+// ---------- Kho lưu trữ: ảnh/video, file và link đã gửi trong chat riêng hoặc nhóm (logic thuần ở kho.js) ----------
+// Mở bằng nút trên thanh tiêu đề. Khung chat/nhóm giữ tiêu đề, phần còn lại được thay bằng kho (class kho-on).
+let khoCont=null,khoLoai=null,khoTab='anh',khoSig='',khoMenuEl=null,khoMenuTile=null,khoIO=null;
+const KHO_TABS=['anh','file','link'];
+const KHO_TAB_ID={anh:'khoTabAnh',file:'khoTabFile',link:'khoTabLink'};
+const khoTenTu=u=>String(u).split('?')[0].split('/').pop()||'anh';
+const khoBao=msg=>{const n=$('khoNote');if(n)n.textContent=msg||'';};
+// Dữ liệu của khung đang mở. Mỗi mục: ten, at (thời gian), idx (vị trí tin để "Xem tin nhắn gốc"), tai() trả URL ảnh/file, url (link hoặc ảnh có sẵn)
+function khoLayDL(){
+  const anh=[],file=[],link=[];
+  if(khoLoai==='chat'){
+    if(!chatA)return null;
+    const id=chatA.id;
+    (lastHistArr[id]||[]).forEach((m,i)=>{
+      if(!m)return;const at=m.at;
+      const nd=KHO.tachNoiDung(m.content);
+      nd.ten.forEach(n=>{(KHO.laAnh(n)?anh:file).push({ten:n,at,idx:i,tai:()=>layFile(id,n).then(r=>r.url)});});
+      nd.anh.forEach(u=>anh.push({ten:khoTenTu(u),at,idx:i,url:u,tai:()=>Promise.resolve(u)}));
+      nd.link.forEach(u=>link.push({url:u,at,idx:i}));
+      // Tệp agent gửi kèm (tep): có link riêng, hết hạn thì bỏ
+      (Array.isArray(m.tep)?m.tep:[]).forEach(f=>{
+        const ten=String((f&&f.ten)||'file'),url=String((f&&f.url)||'');
+        if(!/^https:\/\/[^\s"]+\/tep\/[A-Za-z0-9_-]+$/.test(url))return;
+        const het=Date.parse((f&&f.het)||'');if(het&&Date.now()>het)return;
+        (KHO.laAnh(ten)?anh:file).push({ten,at,idx:i,url,tai:()=>Promise.resolve(url)});
+      });
+    });
+  }else if(khoLoai==='nhom'){
+    if(!grpMo)return null;
+    const ma=grpMo;
+    (grpLichSu||[]).forEach((m,i)=>{
+      if(!m||m.by==='he-thong')return;const at=m.at;
+      (Array.isArray(m.files)?m.files:[]).forEach(f=>{
+        const ten=String((f&&f.name)||'file');
+        (/^image\//.test((f&&f.type)||'')||KHO.laAnh(ten)?anh:file).push({ten,at,idx:i,tai:()=>grpAnhUrl(ma,ten)});
+      });
+      const nd=KHO.tachNoiDung(m.noi_dung);
+      nd.anh.forEach(u=>anh.push({ten:khoTenTu(u),at,idx:i,url:u,tai:()=>Promise.resolve(u)}));
+      nd.link.forEach(u=>link.push({url:u,at,idx:i}));
+    });
+  }else return null;
+  return {anh,file,link};
+}
+function khoLayUrl(it){
+  if(it.url)return Promise.resolve(it.url);
+  return it.tai().then(u=>{it.url=u;return u;});
+}
+// Tải về: link khác gốc (ảnh trong tin của agent) thì lấy về thành blob trước, vì thuộc tính download không áp dụng cho link khác gốc.
+// Không lấy được (máy chủ chặn) thì mở ở tab mới, không để trang chính điều hướng đi (sẽ mất khung chat đang mở).
+async function khoTaiVe(u,ten){
+  let href=u,tam=false;
+  if(!/^(blob|data):/.test(u)){try{href=URL.createObjectURL(await (await fetch(u)).blob());tam=true;}catch(_){window.open(u,'_blank','noopener');return;}}
+  const a=document.createElement('a');a.href=href;a.download=ten||'file';document.body.appendChild(a);a.click();a.remove();
+  if(tam)setTimeout(()=>URL.revokeObjectURL(href),60000);
+}
+// Tải lười: ô ảnh chỉ tải khi vào vùng nhìn thấy trong khung kho
+function khoQuanSat(el,nap){
+  if(!('IntersectionObserver' in window)){nap();return;}
+  if(!khoIO)khoIO=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){khoIO.unobserve(x.target);x.target._nap&&x.target._nap();}}),{root:$('khoBody'),rootMargin:'160px 0px'});
+  el._nap=nap;khoIO.observe(el);
+}
+function khoTile(it){
+  const w=document.createElement('div');w.className='kho-tile';w.setAttribute('role','button');w.tabIndex=0;w.setAttribute('aria-label',it.ten||'Ảnh');
+  const im=document.createElement('img');im.alt=it.ten||'Ảnh';im.decoding='async';
+  const more=document.createElement('button');more.type='button';more.className='kho-more';more.title='Tùy chọn';more.setAttribute('aria-label','Tùy chọn ảnh');more.textContent='⋯';
+  w.append(im,more);
+  const nap=()=>{khoLayUrl(it).then(u=>{im.src=u;}).catch(()=>{w.classList.add('mat');im.alt='Không còn ảnh này trên máy chủ';});};
+  khoQuanSat(w,nap);
+  const xem=()=>{if(im.getAttribute('src')&&window.xemAnhLon)window.xemAnhLon(im.src,im.alt);};
+  // Giữ bấm (chạm giữ 0,5 giây hoặc chuột phải) mở menu; bấm nhanh là xem ảnh lớn
+  let lpT=null,lpDa=false;
+  const huyLp=()=>{clearTimeout(lpT);lpT=null;};
+  w.addEventListener('pointerdown',e=>{lpDa=false;huyLp();if(e.button>0||e.target.closest('.kho-more,.kho-menu'))return;lpT=setTimeout(()=>{lpT=null;lpDa=true;khoMoMenu(w,it);},500);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>w.addEventListener(ev,huyLp));
+  w.addEventListener('contextmenu',e=>{e.preventDefault();huyLp();khoMoMenu(w,it);});
+  w.addEventListener('click',e=>{if(e.target.closest('.kho-menu'))return;if(lpDa){lpDa=false;return;}xem();});
+  w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();xem();}});
+  more.onclick=e=>{e.stopPropagation();khoMoMenu(w,it);};
+  return w;
+}
+function khoDong1(it){
+  const b=document.createElement('button');b.type='button';b.className='kho-row';
+  const ico=document.createElement('span');ico.className='kho-ico';ico.setAttribute('aria-hidden','true');
+  const nd=document.createElement('span');
+  if(khoTab==='link'){ico.textContent='🔗';nd.textContent=KHO.tenLink(it.url);b.onclick=()=>window.open(it.url,'_blank','noopener');}
+  else{ico.textContent=/\.pdf$/i.test(it.ten||'')?'📄':'📎';nd.textContent=it.ten||'file';b.onclick=()=>khoMoFile(it);}
+  const gio=document.createElement('small');gio.textContent=gioTinChuoi(it.at);nd.appendChild(gio);
+  b.append(ico,nd);
+  return b;
+}
+function khoMoFile(it){
+  khoBao('');
+  khoLayUrl(it).then(u=>{if(/\.pdf$/i.test(it.ten||''))window.open(u,'_blank');else return khoTaiVe(u,it.ten);}).catch(()=>khoBao('Không còn file này trên máy chủ.'));
+}
+// Menu ⋯ / giữ bấm trên ảnh: Copy, Chia sẻ, Lưu về máy, Xem tin nhắn gốc
+function khoDongMenu(){
+  if(khoMenuEl){khoMenuEl.remove();khoMenuEl=null;}
+  if(khoMenuTile){khoMenuTile.classList.remove('menu-mo');khoMenuTile=null;}
+}
+function khoMoMenu(w,it){
+  const dang=khoMenuTile===w;khoDongMenu();if(dang)return;
+  const m=document.createElement('div');m.className='kho-menu';m.setAttribute('role','menu');
+  const nut=(nhan,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=nhan;b.onclick=e=>{e.stopPropagation();khoDongMenu();fn();};return b;};
+  m.append(nut('Copy',()=>khoSaoChep(it)),nut('Chia sẻ',()=>khoChiaSe(it)),nut('Lưu về máy',()=>khoLuu(it)),nut('Xem tin nhắn gốc',()=>khoXemGoc(it)));
+  m.addEventListener('click',e=>e.stopPropagation());
+  w.appendChild(m);w.classList.add('menu-mo');khoMenuEl=m;khoMenuTile=w;
+  // Ô ở mép trái thì menu đặt theo mép trái ô, không bị cắt bởi khung cuộn
+  if(m.getBoundingClientRect().left<$('khoBody').getBoundingClientRect().left+4){m.style.right='auto';m.style.left='4px';}
+}
+// Ảnh về dạng PNG (ClipboardItem cần PNG)
+async function khoPngTu(u){
+  const b=await (await fetch(u)).blob();
+  if(b.type==='image/png')return b;
+  const bm=await createImageBitmap(b);
+  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
+  return new Promise((ok,loi)=>c.toBlob(x=>x?ok(x):loi(new Error('png')),'image/png'));
+}
+function khoSaoChep(it){
+  khoBao('');
+  if(!navigator.clipboard||!window.ClipboardItem){khoBao('Trình duyệt này chưa cho sao chép ảnh.');return;}
+  // Truyền Promise vào ClipboardItem để lệnh sao chép vẫn nằm trong lượt bấm
+  const pBlob=khoLayUrl(it).then(u=>khoPngTu(u));
+  navigator.clipboard.write([new ClipboardItem({'image/png':pBlob})]).then(()=>khoBao('Đã sao chép ảnh.'),()=>khoBao('Chưa sao chép được ảnh này.'));
+}
+async function khoChiaSe(it){
+  khoBao('');
+  try{
+    const u=await khoLayUrl(it);
+    const b=await (await fetch(u)).blob();
+    const f=new File([b],it.ten||'anh.png',{type:b.type||'image/png'});
+    if(!(navigator.canShare&&navigator.canShare({files:[f]}))){khoBao('Máy này chưa chia sẻ được ảnh. Bấm Lưu về máy nhé.');return;}
+    await navigator.share({files:[f],title:f.name});
+  }catch(e){if(e&&e.name==='AbortError')return;khoBao('Chưa chia sẻ được ảnh này.');}
+}
+async function khoLuu(it){
+  khoBao('');
+  try{await khoTaiVe(await khoLayUrl(it),it.ten||'anh.png');}catch(e){khoBao('Chưa lưu được ảnh này.');}
+}
+// Xem tin nhắn gốc: đóng kho, nhảy tới tin trong khung và tô sáng tạm (class hl)
+function khoXemGoc(it){
+  const loai=khoLoai,idx=it.idx;
+  khoDong();
+  if(loai==='chat'){
+    if(!$('chatLog').querySelector('.m[data-idx="'+idx+'"]')){$('chatNote').textContent='Không thấy tin này trong cuộc trò chuyện.';return;}
+    nhayToi(idx);
+  }else{
+    const el=$('grpLog').querySelector('.gm[data-idx="'+idx+'"]');
+    if(!el){$('grpXemNote').textContent='Không thấy tin này trong nhóm.';return;}
+    grpHienTin(el);
+  }
+}
+function khoVe(d,giuCuon){
+  d=d||khoLayDL();if(!d)return;
+  const body=$('khoBody');const cuon=body.scrollTop;
+  khoDongMenu();
+  if(khoIO){khoIO.disconnect();khoIO=null;}
+  KHO_TABS.forEach(t=>$(KHO_TAB_ID[t]).setAttribute('aria-selected',String(t===khoTab)));
+  body.textContent='';
+  const list=d[khoTab];
+  if(!list.length){const e=document.createElement('div');e.className='kho-empty';e.textContent=khoTab==='anh'?'Chưa có ảnh nào.':khoTab==='file'?'Chưa có file nào.':'Chưa có link nào.';body.appendChild(e);}
+  KHO.gomTheoNgay(list).forEach(g=>{
+    if(g.nhan){const h=document.createElement('div');h.className='kho-day';h.textContent=g.nhan;body.appendChild(h);}
+    if(khoTab==='anh'){const grid=document.createElement('div');grid.className='kho-grid';g.items.forEach(it=>grid.appendChild(khoTile(it)));body.appendChild(grid);}
+    else g.items.forEach(it=>body.appendChild(khoDong1(it)));
+  });
+  body.scrollTop=giuCuon?cuon:0;
+}
+function khoDangMo(loai){return !!khoLoai&&khoLoai===loai&&!$('kho').hidden;}
+function khoNutTrang(){
+  const c=$('chatKho'),g=$('grpKho');
+  if(c)c.setAttribute('aria-expanded',String(khoDangMo('chat')));
+  if(g)g.setAttribute('aria-expanded',String(khoDangMo('nhom')));
+}
+function khoMo(loai){
+  if(loai==='chat'?!chatA:!grpMo)return;
+  khoDong();
+  const cont=loai==='chat'?$('chat'):$('grpView');
+  const kho=$('kho');cont.appendChild(kho);kho.hidden=false;cont.classList.add('kho-on');
+  khoCont=cont;khoLoai=loai;khoSig='';khoBao('');
+  khoVe();
+  khoNutTrang();
+}
+function khoDong(){
+  khoDongMenu();
+  if(khoCont)khoCont.classList.remove('kho-on');
+  $('kho').hidden=true;
+  khoCont=null;khoLoai=null;khoSig='';
+  if(khoIO){khoIO.disconnect();khoIO=null;}
+  khoNutTrang();
+}
+// Khi lịch sử đổi thì vẽ lại kho đang mở (chỉ vẽ khi nội dung đổi, giữ vị trí cuộn)
+function khoLamMoi(){
+  if(!khoLoai||$('kho').hidden)return;
+  const d=khoLayDL();if(!d)return;
+  const sig=JSON.stringify([d.anh.map(x=>x.idx+'|'+x.ten+'|'+(x.url||'')),d.file.map(x=>x.idx+'|'+x.ten),d.link.map(x=>x.idx+'|'+x.url)]);
+  if(sig===khoSig)return;
+  khoSig=sig;khoVe(d,true);
+}
+$('chatKho').onclick=()=>{if(khoDangMo('chat'))khoDong();else khoMo('chat');};
+$('grpKho').onclick=()=>{if(khoDangMo('nhom'))khoDong();else khoMo('nhom');};
+$('khoBack').onclick=()=>khoDong();
+KHO_TABS.forEach(t=>{$(KHO_TAB_ID[t]).onclick=()=>{khoTab=t;khoVe();};});
+document.addEventListener('pointerdown',e=>{if(khoMenuEl&&!khoMenuEl.contains(e.target))khoDongMenu();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&khoMenuEl)khoDongMenu();});
 </script>
 <script>
 </body>
