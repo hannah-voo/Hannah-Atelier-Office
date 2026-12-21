@@ -17,8 +17,12 @@ function headerOf(id) {
 
 test('thanh xem nhóm giống thanh chat: có ⤢ mở rộng, − thu nhỏ và nút chữ "Đóng" theo đúng thứ tự, không có nút xoá', () => {
   const h = headerOf('grpView');
-  assert.match(h, /<button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢<\/button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button><button id="grpClose" type="button">Đóng<\/button><\/header>/);
-  assert.doesNotMatch(h, /grpWipe|Xoá lịch sử|<svg/);
+  // Nút Kho lưu trữ (biểu tượng) là nút duy nhất được thêm, đứng trước ⤢; bỏ nó đi thì thanh vẫn đúng như cũ
+  assert.match(h, /^<header><button id="grpBack"[^>]*>&lt;<\/button><span id="grpTitle"><\/span><button id="grpKho" type="button" class="khoBtn" title="Kho lưu trữ" aria-label="Kho lưu trữ" aria-expanded="false"><svg[\s\S]*?<\/svg><\/button>/);
+  const khongKho = h.replace(/<button id="grpKho"[\s\S]*?<\/svg><\/button>/, '');
+  assert.match(khongKho, /<button id="grpZoom" type="button" title="Mở rộng" aria-label="Mở rộng">⤢<\/button><button id="grpMin" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−<\/button><button id="grpClose" type="button">Đóng<\/button><\/header>/);
+  assert.doesNotMatch(h, /grpWipe|Xoá lịch sử/);
+  assert.equal((h.match(/<svg/g) || []).length, 1, 'chỉ icon kho là SVG trong thanh');
 });
 
 test('nút ⤢ bật/tắt class big của khung nhóm; đóng khung hoặc mở nhóm mới thì thu về kích thước thường', () => {
