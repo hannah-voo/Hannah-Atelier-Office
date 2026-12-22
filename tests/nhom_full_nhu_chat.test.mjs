@@ -70,8 +70,8 @@ test('điện thoại (≤640px): khung nhóm phủ kín màn hình, không bo g
 });
 
 test('điện thoại: nền khung nhóm theo sáng/tối bằng gradient pastel (sáng) và bản tối cùng tông (tối), không còn nền đặc', () => {
-  assert.match(HTML, /html body\.light #grpView\{background:linear-gradient\(160deg,#ece5ff 0%,#f4e8ff 45%,#ffdcef 100%\)!important;/);
-  assert.match(HTML, /html body:not\(\.light\) #grpView\{background:linear-gradient\(160deg,#28185a 0%,#4a1c60 55%,#60246e 100%\)!important;/);
+  assert.match(HTML, /html body\.light #grpView\{background:linear-gradient\(160deg,#e2faf3 0%,#e6f4ff 50%,#d2f6ee 100%\)!important;/);
+  assert.match(HTML, /html body:not\(\.light\) #grpView\{background:linear-gradient\(160deg,#062c30 0%,#08243e 55%,#0a3a3c 100%\)!important;/);
 });
 
 test('fitGrp bám vùng nhìn thấy khi bàn phím mở, ghi bằng !important, và được gắn vào visualViewport', () => {
@@ -93,11 +93,11 @@ test('giữ nút "<" về danh sách, "Thông tin nhóm ▾", thu nhỏ và Đó
 // ---- Nền kính pastel cho khung nhóm (chỉ khung nhóm) ----
 
 test('khung nhóm có nền kính pastel: sáng là gradient lavender sang hồng nhạt, tối là bản tối cùng tông; có khối sáng mờ bằng CSS', () => {
-  assert.match(HTML, /body\.light #grpView\{background:linear-gradient\(160deg,rgba\(236,229,255,\.94\) 0%,rgba\(244,232,255,\.93\) 45%,rgba\(255,220,239,\.92\) 100%\);[^}]*backdrop-filter:blur\(18px\)/);
-  assert.match(HTML, /body:not\(\.light\) #grpView\{background:linear-gradient\(160deg,rgba\(40,24,90,\.94\) 0%,rgba\(74,28,96,\.93\) 55%,rgba\(96,36,110,\.92\) 100%\);/);
+  assert.match(HTML, /body\.light #grpView\{background:linear-gradient\(160deg,rgba\(226,250,243,\.95\) 0%,rgba\(230,244,255,\.94\) 50%,rgba\(210,246,238,\.93\) 100%\);[^}]*backdrop-filter:blur\(18px\)/);
+  assert.match(HTML, /body:not\(\.light\) #grpView\{background:linear-gradient\(160deg,rgba\(6,44,48,\.94\) 0%,rgba\(8,36,62,\.93\) 55%,rgba\(10,58,60,\.92\) 100%\);/);
   assert.match(HTML, /#grpView::before\{width:70%;aspect-ratio:1;left:-24%;top:6%\}/);
   assert.match(HTML, /#grpView::after\{width:58%;aspect-ratio:1;right:-16%;bottom:4%\}/);
-  assert.match(HTML, /#grpView\{isolation:isolate\}/);
+  assert.match(HTML, /#grpView\{isolation:isolate;overflow:hidden\}/);
   assert.doesNotMatch(HTML, /url\([^)]*\.(jpg|png|webp)\)[^\n]*grpView/);
 });
 
