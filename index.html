@@ -2933,6 +2933,8 @@ async function loadHist(){
 const drafts={};
 function openChat(a){
   khoDong();
+  // Chat riêng thay khung nhóm: đang mở nhóm thì đóng nhóm trước
+  if(!$('grpView').hidden)grpDongXem();
   // Nhớ vị trí trang ngay khi mở chat (trước khi khung chat hiện ra), để lúc đóng trang quay lại đúng chỗ
   if($('chat').hidden)chatScrollY=window.scrollY;
   if(!$('chat').hidden)saveChatPos();
@@ -3505,6 +3507,8 @@ function grpDong(g){
 function grpMoNhom(ma){
   khoDong();
   grpDongXem();
+  // Khung nhóm thay khung chat như mở chat thường: đang mở chat riêng thì thu gọn (giữ trên dải), không để đè lên nhau
+  if(!$('chat').hidden)$('chatMin').click();
   grpMo=ma;$('grpList').hidden=true;
   const g=(GRP.list||[]).find(x=>x.ma===ma)||{ma};
   grpNhom=g;grpDangLam=[];
