@@ -2463,15 +2463,20 @@ async function checkInbox(){
     const since=LS.get('vpd-inbox',null);
     const d=await fetch(WORKER_URL+'/inbox?after='+(since||0),{cache:'no-store'}).then(r=>r.json());
     if(since===null){LS.set('vpd-inbox',Date.now());return;}
-    let mx=since,ch=false;
+    let mx=since,ch=false,coTinChoDoc=false;
     (d.items||[]).forEach(x=>{
-      if(pingReady&&!threads.includes(x.agent)){const a0=state.agents.find(q=>q.id===x.agent);toast((a0?a0.name:'Agent')+' có việc mới','Đang xử lý · bấm để xem',x.agent);}
-      if(!threads.includes(x.agent)){threads.push(x.agent);if(seen[x.agent]===undefined)seen[x.agent]=Math.max(0,(x.n||1)-1);ch=true;}
+      const laMoi=!threads.includes(x.agent);
+      if(pingReady&&laMoi){const a0=state.agents.find(q=>q.id===x.agent);toast((a0?a0.name:'Agent')+' có việc mới','Đang xử lý · bấm để xem',x.agent);}
+      // Agent mới trong danh sách: đặt luôn số đã biết theo hộp thư để huy hiệu hiện ngay, không chờ luồng 60 giây
+      if(laMoi){threads.push(x.agent);if(seen[x.agent]===undefined)seen[x.agent]=Math.max(0,(x.n||1)-1);known[x.agent]=Math.max(known[x.agent]||0,x.n||0);ch=true;}
+      else if((x.n||0)>(known[x.agent]||0))coTinChoDoc=true;
       inboxN[x.agent]=Math.max(inboxN[x.agent]||0,x.n||0);
       mx=Math.max(mx,x.ms||0);
     });
     if(mx>since)LS.set('vpd-inbox',mx);
     if(ch){saveThreads();renderThreads();}
+    // Agent đã có trong danh sách mà có tin mới: đồng bộ luồng ngay, không chờ chu kỳ 60 giây
+    if(coTinChoDoc)pollRun('threads',pollThreads);
   }catch(e){}
 }
 // Thông báo góc màn hình: agent có việc mới hoặc vừa trả lời trong chat khác
