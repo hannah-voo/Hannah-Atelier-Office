@@ -2423,9 +2423,12 @@ function renderThreads(){
   const box=$('heads');if(!box)return;box.textContent='';document.querySelectorAll('.morePop').forEach(x=>x.remove());
   grpVeNutDau(box);
   const allBtns=[];
-  // Agent đang mở chat đưa lên đầu cột (nút Nhóm vẫn đứng trước); các agent khác giữ thứ tự cũ
-  const thuTu=[...new Set([...threads,chatA&&chatA.id].filter(Boolean))];
-  if(chatA&&thuTu.includes(chatA.id)){thuTu.splice(thuTu.indexOf(chatA.id),1);thuTu.unshift(chatA.id);}
+  // Thứ tự: (1) agent đang mở chat, (2) agent có tin mới chưa đọc, (3) còn lại; mỗi nhóm giữ thứ tự cũ. Nút Nhóm vẫn đứng trước.
+  const thuTu0=[...new Set([...threads,chatA&&chatA.id].filter(Boolean))];
+  const dangMo=chatA&&thuTu0.includes(chatA.id)?[chatA.id]:[];
+  const coTinMoi=thuTu0.filter(id=>!dangMo.includes(id)&&unread(id)>0);
+  const conLai=thuTu0.filter(id=>!dangMo.includes(id)&&!coTinMoi.includes(id));
+  const thuTu=[...dangMo,...coTinMoi,...conLai];
   thuTu.forEach(id=>{
     const a=state.agents.find(x=>x.id===id);if(!a)return;
     const o=ORGS.find(z=>z.id===a.dept);const on=!!(chatA&&chatA.id===id);
