@@ -1421,6 +1421,8 @@ body:not(.light) .kho-menu{background:#1d1640;color:#f5f2ff;border-color:rgba(25
 .kho-empty{padding:40px 12px;text-align:center;font-size:14px;opacity:.7}
 .kho-note{min-height:0;padding:0 14px 8px;font-size:12px;opacity:.8}
 .kho-note:empty{display:none}
+/* Khung chat riêng: ô nhập ở đáy có nền riêng nên phải bo hai góc dưới theo khung (#chat không có overflow:hidden để không cắt menu nổi) */
+#chat form{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 </style>
 </head>
 <body class="khoa-agent">
