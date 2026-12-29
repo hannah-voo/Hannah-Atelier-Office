@@ -2553,10 +2553,10 @@ async function pollThreads(){
       const n=(d.total!=null)?d.total:replyCount(d.history);
       if(pingReady&&n>(before[id]||0)){
         fresh=true;hopSet[id]=true;setTimeout(()=>{delete hopSet[id];renderThreads();},1000);
-        const lastA=[...(d.history||[])].reverse().find(m=>m.role==='assistant');
+        // Thông báo chỉ lấy tin mới nhất của agent: không lấy tin của owner và không lấy tin cũ
+        const tinMoi=window.ThongBao.tinAgentMoiNhat(d.history);
         const a=state.agents.find(x=>x.id===id);
-        const lastU=[...(d.history||[])].reverse().find(m=>m.role==='user');
-        const nd=window.ThongBao.noiDungToast(a?a.name:'Agent', lastU?String(lastU.content||''):'', lastA?String(lastA.content||''):'');
+        const nd=window.ThongBao.noiDungToast(a?a.name:'Agent', '', tinMoi?String(tinMoi.content||''):'');
         toast(nd.title, nd.body, id);
       }
       known[id]=n;if(seen[id]===undefined)seen[id]=n;
