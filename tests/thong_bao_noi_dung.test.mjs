@@ -77,6 +77,54 @@ test('toast không có tên agent thì dùng "Agent"', () => {
   assert.equal(TB.noiDungToast(null, '', 'Xong').title, 'Agent vừa trả lời');
 });
 
+// --- Tin mới nhất của agent cho thông báo "tin nhắn mới" ---
+
+test('tinAgentMoiNhat: bỏ tin của owner, lấy tin trả lời của agent có giờ mới nhất (không phải tin cũ)', () => {
+  const history = [
+    { role: 'user', content: 'Việc cũ của chị', at: 1000 },
+    { role: 'assistant', content: 'Trả lời cũ', at: 2000 },
+    { role: 'user', content: 'Chị nhắn thêm sau đó', at: 5000 },
+    { role: 'assistant', content: 'Tin mới của agent', at: 6000 },
+  ];
+  assert.equal(TB.tinAgentMoiNhat(history).content, 'Tin mới của agent');
+});
+
+test('tinAgentMoiNhat: tin cuối của owner không bị lấy; không có tin agent hoặc danh sách hỏng thì null', () => {
+  assert.equal(TB.tinAgentMoiNhat([{ role: 'assistant', content: 'A' }, { role: 'user', content: 'Owner' }]).content, 'A');
+  assert.equal(TB.tinAgentMoiNhat([{ role: 'user', content: 'Chỉ có owner' }]), null);
+  assert.equal(TB.tinAgentMoiNhat(undefined), null);
+});
+
+test('tinAgentMoiNhat: không có giờ thì lấy tin agent đứng sau cùng', () => {
+  const history = [
+    { role: 'assistant', content: 'Cũ' },
+    { role: 'user', content: 'Owner' },
+    { role: 'assistant', content: 'Mới' },
+  ];
+  assert.equal(TB.tinAgentMoiNhat(history).content, 'Mới');
+});
+
+test('pollThreads (index.html): thông báo chỉ dùng tin agent mới nhất, không đưa việc hay tin của owner vào', () => {
+  const bat = HTML.indexOf('async function pollThreads(){');
+  assert.ok(bat >= 0, 'không tìm thấy pollThreads');
+  const js = HTML.slice(bat, HTML.indexOf('\nasync function api(', bat));
+  assert.doesNotMatch(js, /lastU/, 'không được lấy tin của owner');
+  assert.doesNotMatch(js, /lastA/, 'không được lấy tin cuối theo cách cũ');
+  assert.match(js, /ThongBao\.tinAgentMoiNhat\(d\.history\)/);
+  assert.match(js, /noiDungToast\(a\?a\.name:'Agent', '', tinMoi\?String\(tinMoi\.content\|\|''\):''\)/);
+});
+
+test('thông báo tin mới: tiêu đề và nội dung chỉ là tin agent mới nhất', () => {
+  const history = [
+    { role: 'assistant', content: 'Câu trả lời cũ', at: 100 },
+    { role: 'user', content: 'Tin của chị', at: 200 },
+    { role: 'assistant', content: 'Đã xong phần việc mới', at: 300 },
+  ];
+  const nd = TB.noiDungToast('Nova', '', TB.tinAgentMoiNhat(history).content);
+  assert.equal(nd.title, 'Nova vừa trả lời');
+  assert.equal(nd.body, 'Đã xong phần việc mới');
+});
+
 // --- Làm sạch nội dung xem trước (bỏ mã [[...]] và trích dẫn lồng) ---
 
 test('lamSachNoiDung: bỏ khối [[tra_loi|tên|...]] kèm trích dẫn lồng, giữ phần chữ sau nó', () => {

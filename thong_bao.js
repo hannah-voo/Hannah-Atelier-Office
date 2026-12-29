@@ -71,6 +71,26 @@
     return best ? best.agent : null;
   }
 
+  // Thời điểm (ms) của một tin trong /history; không đọc được thì -Infinity.
+  function gioTin(at) {
+    if (at == null || at === '') return -Infinity;
+    const t = typeof at === 'number' ? at : Date.parse(at);
+    return isNaN(t) ? -Infinity : t;
+  }
+
+  // Tin trả lời mới nhất của agent trong /history (bỏ qua tin của owner và tin cũ), hoặc null.
+  // Có giờ thì lấy tin có giờ lớn nhất; không có giờ thì lấy tin đứng sau cùng.
+  function tinAgentMoiNhat(history) {
+    const ds = Array.isArray(history) ? history : [];
+    let best = null, bestT = -Infinity;
+    ds.forEach((m) => {
+      if (!m || m.role !== 'assistant') return;
+      const t = gioTin(m.at);
+      if (!best || t >= bestT) { best = m; bestT = t; }
+    });
+    return best;
+  }
+
   // Tên hiển thị của agent theo id trong danh sách truyền vào, hoặc null.
   function timTenAgent(list, id) {
     if (!id) return null;
@@ -88,7 +108,7 @@
   const api = {
     TITLE_MAC_DINH, BODY,
     tomTat, lamSachNoiDung, tieuDe, noiDungThongBao, tuyChonThongBao, noiDungToast,
-    chonAgentMoiNhat, timTenAgent, docDuLieuPush
+    chonAgentMoiNhat, timTenAgent, docDuLieuPush, tinAgentMoiNhat
   };
   root.ThongBao = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
