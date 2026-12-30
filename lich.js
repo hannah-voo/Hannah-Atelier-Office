@@ -158,7 +158,20 @@
     return out;
   }
 
-  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, laXong, laHuy, gomViec, gomTre, demTheoTo };
+  // Đếm agent theo việc chưa xong: agent có ít nhất một việc chưa xong (không done, không agent báo xong) là "hoạt động",
+  // các agent còn lại là "rảnh". Việc gắn với agent qua t.agent (mã agent). hoatDong + ranh luôn bằng số agent.
+  function demAgentViec(agents, tasks) {
+    const ds = (Array.isArray(agents) ? agents : []).filter((a) => a && typeof a === 'object');
+    const viec = Array.isArray(tasks) ? tasks : [];
+    const coViecChuaXong = new Set();
+    viec.forEach((t) => {
+      if (t && typeof t === 'object' && t.agent != null && !laXong(t)) coViecChuaXong.add(String(t.agent));
+    });
+    const hoatDong = ds.filter((a) => coViecChuaXong.has(String(a.id))).length;
+    return { hoatDong, ranh: ds.length - hoatDong };
+  }
+
+  const api = { ngayVN, homNay, congNgay, thuThu2Based, tuanChua, luoiThang, thangCua, dichThang, laXong, laHuy, gomViec, gomTre, demTheoTo, demAgentViec };
   root.LICH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

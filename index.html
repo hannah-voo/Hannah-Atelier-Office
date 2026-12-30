@@ -1458,8 +1458,8 @@ body:not(.light) .kho-menu{background:#1d1640;color:#f5f2ff;border-color:rgba(25
     <div class="stats">
       <div class="stat"><b id="sAll">–</b><i>Agent</i></div>
       <div class="stat"><b id="sRd">–</b><i>Sẵn sàng</i></div>
-      <div class="stat"><b id="sWt">–</b><i>Đang chờ</i></div>
-      <div class="stat"><b id="sPl">–</b><i>Chưa xây</i></div>
+      <div class="stat"><b id="sHd">–</b><i>Đang hoạt động</i></div>
+      <div class="stat"><b id="sRa">–</b><i>Đang rảnh</i></div>
     </div>
   </header>
 
@@ -1786,8 +1786,10 @@ function renderStats(){
   const a=state.agents,so=n=>a.length?n:'–'; // chưa có danh sách (chưa nhập mật khẩu) thì hiện –, không hiện 0
   $('sAll').textContent=so(a.length);
   $('sRd').textContent=so(a.filter(x=>x.status==='ready').length);
-  $('sWt').textContent=so(a.filter(x=>x.status==='waiting').length);
-  $('sPl').textContent=so(a.filter(x=>x.status==='planned').length);
+  // Hai thẻ cuối đếm theo việc (/viec): chỉ hiện số khi đã nạp xong việc. state.viecOk chỉ bật khi có mật khẩu (xoaViec tắt khi bỏ mật khẩu), nên không cần xét pass ở đây.
+  const dem=state.viecOk&&a.length?LICH.demAgentViec(a,state.tasks):null;
+  $('sHd').textContent=dem?dem.hoatDong:'–';
+  $('sRa').textContent=dem?dem.ranh:'–';
 }
 function renderList(){
   const L=$('list');L.textContent='';
@@ -2120,6 +2122,7 @@ function renderKhoaCard(){
   k.appendChild(b);
 }
 function renderCols(){
+  renderStats(); // thẻ Đang hoạt động / Đang rảnh đổi theo việc, nên vẽ lại mỗi lần danh sách việc đổi
   const c=$('cols');
   const oldTp=c.querySelector('.tphead')?.parentElement;const keepTop=oldTp?oldTp.scrollTop:0;const keepWin=window.scrollY;
   c.textContent='';
