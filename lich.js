@@ -158,14 +158,14 @@
     return out;
   }
 
-  // Đếm agent theo việc chưa xong: agent có ít nhất một việc chưa xong (không done, không agent báo xong) là "hoạt động",
-  // các agent còn lại là "rảnh". Việc gắn với agent qua t.agent (mã agent). hoatDong + ranh luôn bằng số agent.
+  // Đếm agent theo việc chưa xong: agent có ít nhất một việc chưa xong (không done, không agent báo xong, không bị huỷ) là "hoạt động",
+  // các agent còn lại là "rảnh". Việc huỷ không tính là việc đang làm. Việc gắn với agent qua t.agent (mã agent). hoatDong + ranh luôn bằng số agent.
   function demAgentViec(agents, tasks) {
     const ds = (Array.isArray(agents) ? agents : []).filter((a) => a && typeof a === 'object');
     const viec = Array.isArray(tasks) ? tasks : [];
     const coViecChuaXong = new Set();
     viec.forEach((t) => {
-      if (t && typeof t === 'object' && t.agent != null && !laXong(t)) coViecChuaXong.add(String(t.agent));
+      if (t && typeof t === 'object' && t.agent != null && !laXong(t) && !laHuy(t)) coViecChuaXong.add(String(t.agent));
     });
     const hoatDong = ds.filter((a) => coViecChuaXong.has(String(a.id))).length;
     return { hoatDong, ranh: ds.length - hoatDong };

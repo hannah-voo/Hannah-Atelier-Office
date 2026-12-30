@@ -38,6 +38,18 @@ test('demAgentViec: việc có raw là nhãn hoàn thành (COMPLETED, Xong) dù 
   assert.deepEqual(L.demAgentViec(agents, tasks), { hoatDong: 0, ranh: 4 });
 });
 
+test('demAgentViec: việc đã huỷ (Hủy, Cancelled) không tính là việc đang làm, agent chỉ có việc huỷ là rảnh', () => {
+  const tasks = [
+    { agent: 'a1', status: 'doing', raw: 'Hủy' },
+    { agent: 'a2', status: 'late', raw: 'Đã huỷ' },
+    { agent: 'a3', status: 'doing', raw: 'CANCELLED' },
+    { agent: 'a4', status: 'doing', raw: 'Canceled' },
+  ];
+  assert.deepEqual(L.demAgentViec(agents, tasks), { hoatDong: 0, ranh: 4 });
+  // Có thêm một việc chưa huỷ, chưa xong thì agent đó mới là đang hoạt động
+  assert.deepEqual(L.demAgentViec(agents, [...tasks, { agent: 'a1', status: 'doing', raw: 'IN_PROGRESS' }]), { hoatDong: 1, ranh: 3 });
+});
+
 test('demAgentViec: không có việc thì mọi agent đều rảnh; không có agent thì cả hai số bằng 0', () => {
   assert.deepEqual(L.demAgentViec(agents, []), { hoatDong: 0, ranh: 4 });
   assert.deepEqual(L.demAgentViec([], [{ agent: 'a1', status: 'doing' }]), { hoatDong: 0, ranh: 0 });
