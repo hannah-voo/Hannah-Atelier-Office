@@ -711,6 +711,10 @@ html.typing *{animation-play-state:paused!important;transition:none!important;ba
 .morePop[hidden]{display:none}
 .mpItem{border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;font:600 13px var(--f);color:#2b2f45;cursor:pointer}
 .mpItem:hover{background:rgba(155,120,255,.12)}
+.mpItem{display:flex;align-items:center;gap:10px}
+.mpItem .mpTen{flex:1;min-width:0;text-align:left}
+/* Số tin chưa đọc trong menu: nền đỏ đậm để chữ trắng đạt 4,5:1 trên nền trắng của menu */
+.mpItem .unr.mpUnr{position:static;flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#c81e3e;color:#ffffff;font:700 11px/20px var(--f);font-style:normal;text-align:center;box-shadow:none}
 .tav.more{font:800 12px var(--f-d);color:#4a3f8a}
 @media (min-width:641px){aside{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 /* Máy tính, chế độ danh sách: khung cao theo nội dung (không cố định 100vh) để thẻ tiến độ không tràn xuống;
@@ -2425,7 +2429,10 @@ function unread(id){return Math.max(0,(known[id]||0)-(seen[id]||0));}
 const replyCount=h=>(h||[]).filter(m=>m.role==='assistant').length;
 function touchThread(id){if(!threads.includes(id))threads.push(id);saveThreads();}
 function renderThreads(){
-  const box=$('heads');if(!box)return;box.textContent='';document.querySelectorAll('.morePop').forEach(x=>x.remove());
+  const box=$('heads');if(!box)return;box.textContent='';
+  // Giữ menu +N đang mở khi danh sách vẽ lại (ví dụ lúc có tin mới), để chị vẫn thấy số đang đổi
+  const dangMoMenu=[...document.querySelectorAll('.morePop')].some(p=>!p.hidden);
+  document.querySelectorAll('.morePop').forEach(x=>x.remove());
   grpVeNutDau(box);
   const allBtns=[];
   // Thứ tự: (1) agent đang mở chat, (2) agent có tin mới chưa đọc, (3) còn lại; mỗi nhóm giữ thứ tự cũ. Nút Nhóm vẫn đứng trước.
@@ -2441,6 +2448,7 @@ function renderThreads(){
     b.style.setProperty('--c',o?o.c:'#8fb3ff');b.textContent=initials(a.name).toUpperCase();b.title=a.name+((a.title||a.role)?' – '+(a.title||a.role):'');const tn=document.createElement('span');tn.className='tn';const tnb=document.createElement('b');tnb.textContent=a.name;tn.appendChild(tnb);if(a.title||a.role){const tr=document.createElement('small');tr.textContent=a.title||a.role;tn.appendChild(tr);}b.appendChild(tn);
     if(hopSet[id])b.classList.add('hop');
     const n=on?0:unread(id);
+    b.dataset.unr=String(n);
     if(n>0){const i=document.createElement('i');i.className='unr';i.textContent=n>9?'9+':String(n);b.appendChild(i);}
     const hx=document.createElement('i');hx.className='hx';hx.textContent='×';hx.title='Bỏ khỏi danh sách';hx.onclick=e=>{e.stopPropagation();dropThread(id);};b.appendChild(hx);
     b.onclick=()=>openChat(a);allBtns.push(b);
@@ -2451,8 +2459,9 @@ function renderThreads(){
   const hid=allBtns.slice(cap);
   if(hid.length){
     const mb=document.createElement('button');mb.type='button';mb.className='tav more';mb.textContent='+'+hid.length;mb.title='Xem thêm '+hid.length+' cuộc trò chuyện';
-    const pop=document.createElement('div');pop.className='morePop';pop.hidden=true;
-    hid.forEach(h=>{const it=document.createElement('button');it.type='button';it.className='mpItem';it.textContent=h.title;it.onclick=()=>{pop.hidden=true;h.click();};pop.appendChild(it);});
+    const pop=document.createElement('div');pop.className='morePop';pop.hidden=!dangMoMenu;
+    // Mỗi dòng trong menu có số tin chưa đọc, cùng nguồn unread() với huy hiệu trên avatar
+    hid.forEach(h=>{const it=document.createElement('button');it.type='button';it.className='mpItem';const ten=document.createElement('span');ten.className='mpTen';ten.textContent=h.title;it.appendChild(ten);const n=+h.dataset.unr||0;if(n>0){const i=document.createElement('i');i.className='unr mpUnr';i.textContent=n>9?'9+':String(n);i.title=n+' tin chưa đọc';it.appendChild(i);}it.onclick=()=>{pop.hidden=true;h.click();};pop.appendChild(it);});
     mb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;};
     box.appendChild(mb);document.body.appendChild(pop);
   }
